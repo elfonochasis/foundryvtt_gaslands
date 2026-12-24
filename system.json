@@ -1,0 +1,35 @@
+{
+  "id": "gaslands",
+  "title": "Gaslands: Repostado (no oficial)",
+  "description": "Sistema no oficial para jugar a Gaslands: Repostado en Foundry VTT: escuderías, patrocinadores, taller, plantillas de movimiento, dados de derrape, colisiones, votos de la audiencia, escenarios y campañas. Requiere el manual.",
+  "version": "1.0.0",
+  "compatibility": { "minimum": "13", "verified": "14" },
+  "authors": [{ "name": "Elfonochasis" }],
+  "esmodules": ["module/gaslands.mjs"],
+  "styles": ["styles/gaslands.css"],
+  "languages": [{ "lang": "es", "name": "Español", "path": "lang/es.json" }, { "lang": "en", "name": "English", "path": "lang/es.json" }],
+  "documentTypes": {
+    "Actor": { "vehicle": { "htmlFields": ["notes"] }, "team": { "htmlFields": ["notes"] }, "prop": { "htmlFields": ["notes"] } },
+    "Item": { "weapon": {}, "upgrade": {}, "perk": {}, "injury": {}, "sponsor": {} }
+  },
+  "packs": [
+    { "name": "vehiculos", "label": "Vehículos", "type": "Actor", "path": "packs/vehiculos", "system": "gaslands" },
+    { "name": "escenografia", "label": "Escenografía y marcadores", "type": "Actor", "path": "packs/escenografia", "system": "gaslands" },
+    { "name": "armamento", "label": "Armamento", "type": "Item", "path": "packs/armamento", "system": "gaslands" },
+    { "name": "mejoras", "label": "Mejoras y remolques", "type": "Item", "path": "packs/mejoras", "system": "gaslands" },
+    { "name": "ventajas", "label": "Ventajas", "type": "Item", "path": "packs/ventajas", "system": "gaslands" },
+    { "name": "patrocinadores", "label": "Patrocinadores", "type": "Item", "path": "packs/patrocinadores", "system": "gaslands" },
+    { "name": "lesiones", "label": "Lesiones de campaña", "type": "Item", "path": "packs/lesiones", "system": "gaslands" },
+    { "name": "reglas", "label": "Reglas y escenarios", "type": "JournalEntry", "path": "packs/reglas", "system": "gaslands" },
+    { "name": "tablas", "label": "Tablas", "type": "RollTable", "path": "packs/tablas", "system": "gaslands" },
+    { "name": "macros", "label": "Macros", "type": "Macro", "path": "packs/macros", "system": "gaslands" }
+  ],
+  "packFolders": [{ "name": "Gaslands: Repostado", "sorting": "m", "color": "#a8431c", "packs": ["vehiculos", "armamento", "mejoras", "ventajas", "patrocinadores", "lesiones", "escenografia", "reglas", "tablas", "macros"] }],
+  "grid": { "type": 0, "distance": 10, "units": "mm" },
+  "primaryTokenAttribute": "hull",
+  "socket": true,
+  "url": "https://github.com/elfonochasis/foundryvtt_gaslands",
+  "manifest": "https://github.com/elfonochasis/foundryvtt_gaslands/releases/latest/download/system.json",
+  "download": "https://github.com/elfonochasis/foundryvtt_gaslands/releases/download/v1.0.0/gaslands.zip",
+  "bugs": "https://github.com/elfonochasis/foundryvtt_gaslands/issues"
+}

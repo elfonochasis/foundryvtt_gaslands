@@ -1,0 +1,37 @@
+<div class="gscroll man" style="--team:{{color}}">
+  <header class="phead"><div><b>{{name}}</b>{{#if touch}}<span>En contacto con {{touch}}: lo ignora al moverse.</span>{{/if}}</div><div class="dial"><b>{{gear}}</b><span>marcha</span></div><div class="dial hz"><b>{{hazards}}</b><span>de {{limit}} peligro</span></div></header>
+  {{#if (eq stage "pick")}}
+    {{#if mustNitro}}<div class="gwarn"><b>Motor de turbina</b> Debe usar el nitro en cada activación.</div>{{/if}}
+    {{#if crewless}}<div class="gwarn"><b>Sin tripulación</b> {{#if opponent}}En esta marcha no hay plantillas peligrosas: el jugador de tu izquierda elige una y no tiras dados.{{else}}Solo puede usar plantillas peligrosas.{{/if}}</div>{{/if}}
+    {{#if taunt}}<div class="gwarn"><b>Provocado</b> Resolverá un {{taunt}} adicional.</div>{{/if}}
+    {{#if pre.length}}<h3 class="gh">Al empezar la activación</h3><div class="gbtns">{{#each pre}}<button type="button" data-action="pre" data-key="{{key}}" data-tooltip="{{tip}}">{{label}}</button>{{/each}}</div>{{/if}}
+    <h3 class="gh">Elige plantilla{{#if back}} (marcha atrás){{/if}}</h3>
+    {{#if canBack}}<div class="gchips"><button type="button" data-action="reverseGear" class="{{#if back}}on{{/if}}">Marcha atrás</button></div>{{/if}}
+    <div class="tgrid">{{#each moves}}<button type="button" data-action="pick" data-id="{{id}}" class="tpl {{#if legal}}k-{{kind}}{{else}}no{{/if}}"><svg viewBox="{{box}}" aria-hidden="true"><path transform="rotate(-90)" d="{{d}}"/></svg><b>{{name}}</b><span class="shift">{{#each gears}}<i class="g-{{k}} {{#if now}}now{{/if}}">{{g}}</i>{{/each}}</span><small>{{label}}</small></button>{{/each}}</div>
+    <div class="legend"><span><i class="g-t"></i>Trivial</span><span><i class="g-n"></i>Normal</span><span><i class="g-p"></i>Peligrosa</span><span><i class="g-x"></i>No permitida</span></div>
+  {{/if}}
+  {{#if (eq stage "place")}}
+    <div class="placed"><svg viewBox="{{t.box}}" class="k-{{t.kind}}"><path transform="rotate(-90)" d="{{t.d}}"/></svg><div><h2>{{t.name}}</h2><p>{{t.kindLabel}}</p>{{#if hz}}<p class="bad">Gana {{hz}} de peligro al elegirla.</p>{{/if}}
+      <div class="gbtns">{{#unless t.straight}}<button type="button" data-action="mirror">Voltear (izquierda / derecha)</button><button type="button" data-action="flip">Usar el otro extremo</button>{{/unless}}<button type="button" data-action="cancelPick">Volver a elegir</button></div></div></div>
+    {{#if noDice}}<p class="ghint">No puede lanzar dados de derrape.</p>{{else}}<h3 class="gh">¿Cuántos dados de derrape?</h3><div class="counts">{{#each counts}}<button type="button" data-action="count" data-n="{{n}}" class="{{#if on}}on{{/if}} {{#if extra}}extra{{/if}}">{{n}}</button>{{/each}}</div>{{/if}}
+    <button type="button" class="big go" data-action="roll"><img src="systems/gaslands/icons/rolling-dices.svg" alt="">{{#if dice}}Lanzar los dados{{else}}Mover sin tirar{{/if}}</button>
+  {{/if}}
+  {{#if (eq stage "dice")}}
+    <h3 class="gh">Dados de derrape</h3>
+    <div class="skid">{{#each dice}}<div class="sk {{f}} {{#if cancelled}}out{{/if}} {{#if spent}}out{{/if}} {{#if locked}}locked{{/if}} {{#if sel}}sel{{/if}}"><button type="button" data-action="die" data-i="{{i}}" data-tooltip="{{#if bad}}Gasta un cambio para cancelarlo{{else}}Cambio{{/if}}"><img src="{{icon}}" alt=""><span>{{#if free}}Gratis{{else}}{{f}}{{/if}}</span></button>{{#unless free}}{{#unless fixed}}<button type="button" class="re" data-action="die" data-sel="1" data-i="{{i}}" aria-label="Marcar para repetir">↻</button>{{/unless}}{{/unless}}</div>{{else}}<p class="ghint">Sin dados.</p>{{/each}}</div>
+    <div class="spend"><div class="left"><b>{{shifts}}</b><span>cambios por gastar</span></div>
+      <button type="button" data-action="use" data-use="up" {{gdis shifts}} {{gdis canUp}}>Subir marcha<small>+1 peligro</small></button><button type="button" data-action="use" data-use="down" {{gdis shifts}} {{gdis canDown}}>Bajar marcha<small>+1 peligro</small></button><button type="button" data-action="use" data-use="hazard" {{gdis shifts}} {{gdis canHaz}}>Quitar peligro<small>−1</small></button></div>
+    {{#if eyed}}<p class="ghint">Contacto visual perturbador: no puede quitarse peligro con cambios.</p>{{/if}}
+    <div class="gbtns"><button type="button" data-action="push" {{gdis canPush}}>Forzar la máquina: repetir los marcados</button><button type="button" data-action="resetDice">Rehacer el reparto</button>{{#each perks}}<button type="button" data-action="perk" data-key="{{key}}" class="{{#if on}}on{{/if}}" data-tooltip="{{tip}}">{{label}}</button>{{/each}}</div>
+    {{#if slides}}<h3 class="gh">Patinazo</h3>{{#if ponder}}<p class="ghint">Ponderoso: no se coloca la plantilla de patinazo.</p>{{else}}<p class="ghint">Zona azul: plantilla de patinazo. Zona verde: dónde acabará el vehículo.</p><div class="gbtns">{{#if straight}}<button type="button" data-action="side">Encararse al otro lado</button>{{/if}}{{#if power}}<button type="button" data-action="slideWith" data-kind="any">{{#if over}}Quitar {{over}}{{else}}Derrape poderoso{{/if}}</button>{{/if}}{{#if max}}<button type="button" data-action="slideWith" data-kind="max">{{#if over}}Quitar {{over}}{{else}}Giro Máxximo{{/if}}</button>{{/if}}</div>{{/if}}{{/if}}
+    {{#if spins}}<p class="ghint">Trompo: al llegar a la posición final elegirás el giro sobre el lienzo.</p>{{/if}}
+    <div class="outcome {{#if willLose}}lose{{/if}}"><div><span>Marcha</span><b>{{gearNow}}</b></div><div><span>Peligro</span><b>{{projected}}</b></div>{{#if willLose}}<p>¡Perderá el control!</p>{{/if}}</div>
+    <button type="button" class="big go" data-action="go"><img src="systems/gaslands/icons/tire-tracks.svg" alt="">Mover</button>
+  {{/if}}
+  {{#if (eq stage "done")}}
+    <h3 class="gh">Movimiento hecho</h3><ul class="glog">{{#each log}}<li>{{{this}}}</li>{{/each}}</ul>
+    {{#if post.length}}<h3 class="gh">Al final del paso</h3><div class="gbtns">{{#each post}}<button type="button" data-action="post" data-key="{{key}}" data-tooltip="{{tip}}">{{label}}</button>{{/each}}</div>{{/if}}
+    <div class="pedals"><button type="button" class="big fire" data-action="attack"><img src="systems/gaslands/icons/targeting.svg" alt="">Atacar</button><button type="button" class="big end" data-action="finish"><img src="systems/gaslands/icons/checkered-flag.svg" alt="">Fin de activación</button></div>
+    <div class="gbtns"><button type="button" data-action="undo">Deshacer movimiento</button></div>
+  {{/if}}
+</div>

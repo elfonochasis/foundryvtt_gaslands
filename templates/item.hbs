@@ -1,0 +1,13 @@
+<div class="gscroll itemsheet">
+  <div class="vhead"><span class="vphoto ico"><img src="{{i.img}}" alt=""></span><div class="vid"><div class="plate"><i></i><input name="name" value="{{i.name}}" aria-label="Nombre" {{gdis editable}}><i></i></div><div class="vsub">{{#if s.page}}<span class="tag">Manual, p. {{s.page}}</span>{{/if}}{{#each traits}}<span class="tag" data-tooltip="{{d}}">{{n}}</span>{{/each}}</div></div></div>
+  <label class="wide">Descripción<textarea name="system.desc" rows="6">{{s.desc}}</textarea></label>
+  <div class="gform">
+    {{#unless j}}<label>Coste<input type="number" name="system.cost" value="{{s.cost}}"></label>{{/unless}}
+    {{#if w}}<label>Casillas<input type="number" name="system.slots" value="{{s.slots}}"></label><label>Dados de ataque<input type="number" name="system.dice" value="{{s.dice}}"></label><label>Alcance<select name="system.range">{{#each ranges}}<option value="{{k}}" {{gsel sel}}>{{l}}</option>{{/each}}</select></label><label>Encaramiento<select name="system.facing">{{#each facings}}<option value="{{k}}" {{gsel sel}}>{{l}}</option>{{/each}}</select></label>{{#if rig}}<label>Montada en<select name="system.mount">{{#each mounts}}<option value="{{k}}" {{gsel sel}}>{{l}}</option>{{/each}}</select></label>{{/if}}{{/if}}
+    {{#if u}}<label>Casillas<input type="number" name="system.slots" value="{{s.slots}}"></label><label>Encaramiento<select name="system.facing">{{#each facings}}<option value="{{k}}" {{gsel sel}}>{{l}}</option>{{/each}}</select></label>{{/if}}
+    {{#if ammo}}<label>Munición<input type="number" name="system.ammo.value" value="{{s.ammo.value}}"></label><label>Munición máxima<input type="number" name="system.ammo.max" value="{{s.ammo.max}}"></label>{{/if}}
+    {{#if p}}<label>Clase<select name="system.cls">{{#each classes}}<option value="{{k}}" {{gsel sel}}>{{l}}</option>{{/each}}</select></label>{{/if}}
+    {{#if s.mods}}<label>± Carrocería<input type="number" name="system.mods.hull" value="{{s.mods.hull}}"></label><label>± Maniobra<input type="number" name="system.mods.handling" value="{{s.mods.handling}}"></label><label>± Marcha máx.<input type="number" name="system.mods.gear" value="{{s.mods.gear}}"></label><label>± Tripulación<input type="number" name="system.mods.crew" value="{{s.mods.crew}}"></label>{{/if}}
+  </div>
+  {{#unless j}}<div class="gchecks"><label><input type="checkbox" name="system.gift" {{gchk s.gift}}>Regalo: no cuenta en coste ni casillas</label></div>{{/unless}}
+</div>

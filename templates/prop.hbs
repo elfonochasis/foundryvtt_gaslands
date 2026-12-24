@@ -1,0 +1,7 @@
+<div class="gscroll propsheet">
+  <div class="vhead"><a class="vphoto" data-action="img"><img src="{{a.img}}" alt=""></a><div class="vid"><div class="plate"><i></i><input name="name" value="{{a.name}}" aria-label="Nombre"><i></i></div><div class="vsub">{{#if s.page}}<span class="tag">Manual, p. {{s.page}}</span>{{/if}}</div></div></div>
+  <div class="gchecks">{{#each flags}}<label><input type="checkbox" name="system.{{k}}" {{gchk on}}>{{l}}</label>{{/each}}</div>
+  <div class="gform"><label>Peso<select name="system.weight">{{#each weights}}<option value="{{v}}" {{gsel sel}}>{{l}}</option>{{/each}}</select></label><label>Ancho (mm)<input type="number" name="system.size.w" value="{{s.size.w}}"></label><label>Largo (mm)<input type="number" name="system.size.l" value="{{s.size.l}}"></label><label>PC<input type="number" name="system.hull.value" value="{{s.hull.value}}"></label><label>PC máximos<input type="number" name="system.hull.max" value="{{s.hull.max}}"></label></div>
+  <h3 class="gh">Torreta automática</h3>
+  <div class="gform"><label>Dados de ataque<input type="number" name="system.turret.dice" value="{{s.turret.dice}}" min="0"></label><label>Alcance<select name="system.turret.range">{{#each ranges}}<option value="{{v}}" {{gsel sel}}>{{l}}</option>{{/each}}</select></label><label class="wide">Cuándo dispara<select name="system.turret.mode">{{#each modes}}<option value="{{v}}" {{gsel sel}}>{{l}}</option>{{/each}}</select></label></div>
+</div>

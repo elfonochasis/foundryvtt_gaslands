@@ -1,0 +1,12 @@
+<div class="gfixed">
+<header class="thead">
+  <a class="tlogo" data-action="img" data-tooltip="Cambiar imagen"><img src="{{img}}" alt=""></a>
+  <div class="tid"><input class="tname" name="name" value="{{a.name}}" aria-label="Nombre de la escudería" {{gdis editable}}><input class="tmotto" name="system.motto" value="{{s.motto}}" placeholder="Grito de guerra" {{gdis editable}}>
+    <div class="vsub">{{#if sponsor}}<span class="tag">{{sponsor.name}}</span><small>{{perks}}</small>{{else}}<span class="tag">Sin patrocinador</span>{{/if}}</div></div>
+  <div class="tnum {{#if over}}bad{{/if}}"><b>{{build.cost}}</b><span>de <input type="number" name="system.limit" value="{{s.limit}}" min="0" aria-label="Límite de bidones"> bidones</span></div>
+  <div class="tnum votes"><b>{{s.votes}}</b><span>votos</span></div>
+</header>
+<nav class="gtabs">
+  <button type="button" data-action="gtab" data-tab="garaje" class="{{#if (eq tab 'garaje')}}on{{/if}}">Garaje</button><button type="button" data-action="gtab" data-tab="votos" class="{{#if (eq tab 'votos')}}on{{/if}}">Votos</button><button type="button" data-action="gtab" data-tab="patrocinio" class="{{#if (eq tab 'patrocinio')}}on{{/if}}">Patrocinio</button><button type="button" data-action="gtab" data-tab="campana" class="{{#if (eq tab 'campana')}}on{{/if}}">Campaña</button>
+</nav>
+</div>

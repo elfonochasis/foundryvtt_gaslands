@@ -1,0 +1,29 @@
+<div class="gfixed">
+<header class="vhead">
+  <a class="vphoto" data-action="img" data-tooltip="Cambiar imagen"><img src="{{a.img}}" alt=""></a>
+  <div class="vid">
+    <div class="plate"><i></i><input name="name" value="{{a.name}}" aria-label="Nombre" {{gdis editable}}><i></i></div>
+    <div class="vsub">
+      <select data-category aria-label="Categoría" {{gdis editable}}>{{#each cats}}<option value="{{slug}}" {{gsel sel}}>{{name}}</option>{{/each}}</select>
+      <span class="tag {{#if weightOdd}}odd{{/if}}">{{weight}}</span>
+      {{#if team}}<a class="spray" data-action="team">{{team.name}}</a>{{else}}<span class="spray none">Sin escudería</span>{{/if}}
+      {{#if now}}<span class="live">En pista</span>{{/if}}
+    </div>
+    <label class="driver">Piloto <input name="system.driver" value="{{s.driver}}" placeholder="Nombre artístico" {{gdis editable}}></label>
+  </div>
+  <div class="cans {{#if build.issues.length}}bad{{/if}}" data-tooltip="Bidones que cuesta el vehículo"><b>{{build.total}}</b><span>bidones</span></div>
+  {{#if dead}}<div class="stamp">{{status}}</div>{{/if}}
+</header>
+<section class="gauges">
+  <div class="gbox gearbox"><h4>Marcha</h4><div class="gears">{{#each gears}}<button type="button" data-action="gear" data-n="{{n}}" class="{{#if on}}on{{/if}}" {{#if off}}disabled{{/if}}>{{n}}</button>{{/each}}</div></div>
+  <div class="gbox hazbox"><h4>Peligro <em>{{s.hazards.value}}/{{lim}}</em></h4><div class="haz">{{#each hazDots}}<button type="button" data-action="hazard" data-n="{{n}}" class="{{#if on}}on{{/if}} {{#if last}}last{{/if}}" aria-label="Peligro {{n}}">!</button>{{/each}}</div></div>
+  <div class="gbox hullbox"><h4>Carrocería <em>{{s.hull.value}}/{{s.hull.max}} PC</em></h4><div class="hull">{{#each hullDots}}<button type="button" data-action="hull" data-n="{{n}}" class="{{#if on}}on{{/if}}" aria-label="PC {{n}}"></button>{{/each}}</div></div>
+  <div class="gbox stats"><div><b>{{s.handling}}</b><span>Maniobra</span></div><div><b>{{crew}}{{#unless (eq crew crewMax)}}<small>/{{crewMax}}</small>{{/unless}}</b><span>Tripulación</span></div><div><b>{{s.gear.max}}ª</b><span>Marcha máx.</span></div></div>
+</section>
+<nav class="gtabs">
+  <button type="button" data-action="gtab" data-tab="combate" class="{{#if (eq tab 'combate')}}on{{/if}}">Combate</button>
+  <button type="button" data-action="gtab" data-tab="taller" class="{{#if (eq tab 'taller')}}on{{/if}}">Taller{{#if build.issues.length}} <em>{{build.issues.length}}</em>{{/if}}</button>
+  <button type="button" data-action="gtab" data-tab="reglas" class="{{#if (eq tab 'reglas')}}on{{/if}}">Reglas</button>
+  <button type="button" data-action="gtab" data-tab="historial" class="{{#if (eq tab 'historial')}}on{{/if}}">Historial</button>
+</nav>
+</div>

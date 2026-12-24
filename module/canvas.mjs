@@ -1,0 +1,187 @@
+/** Capa de unión con el lienzo: poses en milímetros, obstáculos, previsualizaciones y colocación interactiva. */
+import { ID, SURFACES, setting, icon, GEARS } from "./config.mjs";
+import * as G from "./geometry.mjs";
+import { upToken, asGM } from "./socket.mjs";
+
+/** Píxeles por milímetro de la escena vista. */
+export const pxmm = () => canvas.scene.grid.units === "mm" ? canvas.dimensions.distancePixels : canvas.dimensions.size / 10;
+const col = c => Number.parseInt(String(c).replace("#", ""), 16) || 0;
+export const sizeOf = d => { const s = canvas.dimensions.size, k = pxmm(); return { w: d.width * s / k, l: d.height * s / k }; };
+/** El arte mira hacia abajo con rotación 0, igual que espera Foundry: rumbo = rotación + 90. */
+export function poseOf(d) { const s = canvas.dimensions.size, k = pxmm(), o = d._source ?? d; return { x: (o.x + d.width * s / 2) / k, y: (o.y + d.height * s / 2) / k, a: G.norm(o.rotation + 90) }; }
+export function docFrom(d, p) { const s = canvas.dimensions.size, k = pxmm(); return { x: Math.round(p.x * k - d.width * s / 2), y: Math.round(p.y * k - d.height * s / 2), rotation: (((p.a - 90) % 360) + 360) % 360 }; }
+export const boxOf = d => { const { w, l } = sizeOf(d); return G.box(poseOf(d), l, w); };
+export const placeToken = (d, p, extra = {}) => upToken(d, { ...docFrom(d, p), ...extra });
+
+export const isTrailer = d => !!d?.flags?.[ID]?.cab;
+export const trailerOf = d => canvas.scene.tokens.find(t => t.flags?.[ID]?.cab === d.id) ?? null;
+export const cabOf = d => isTrailer(d) ? canvas.scene.tokens.get(d.flags[ID].cab) ?? d : d;
+export const vehicleTokens = () => canvas.scene.tokens.filter(t => t.actor?.type === "vehicle" && t.actor.system.status === "activo" && !isTrailer(t));
+export const enemyOf = (a, b) => a.system.teamId !== b.system.teamId || !a.system.teamId;
+/** Distancia en mm entre dos fichas contando sus remolques. */
+export function tokenGap(a, b) {
+  const A = [a, trailerOf(a)].filter(Boolean).map(boxOf), B = [b, trailerOf(b)].filter(Boolean).map(boxOf);
+  return Math.min(...A.flatMap(x => B.map(y => G.gap(x, y))));
+}
+export const within = (a, range, filter = () => true) => vehicleTokens().filter(t => t.id !== a.id && filter(t.actor) && tokenGap(a, t) <= G.RANGE_MM[range]);
+
+/** Obstrucciones para un vehículo: vehículos, chatarra y obstáculos (p. 45). Quien vuela ni bloquea ni se bloquea, salvo con obstáculos altos (p. 70). */
+export function obstacles(self, { ignoreContact = true } = {}) {
+  const me = self.actor, mine = new Set([self.id, trailerOf(self)?.id]), out = [], my = [self, trailerOf(self)].filter(Boolean).map(boxOf);
+  for (const t of canvas.scene.tokens) {
+    const a = t.actor; if (!a || mine.has(t.id) || t.hidden) continue;
+    const s = a.system, wreck = a.type === "vehicle" && s.status === "siniestro";
+    if (a.type === "vehicle" && !wreck && (s.status !== "activo" || a.flying || s.ghost || me.system.ghost || me.flying || s.zigzag)) continue;
+    if (a.type === "prop" && !s.solid) continue;
+    if (!["vehicle", "prop"].includes(a.type)) continue;
+    if (me.flying && !(a.type === "prop" && s.high)) continue;
+    const poly = boxOf(t), touch = my.some(b => G.touching(b, poly));
+    out.push({ id: t.id, poly, ignored: ignoreContact && touch, touch, high: !!s.high, weight: a.weight ?? s.weight, name: t.name, wreck });
+  }
+  return out;
+}
+export const inContact = d => obstacles(d).filter(o => o.touch);
+/** Lo que puede tapar un disparo: obstrucciones y humo. */
+export function shotBlockers(self, targetId) {
+  const out = canvas.scene.tokens.filter(t => t.id !== self.id && t.id !== targetId && t.flags?.[ID]?.cab !== self.id && t.flags?.[ID]?.cab !== targetId && !t.hidden && t.actor && (t.actor.type === "prop" ? t.actor.system.solid : t.actor.type === "vehicle" && t.actor.system.status !== "fuera" && !t.actor.flying && !t.actor.system.ghost)).map(t => ({ poly: boxOf(t), high: !!t.actor.system.high }));
+  return [...out, ...surfaces().filter(s => s.def.smoke).map(s => ({ poly: s.poly, high: s.kind === "toxica" }))];
+}
+/* ───── Superficies: dibujos marcados con flags.gaslands.surface ───── */
+export function drawingPoly(d) {
+  const k = pxmm(), s = d.shape, cx = d.x + s.width / 2, cy = d.y + s.height / 2; let P;
+  if (s.type === "p") { P = []; for (let i = 0; i < s.points.length; i += 2) P.push([d.x + s.points[i], d.y + s.points[i + 1]]); if (P.length > 2 && G.dist(P[0], P.at(-1)) < .5) P.pop(); }
+  else if (s.type === "e") P = Array.from({ length: 28 }, (_, i) => [cx + Math.cos(i / 28 * 2 * Math.PI) * s.width / 2, cy + Math.sin(i / 28 * 2 * Math.PI) * s.height / 2]);
+  else P = [[d.x, d.y], [d.x + s.width, d.y], [d.x + s.width, d.y + s.height], [d.x, d.y + s.height]];
+  if (d.rotation) { const c = Math.cos(G.rad(d.rotation)), n = Math.sin(G.rad(d.rotation)); P = P.map(([x, y]) => [cx + (x - cx) * c - (y - cy) * n, cy + (x - cx) * n + (y - cy) * c]); }
+  return P.map(([x, y]) => [x / k, y / k]);
+}
+export const surfaces = () => canvas.scene.drawings.filter(d => SURFACES[d.flags?.[ID]?.surface] && !d.hidden).map(d => ({ id: d.id, uuid: d.uuid, sort: d.sort, kind: d.flags[ID].surface, def: SURFACES[d.flags[ID].surface], flags: d.flags[ID], poly: drawingPoly(d) }));
+/** Crea un dibujo a partir de un polígono en mm. */
+export async function drawSurface(kind, poly, extra = {}) {
+  const k = pxmm(), def = SURFACES[kind], px = poly.map(([x, y]) => [x * k, y * k]), [x0, y0, x1, y1] = G.bounds(px);
+  const pts = [...px, px[0]].flatMap(([x, y]) => [Math.round(x - x0), Math.round(y - y0)]);
+  const data = { x: Math.round(x0), y: Math.round(y0), shape: { type: "p", width: Math.max(1, Math.round(x1 - x0)), height: Math.max(1, Math.round(y1 - y0)), points: pts }, fillType: 1, fillColor: def.color, fillAlpha: def.gate ? .15 : .55, strokeColor: def.gate ? "#f2b705" : "#0d0c0b", strokeWidth: 4, strokeAlpha: .9, text: extra.text ?? def.name.toUpperCase(), fontFamily: "Black Ops One", fontSize: Math.max(14, Math.round(6 * k)), textColor: "#efe3c8", textAlpha: .8, interface: false, flags: { [ID]: { surface: kind, ...(extra.flags ?? {}) } } };
+  return asGM("spawn", { sceneId: canvas.scene.id, type: "Drawing", data: [data] });
+}
+export const convertSelected = kind => canvas.scene.updateEmbeddedDocuments("Drawing", canvas.drawings.controlled.map(d => ({ _id: d.id, [`flags.${ID}.surface`]: kind, text: SURFACES[kind].name.toUpperCase(), fillType: 1, fillAlpha: .55, fillColor: SURFACES[kind].color })));
+
+/* ───── Previsualización ───── */
+let layer = null;
+export const parent = () => canvas.interface ?? canvas.stage;
+export function clearPreview() { layer?.destroy({ children: true }); layer = null; }
+/** shapes: [{ poly (mm), color, alpha, line, width, dash }] */
+export function preview(shapes, key) {
+  if (!canvas.ready) return null;
+  if (!key) { clearPreview(); }
+  const g = new PIXI.Graphics(), k = pxmm();
+  for (const s of shapes) {
+    if (!s.poly?.length) continue;
+    const P = s.poly.flatMap(([x, y]) => [x * k, y * k]);
+    g.lineStyle(s.width ?? 3, col(s.line ?? s.color), s.lineAlpha ?? .95);
+    if (s.open) { g.moveTo(P[0], P[1]); for (let i = 2; i < P.length; i += 2) g.lineTo(P[i], P[i + 1]); }
+    else { g.beginFill(col(s.color), s.alpha ?? .3); g.drawPolygon(P); g.endFill(); }
+  }
+  g.eventMode = "none"; parent().addChild(g); if (!key) layer = g;
+  return g;
+}
+export function floatText(tokenDoc, text, color = "#f2b705") {
+  const o = tokenDoc?.object; if (!o) return;
+  try { canvas.interface.createScrollingText(o.center, text, { anchor: CONST.TEXT_ANCHOR_POINTS.TOP, fill: color, fontSize: 36, stroke: 0, strokeThickness: 5 }); } catch { /* sin texto flotante */ }
+}
+/**
+ * Coloca algo con el ratón. draw(pose) → formas; valid(pose) → bool. Rueda: gira. Clic: acepta. Clic derecho o Esc: cancela.
+ * fixed ancla el centro (solo se elige el rumbo hacia el cursor).
+ */
+export function pickPose({ start = { x: 0, y: 0, a: 0 }, draw, valid = () => true, fixed = false, hint = "", step = 15 }) {
+  return new Promise(resolve => {
+    const view = canvas.app.view ?? canvas.app.canvas, pose = { ...start }; let ok = valid(pose);
+    if (hint) ui.notifications.info(hint);
+    const show = () => { ok = valid(pose); preview(draw(pose, ok)); };
+    const at = e => { const p = canvas.canvasCoordinatesFromClient({ x: e.clientX, y: e.clientY }), k = pxmm(); return [p.x / k, p.y / k]; };
+    const stop = e => { e.preventDefault(); e.stopImmediatePropagation(); };
+    const mv = e => { if (e.target !== view) return; const p = at(e); if (fixed) pose.a = G.norm(G.angleTo([pose.x, pose.y], p)); else [pose.x, pose.y] = p; show(); };
+    const dn = e => { if (e.target !== view) return; stop(e); if (e.button === 2) return end(null); if (e.button === 0) { if (!ok) return ui.notifications.warn("Ahí no se puede colocar."); end({ ...pose }); } };
+    const wh = e => { if (e.target !== view || fixed) return; stop(e); pose.a = G.norm(pose.a + Math.sign(e.deltaY || e.deltaX) * (e.shiftKey ? 3 : step)); show(); };
+    const ky = e => { if (e.key === "Escape") { stop(e); end(null); } };
+    const mute = e => { if (e.target === view) stop(e); };
+    const o = { capture: true, passive: false }, L = [["pointermove", mv], ["pointerdown", dn], ["pointerup", mute], ["wheel", wh], ["keydown", ky], ["contextmenu", mute]];
+    const end = r => { setTimeout(() => L.forEach(([t, h]) => window.removeEventListener(t, h, o)), 50); clearPreview(); resolve(r); };
+    L.forEach(([t, h]) => window.addEventListener(t, h, o)); show();
+  });
+}
+/** Recoloca un vehículo a mano dentro de un alcance de su posición original (martinete, brazo articulado, teleportador…). */
+export async function relocate(doc, { range = null, keepFacing = false, hint = "" } = {}) {
+  const p0 = poseOf(doc), { w, l } = sizeOf(doc), home = boxOf(doc), max = range ? G.RANGE_MM[range] : Infinity, others = obstacles(doc, { ignoreContact: false });
+  const r = await pickPose({ start: p0, step: keepFacing ? 0 : 15, hint: hint || "Clic para colocar, rueda para girar, clic derecho para cancelar.",
+    valid: p => G.gap(home, G.box(p, l, w)) <= max && !others.some(o => G.overlap(G.box(p, l, w), o.poly)),
+    draw: (p, ok) => [...(range ? [{ poly: ring(p0, l, w, max), color: "#f2b705", alpha: .06, width: 2 }] : []), { poly: G.box(p, l, w), color: ok ? "#7ab51d" : "#c4261d", alpha: .5 }] });
+  if (r) await placeToken(doc, r); return r;
+}
+/** Contorno a distancia fija de un vehículo. */
+export function ring(p, l, w, d) { const out = []; for (const [sx, sy, a0] of [[1, 1, 0], [-1, 1, 90], [-1, -1, 180], [1, -1, 270]]) for (let i = 0; i <= 8; i++) { const a = G.rad(a0 + i * 90 / 8); out.push([sx * l / 2 + Math.cos(a) * d, sy * w / 2 + Math.sin(a) * d]); } return G.toWorld(out, p); }
+/** Encara un vehículo (o conjunto articulado, que gira como una pieza, p. 119) hacia el cursor. */
+export async function pivotTool(doc, { limit = 360, hint = "Mueve el ratón para encarar el vehículo y haz clic." } = {}) {
+  const tr = trailerOf(doc), p0 = poseOf(doc), s = sizeOf(doc), others = obstacles(doc);
+  const c = tr ? mid(p0, poseOf(tr)) : [p0.x, p0.y];
+  const lim = a => { const d = G.norm(a - p0.a); return p0.a + Math.max(-limit, Math.min(limit, d)); };
+  const r = await pickPose({ start: { x: c[0], y: c[1], a: p0.a }, fixed: true, hint, draw: p => { const q = G.spinAbout(p0, c, G.norm(lim(p.a) - p0.a)); return [{ poly: G.box(q, s.l, s.w), color: "#f2b705", alpha: .45 }, { poly: [[q.x, q.y], G.move([q.x, q.y], q.a, s.l)], open: true, color: "#efe3c8", width: 4 }]; } });
+  if (!r) return null;
+  return pivotBy(doc, G.norm(lim(r.a) - p0.a), others);
+}
+const mid = (a, b) => [(a.x + b.x) / 2, (a.y + b.y) / 2];
+/** Gira y devuelve las obstrucciones con las que entra en contacto por el giro (p. 25). */
+export async function pivotBy(doc, deg, others = obstacles(doc), pivot = null) {
+  const tr = trailerOf(doc), p0 = poseOf(doc), s = sizeOf(doc), c = pivot ?? (tr ? mid(p0, poseOf(tr)) : [p0.x, p0.y]);
+  const q = G.spinAbout(p0, c, deg), B = [G.box(q, s.l, s.w)];
+  if (tr) { const t = G.spinAbout(poseOf(tr), c, deg), z = sizeOf(tr); B.push(G.box(t, z.l, z.w)); await placeToken(tr, t); }
+  await placeToken(doc, q);
+  return others.filter(o => !o.touch && B.some(b => G.overlap(b, o.poly))).map(o => o.id);
+}
+/** Engancha una ficha de remolque a la cabina (mismo actor, imagen y tamaño propios). */
+export async function addTrailer(cab) {
+  if (trailerOf(cab)) return ui.notifications.info("Ese vehículo ya lleva el remolque enganchado.");
+  const rig = cab.actor.system.category === "camion-de-guerra", size = rig ? { w: 50, l: 150 } : { w: cab.actor.system.size.w, l: 80 }, s = canvas.dimensions.size, u = pxmm() / s;
+  const d = { width: Math.round(size.w * u), height: Math.round(size.l * u) }, { l } = sizeOf(cab), p = G.attachTrailer(poseOf(cab), l, d.height * s / pxmm());
+  return asGM("spawn", { sceneId: canvas.scene.id, type: "Token", data: [{ name: `${cab.name} (remolque)`, actorId: cab.actorId, actorLink: true, ...d, ...docFrom(d, p), texture: { src: `systems/${ID}/assets/tokens/remolque.svg`, tint: cab.texture?.tint }, displayBars: 0, displayName: 0, disposition: cab.disposition, flags: { [ID]: { cab: cab.id } } }] });
+}
+/* ───── Arcos y alcances de consulta ───── */
+let rangeKey = null, rangeGfx = null;
+export function toggleRanges(doc) {
+  rangeGfx?.destroy(); rangeGfx = null; if (rangeKey === doc.id) { rangeKey = null; return; }
+  rangeKey = doc.id; const p = poseOf(doc), { w, l } = sizeOf(doc), C = { corto: "#c4261d", medio: "#e2571e", largo: "#f2b705", doble: "#7ab51d" };
+  rangeGfx = preview(Object.entries(C).reverse().map(([r, c]) => ({ poly: ring(p, l, w, G.RANGE_MM[r]), color: c, alpha: .05, width: 3 })).concat(["frontal", "trasero"].map(f => { const a = p.a + (f === "frontal" ? 0 : 180), c = G.move([p.x, p.y], a, l / 2), L = G.RANGE_MM.doble, h = w / 2 + 15; return { poly: G.toWorld([[0, -h], [L, -h], [L, h], [0, h]], { x: c[0], y: c[1], a }), color: f === "frontal" ? "#2c9ad1" : "#8a4bb0", alpha: .1, width: 2 }; })), "ranges");
+}
+export function hideRanges() { rangeGfx?.destroy(); rangeGfx = null; rangeKey = null; }
+
+/* ───── Ficha en el lienzo: silueta girada e indicadores ───── */
+export class GasToken extends (foundry.canvas?.placeables?.Token ?? Token) {
+  getShape() {
+    const t = this.actor?.type; if ((t !== "vehicle" && t !== "prop") || !setting("rotatedShape")) return super.getShape();
+    const s = canvas.dimensions.size, w = this.document.width * s, h = this.document.height * s, r = this.document.rotation;
+    return new PIXI.Polygon(G.toWorld([[-w / 2, -h / 2], [w / 2, -h / 2], [w / 2, h / 2], [-w / 2, h / 2]], { x: w / 2, y: h / 2, a: r }).flat());
+  }
+  _refreshRotation() { super._refreshRotation(); if (["vehicle", "prop"].includes(this.actor?.type)) this.renderFlags.set({ refreshShape: true }); }
+}
+export function drawBadge(tk) {
+  tk._gas?.destroy({ children: true }); tk._gas = null;
+  const a = tk.actor; if (!a || !setting("badges") || isTrailer(tk.document)) return;
+  if (a.type === "prop" && !a.system.hull.max) return; if (!["vehicle", "prop"].includes(a.type)) return;
+  const s = a.system, c = new PIXI.Container(), g = new PIXI.Graphics(), u = Math.max(.8, pxmm() / 3.2), W = 96;
+  const text = (t, x, y, size, fill) => { const m = new PIXI.Text(t, { fontFamily: "Black Ops One", fontSize: size * 2, fill, stroke: "#0d0c0b", strokeThickness: 6 }); m.scale.set(.5); m.anchor.set(.5); m.position.set(x, y); c.addChild(m); };
+  c.addChild(g);
+  if (a.type === "vehicle" && s.status === "siniestro") { g.beginFill(0x0d0c0b, .85).drawRoundedRect(-44, -12, 88, 24, 4).endFill(); text("CHATARRA", 0, 0, 13, "#e2571e"); }
+  else {
+    const f = s.hull.max ? s.hull.value / s.hull.max : 0;
+    g.lineStyle(2, 0x0d0c0b, 1).beginFill(0x15130f, .9).drawRoundedRect(-W / 2, -13, W, 26, 5).endFill();
+    g.lineStyle(0).beginFill(f > .5 ? 0x7ab51d : f > .25 ? 0xf2b705 : 0xc4261d, .9).drawRect(-W / 2 + 26, 6, (W - 52) * Math.max(0, Math.min(1, f)), 4).endFill();
+    text(String(s.hull.value), 0, -2, 14, "#efe3c8");
+    if (a.type === "vehicle") {
+      g.beginFill(col(a.team?.system.color ?? "#55504a")).drawCircle(-W / 2 + 11, 0, 13).endFill(); text(GEARS[s.gear.value], -W / 2 + 11, 0, 13, "#ffffff");
+      const danger = s.hazards.value >= a.controlLimit; g.lineStyle(2, 0x0d0c0b).beginFill(danger ? 0xc4261d : 0xf2b705).drawPolygon([W / 2 - 12, -15, W / 2 + 4, 12, W / 2 - 28, 12]).endFill(); text(String(s.hazards.value), W / 2 - 12, 3, 13, "#ffffff");
+      if (s.onFire) { g.beginFill(0xe2571e).drawCircle(0, -22, 9).endFill(); const f2 = PIXI.Sprite.from(icon("small-fire")); f2.width = f2.height = 14; f2.anchor.set(.5); f2.position.set(0, -22); c.addChild(f2); }
+    }
+  }
+  const { w: tw, h: th } = { w: tk.document.width * canvas.dimensions.size, h: tk.document.height * canvas.dimensions.size };
+  c.position.set(tw / 2, th / 2 - Math.max(tw, th) / 2 - 20 * u); c.scale.set(u); c.eventMode = "none"; tk.addChild(c); tk._gas = c;
+}
+export const redraw = actor => { if (canvas.ready) for (const t of canvas.tokens.placeables) if (t.actor?.id === actor.id || t.actor === actor) drawBadge(t); };

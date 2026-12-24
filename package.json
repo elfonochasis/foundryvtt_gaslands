@@ -1,0 +1,10 @@
+{
+  "name": "gaslands-foundryvtt",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build:packs": "node tools/build_packs.mjs",
+    "test": "node --test tests/*.test.mjs"
+  },
+  "devDependencies": { "@foundryvtt/foundryvtt-cli": "^3.0.5" }
+}

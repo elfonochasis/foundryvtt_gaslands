@@ -1,0 +1,6 @@
+{
+  "TYPES": {
+    "Actor": { "vehicle": "Vehículo", "vehiclePl": "Vehículos", "team": "Escudería", "teamPl": "Escuderías", "prop": "Escenografía", "propPl": "Escenografía" },
+    "Item": { "weapon": "Arma", "weaponPl": "Armas", "upgrade": "Mejora", "upgradePl": "Mejoras", "perk": "Ventaja", "perkPl": "Ventajas", "injury": "Lesión", "injuryPl": "Lesiones", "sponsor": "Patrocinador", "sponsorPl": "Patrocinadores" }
+  }
+}

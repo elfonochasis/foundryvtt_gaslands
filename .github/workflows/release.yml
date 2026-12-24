@@ -1,0 +1,67 @@
+name: Release
+
+# Cada commit en main pasa las pruebas, compila los compendios y publica una release
+# con el zip del sistema y el system.json que necesita Foundry para instalarlo y actualizarlo.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0          # el número de versión cuenta los commits
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Instalar dependencias
+        run: npm ci --no-audit --no-fund
+
+      - name: Pruebas
+        run: npm test
+
+      - name: Compilar compendios
+        run: npm run build:packs
+
+      - name: Calcular versión y preparar el manifiesto
+        id: ver
+        run: |
+          VERSION="$(jq -r .version system.json | cut -d. -f1,2).$(git rev-list --count HEAD)"
+          URL="https://github.com/${GITHUB_REPOSITORY}"
+          jq --arg v "$VERSION" --arg url "$URL" \
+            '.version=$v | .url=$url | .bugs=($url+"/issues")
+             | .manifest=($url+"/releases/latest/download/system.json")
+             | .download=($url+"/releases/download/v"+$v+"/gaslands.zip")' \
+            system.json > system.tmp && mv system.tmp system.json
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+
+      - name: Empaquetar
+        run: |
+          zip -qr gaslands.zip system.json module templates styles lang icons assets fonts packs README.md
+          unzip -l gaslands.zip | tail -1
+
+      - name: Publicar la release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.ver.outputs.version }}
+        run: |
+          git log -1 --pretty=%B > notas.txt
+          if gh release view "v${VERSION}" >/dev/null 2>&1; then
+            gh release upload "v${VERSION}" gaslands.zip system.json --clobber
+          else
+            gh release create "v${VERSION}" gaslands.zip system.json \
+              --target "$GITHUB_SHA" --title "v${VERSION}" --notes-file notas.txt --latest
+          fi

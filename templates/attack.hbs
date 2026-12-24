@@ -1,0 +1,14 @@
+<div class="gscroll atk" style="--team:{{color}}">
+  <header class="phead"><div><b>{{name}}</b><span>{{#if extra}}Fuego rápido{{else}}Cada arma ataca una vez por paso{{/if}}</span></div><div class="dial {{#if over}}bad{{/if}}"><b>{{spent}}/{{crew}}</b><span>tripulación</span></div></header>
+  {{#if distracted}}<div class="gwarn"><b>Distraído</b> Está en contacto con una obstrucción o con humo: no puede atacar (p. 42).</div>{{/if}}
+  {{#if inactive}}<div class="gwarn"><b>Armas inactivas</b> No puede atacar a distancia hasta cruzar la primera meta volante (p. 128).</div>{{/if}}
+  {{#if ghost}}<div class="gwarn"><b>Motorista fantasma</b> No ataca ni recibe ataques a distancia.</div>{{/if}}
+  {{#if perks.length}}<div class="gbtns">{{#each perks}}<button type="button" data-action="special" data-key="{{key}}" data-tooltip="{{tip}}">{{label}}</button>{{/each}}</div>{{/if}}
+  <ul class="arms">{{#each rows}}<li data-id="{{id}}" class="{{#if on}}on{{/if}} {{#if dry}}dry{{/if}}">
+    <button type="button" class="arm" data-action="toggle" {{#if special}}disabled{{/if}}><img src="{{img}}" alt=""></button>
+    <div class="gmain"><b>{{name}}</b><span>{{rangeName}} · {{facingName}}{{#if sys.dice}} · {{sys.dice}}d6{{/if}}{{#if traits}} · {{traits}}{{/if}}{{#if sys.ammo.max}} · munición {{#if infinite}}∞{{else}}{{sys.ammo.value}}{{/if}}{{/if}}</span>
+      {{#if special}}<div class="aim"><button type="button" data-action="area" {{#if dry}}disabled{{/if}}>Usar</button><span>{{sys.desc}}</span></div>
+      {{else if targets.length}}<div class="aim"><select data-field="target" aria-label="Objetivo">{{#each targets}}<option value="{{uuid}}" {{gsel sel}}>{{label}}</option>{{/each}}</select><label><input type="checkbox" data-field="cover" {{gchk cover}}>Cobertura</label>{{#if multi}}<label>×<input type="number" data-field="count" value="{{count}}" min="1" max="{{max}}"></label>{{/if}}<button type="button" data-action="show" aria-label="Ver la línea de tiro"><i class="fa-solid fa-eye"></i></button></div>
+      {{else}}<span class="none">Sin objetivos en arco y alcance</span>{{/if}}</div></li>{{/each}}</ul>
+  <button type="button" class="big go fire" data-action="fire" {{#if blockedAll}}disabled{{/if}}><img src="systems/gaslands/icons/minigun.svg" alt="">¡Fuego!</button>
+</div>

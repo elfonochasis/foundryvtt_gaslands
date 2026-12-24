@@ -1,0 +1,36 @@
+<div class="gscroll">
+{{#if (eq tab "garaje")}}
+  {{#if build.issues.length}}<div class="gwarn"><b>La escudería no cumple</b><ul>{{#each build.issues}}<li>{{this}}</li>{{/each}}</ul></div>{{/if}}
+  <div class="gbtns shopbtns"><button type="button" data-action="buy">Comprar vehículo</button><button type="button" data-action="deploy">Desplegar en pista</button><button type="button" data-action="print">Enseñar en el chat</button></div>
+  <ul class="garage">
+  {{#each vehicles}}
+    <li data-id="{{id}}" class="{{#if dead}}dead{{/if}}"><a data-action="openV" class="gcar"><img src="{{img}}" alt=""></a>
+      <div class="gmain"><a data-action="openV"><b>{{name}}</b></a><span>{{cat}}{{#if driver}} · {{driver}}{{/if}}</span><span class="fit">{{#if gearList}}{{gearList}}{{else}}De serie{{/if}}</span>{{#if issues.length}}<span class="bad">{{#each issues}}{{this}} {{/each}}</span>{{/if}}</div>
+      <div class="mini"><span>{{gear}}</span><span>{{hull.value}}/{{hull.max}} PC</span><span>{{hz}} pel.</span></div><span class="cost">{{cost}}</span><a class="gx" data-action="dropV" aria-label="Sacar de la escudería"><i class="fa-solid fa-xmark"></i></a></li>
+  {{else}}<li class="gempty">El garaje está vacío. Compra un vehículo o arrastra aquí uno del compendio.</li>{{/each}}
+  </ul>
+  <div class="slotbar {{#if over}}over{{/if}}"><span>Bidones libres</span><b>{{left}}</b></div>
+  <h3 class="gh">Color de equipo</h3>
+  <div class="swatches">{{#each colors}}<button type="button" data-action="color" data-c="{{c}}" class="{{#if on}}on{{/if}}" style="--c:{{c}}" aria-label="{{c}}"></button>{{/each}}<input type="color" name="system.color" value="{{s.color}}" aria-label="Otro color"><button type="button" data-action="tint" class="txt">Pintar los vehículos</button></div>
+  <h3 class="gh">Compartir</h3><div class="gbtns"><button type="button" data-action="export">Exportar a archivo</button><button type="button" data-action="import">Importar de archivo</button></div>
+{{/if}}
+{{#if (eq tab "votos")}}
+  <div class="gcount"><div><span>Votos de la audiencia</span><button type="button" data-action="step" data-path="system.votes" data-v="-1">−</button><b>{{s.votes}}</b><button type="button" data-action="step" data-path="system.votes" data-v="1">+</button></div><div><span>Puntos de victoria</span><button type="button" data-action="step" data-path="system.vp" data-v="-1">−</button><b>{{s.vp}}</b><button type="button" data-action="step" data-path="system.vp" data-v="1">+</button></div></div>
+  <h3 class="gh">Gastar votos</h3>
+  <ul class="glist votes">{{#each actions}}<li><span class="gic"><img src="{{img}}" alt=""></span><div class="gmain"><b>{{name}}</b><span>{{d}}</span></div><button type="button" data-action="votes" data-key="{{key}}">{{cost}} {{#if (eq cost 1)}}voto{{else}}votos{{/if}}</button></li>{{/each}}</ul>
+  <p class="ghint">Se gastan cuando te toca activar un vehículo, antes de declararlo o de pasar (p. 89).</p>
+  {{#if bandits}}<h3 class="gh">Bandido</h3><div class="gform"><label class="wide">Vehículo en busca y captura<select name="system.bandit"><option value="">—</option>{{#each bandits}}<option value="{{id}}" {{gsel sel}}>{{name}}</option>{{/each}}</select></label></div>{{/if}}
+{{/if}}
+{{#if (eq tab "patrocinio")}}
+  {{#if sponsor}}<h3 class="gh">{{sponsor.name}}</h3><dl class="grules">{{#each rules}}<dt>{{n}}</dt><dd>{{d}}</dd>{{/each}}</dl>{{/if}}
+  <h3 class="gh">{{#if sponsor}}Cambiar de patrocinador{{else}}Elige patrocinador{{/if}}</h3>
+  <div class="sponsors">{{#each sponsors}}<button type="button" data-action="sponsor" data-slug="{{slug}}" class="{{#if on}}on{{/if}}" style="--c:{{color}}"><img src="{{icon}}" alt=""><b>{{name}}</b><span>{{cls}}</span></button>{{/each}}</div>
+{{/if}}
+{{#if (eq tab "campana")}}
+  <div class="gform"><label>Reserva de bidones<input type="number" name="system.stash" value="{{s.stash}}"></label><label>Puntos de campeonato<input type="number" name="system.championship" value="{{s.championship}}"></label>{{#if a.isOwner}}<label>Puntos de resistencia<input type="number" name="system.resistance" value="{{s.resistance}}"></label><label>Marcadores de sabotaje<input type="number" name="system.sabotage" value="{{s.sabotage}}"></label>{{/if}}</div>
+  <h3 class="gh">Antes de la partida</h3><div class="gbtns"><button type="button" data-action="handicap">Votos de desventaja</button><button type="button" data-action="buySab">Comprar sabotaje (3 resistencia)</button><button type="button" data-action="sabotage">Usar sabotaje</button></div>
+  <h3 class="gh">Después de la partida</h3><div class="gbtns"><button type="button" data-action="loot">1. Botín</button><button type="button" data-action="contact">2. Contactar con la Resistencia</button><button type="button" data-action="damage">3. Daño y lesiones</button><button type="button" data-action="gtab" data-tab="garaje">4. Taller</button></div>
+  <p class="ghint">Al desguazar un vehículo, arma o mejora recuperas la mitad de su coste, redondeando hacia abajo; por las ventajas, nada (p. 164). Máximo 8 vehículos (p. 159).</p>
+  <h3 class="gh">Notas</h3>{{#if editable}}<prose-mirror name="system.notes" value="{{s.notes}}" toggled>{{{notes}}}</prose-mirror>{{else}}{{{notes}}}{{/if}}
+{{/if}}
+</div>

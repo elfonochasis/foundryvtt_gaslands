@@ -1,0 +1,68 @@
+<div class="gscroll">
+{{#if (eq tab "combate")}}
+  <div class="pedals">
+    <button type="button" class="big" data-action="move"><img src="systems/gaslands/icons/steering-wheel.svg" alt="">Mover</button>
+    <button type="button" class="big fire" data-action="attack"><img src="systems/gaslands/icons/targeting.svg" alt="">Atacar</button>
+    <button type="button" class="big end" data-action="end"><img src="systems/gaslands/icons/checkered-flag.svg" alt="">Fin de activación</button>
+  </div>
+  <div class="gchips">
+    {{#each states}}<button type="button" data-action="toggle" data-path="system.{{k}}" class="{{#if on}}on{{/if}}"><img src="{{img}}" alt="">{{l}}</button>{{/each}}
+  </div>
+  <h3 class="gh">Armamento</h3>
+  <ul class="glist">
+  {{#each weapons}}
+    <li data-item-id="{{id}}"><a class="gic" data-action="itemChat" data-tooltip="{{tip}}"><img src="{{img}}" alt=""></a>
+      <div class="gmain"><b>{{name}}</b>{{#if trailer}}<small class="tag">Remolque</small>{{/if}}<span>{{rangeName}} · {{facingName}}{{#if traits}} · {{traits}}{{/if}}</span>
+      {{#if infinite}}<span class="ammo inf">Munición infinita</span>{{else if ammo}}<span class="ammo">{{#each ammo}}<button type="button" data-action="ammo" data-n="{{n}}" class="{{#if on}}on{{/if}}" aria-label="Munición {{n}}"></button>{{/each}}</span>{{/if}}</div>
+      <strong class="gdmg">{{dice}}</strong></li>
+  {{/each}}
+  </ul>
+  {{#if upgrades.length}}<h3 class="gh">Mejoras</h3>
+  <ul class="glist">{{#each upgrades}}<li data-item-id="{{id}}"><a class="gic" data-action="itemChat" data-tooltip="{{tip}}"><img src="{{img}}" alt=""></a><div class="gmain"><b>{{name}}</b><span>{{#if facingName}}{{facingName}} · {{/if}}{{sys.desc}}</span>{{#if ammo}}<span class="ammo">{{#each ammo}}<button type="button" data-action="ammo" data-n="{{n}}" class="{{#if on}}on{{/if}}" aria-label="Munición {{n}}"></button>{{/each}}</span>{{/if}}</div></li>{{/each}}</ul>{{/if}}
+  {{#if perks.length}}<h3 class="gh">Ventajas</h3>
+  <ul class="glist">{{#each perks}}<li data-item-id="{{id}}"><a class="gic" data-action="itemChat" data-tooltip="{{tip}}"><img src="{{img}}" alt=""></a><div class="gmain"><b>{{name}}</b><span>{{sys.desc}}</span></div></li>{{/each}}</ul>{{/if}}
+  <h3 class="gh">Contadores</h3>
+  <div class="gcount">{{#each counters}}<div><span>{{l}}</span><button type="button" data-action="step" data-path="system.{{k}}" data-v="-1">−</button><b>{{v}}</b><button type="button" data-action="step" data-path="system.{{k}}" data-v="1">+</button></div>{{/each}}</div>
+  <h3 class="gh">Otras acciones</h3>
+  <div class="gbtns">
+    <button type="button" data-action="ranges">Alcances y arcos</button><button type="button" data-action="pivot">Encarar</button><button type="button" data-action="undo">Deshacer movimiento</button>
+    <button type="button" data-action="control">Pérdida de control</button><button type="button" data-action="wreck">Siniestro</button><button type="button" data-action="jump">Salto en rampa</button>
+    {{#if trailerOk}}<button type="button" data-action="trailer">Enganchar remolque</button>{{/if}}<button type="button" data-action="restore">Poner a punto</button>
+  </div>
+{{/if}}
+{{#if (eq tab "taller")}}
+  {{#if build.issues.length}}<div class="gwarn"><b>No pasa la inspección</b><ul>{{#each build.issues}}<li>{{this}}</li>{{/each}}</ul></div>{{/if}}
+  <div class="slotbar {{#if slotsOver}}over{{/if}}"><span>Casillas de construcción</span><b>{{build.slots}} / {{build.slotsMax}}</b></div>
+  <div class="gbtns shopbtns"><button type="button" data-action="shop" data-kind="weapon">Comprar arma</button><button type="button" data-action="shop" data-kind="upgrade">Comprar mejora</button><button type="button" data-action="shop" data-kind="perk">Comprar ventaja</button></div>
+  <ul class="glist buy">
+    <li class="base"><div class="gmain"><b>{{cat}}</b><span>Vehículo base</span></div><span class="cost">{{build.base}}</span></li>
+    {{#each weapons}}<li data-item-id="{{id}}"><span class="gic"><img src="{{img}}" alt=""></span><div class="gmain"><b>{{name}}</b>{{#unless (eq sys.kind "personal")}}<select data-facing="{{id}}" aria-label="Encaramiento">{{#with sys}}<option value="frontal" {{gsel (eq facing "frontal")}}>Frontal</option><option value="trasero" {{gsel (eq facing "trasero")}}>Trasero</option><option value="lateral" {{gsel (eq facing "lateral")}}>Lateral</option><option value="torreta" {{gsel (eq facing "torreta")}}>Torreta (360º)</option>{{/with}}</select>{{/unless}}</div><span class="slots">{{sys.slots}} cas.</span><span class="cost">{{sys.cost}}</span><a data-action="itemEdit" class="gx" aria-label="Editar"><i class="fa-solid fa-wrench"></i></a><a data-action="itemDel" class="gx" aria-label="Quitar"><i class="fa-solid fa-xmark"></i></a></li>{{/each}}
+    {{#each upgrades}}<li data-item-id="{{id}}"><span class="gic"><img src="{{img}}" alt=""></span><div class="gmain"><b>{{name}}</b>{{#if sys.facing}}<select data-facing="{{id}}" aria-label="Encaramiento">{{#with sys}}<option value="frontal" {{gsel (eq facing "frontal")}}>Frontal</option><option value="trasero" {{gsel (eq facing "trasero")}}>Trasero</option><option value="lateral" {{gsel (eq facing "lateral")}}>Lateral</option>{{/with}}</select>{{/if}}</div><span class="slots">{{sys.slots}} cas.</span><span class="cost">{{sys.cost}}</span><a data-action="itemEdit" class="gx" aria-label="Editar"><i class="fa-solid fa-wrench"></i></a><a data-action="itemDel" class="gx" aria-label="Quitar"><i class="fa-solid fa-xmark"></i></a></li>{{/each}}
+    {{#each perks}}<li data-item-id="{{id}}"><span class="gic"><img src="{{img}}" alt=""></span><div class="gmain"><b>{{name}}</b><span>{{cls}}</span></div><span class="cost">{{sys.cost}}</span><a data-action="itemEdit" class="gx" aria-label="Editar"><i class="fa-solid fa-wrench"></i></a><a data-action="itemDel" class="gx" aria-label="Quitar"><i class="fa-solid fa-xmark"></i></a></li>{{/each}}
+  </ul>
+  <p class="ghint">El total de arriba ya aplica torretas (×3), descuentos de patrocinador y casillas especiales.</p>
+  <h3 class="gh">Datos de serie</h3>
+  <div class="gform">
+    <label>Escudería<select name="system.teamId"><option value="">—</option>{{#each teams}}<option value="{{id}}" {{gsel sel}}>{{name}}</option>{{/each}}</select></label>
+    <label>Peso<input type="number" name="system.weight" value="{{s.weight}}" min="1" max="3"></label><label>Coste<input type="number" name="system.cost" value="{{s.cost}}"></label>
+    <label>Carrocería<input type="number" name="system.base.hull" value="{{s.base.hull}}"></label><label>Maniobra<input type="number" name="system.base.handling" value="{{s.base.handling}}"></label><label>Marcha máx.<input type="number" name="system.base.gear" value="{{s.base.gear}}"></label>
+    <label>Tripulación<input type="number" name="system.base.crew" value="{{s.base.crew}}"></label><label>Casillas<input type="number" name="system.base.slots" value="{{s.base.slots}}"></label><label>Ancho (mm)<input type="number" name="system.size.w" value="{{s.size.w}}"></label><label>Largo (mm)<input type="number" name="system.size.l" value="{{s.size.l}}"></label>
+  </div>
+{{/if}}
+{{#if (eq tab "reglas")}}
+  {{#if traits.length}}<h3 class="gh">Reglas del vehículo</h3><dl class="grules">{{#each traits}}<dt>{{n}} <i>p. {{p}}</i></dt><dd>{{d}}</dd>{{/each}}</dl>{{/if}}
+  {{#if sponsor}}<h3 class="gh">{{sponsor.name}}</h3><dl class="grules">{{#each rules}}<dt>{{n}}</dt><dd>{{d}}</dd>{{/each}}</dl>{{/if}}
+  {{#if perks.length}}<h3 class="gh">Ventajas</h3><dl class="grules">{{#each perks}}<dt>{{name}} <i>{{cls}}</i></dt><dd>{{sys.desc}}</dd>{{/each}}</dl>{{/if}}
+  {{#unless traits.length}}{{#unless sponsor}}<p class="gempty">Sin reglas especiales. Únelo a una escudería con patrocinador para ver las suyas.</p>{{/unless}}{{/unless}}
+{{/if}}
+{{#if (eq tab "historial")}}
+  <h3 class="gh">Cicatrices de campaña</h3>
+  <div class="gcount"><div><span>Abolladuras</span><button type="button" data-action="step" data-path="system.dents" data-v="-1">−</button><b>{{s.dents}}</b><button type="button" data-action="step" data-path="system.dents" data-v="1">+</button></div><div><span>PC perdidos para siempre</span><button type="button" data-action="step" data-path="system.hullLost" data-v="-1">−</button><b>{{s.hullLost}}</b><button type="button" data-action="step" data-path="system.hullLost" data-v="1">+</button></div></div>
+  <div class="gchips"><button type="button" data-action="toggle" data-path="system.flimsy" class="{{#if s.flimsy}}on{{/if}}">Chasis endeble</button><button type="button" data-action="toggle" data-path="system.favourite" class="{{#if s.favourite}}on{{/if}}">Favorito de los telespectadores</button></div>
+  {{#if injuries.length}}<h3 class="gh">Lesiones</h3><ul class="glist">{{#each injuries}}<li data-item-id="{{id}}"><span class="gic"><img src="{{img}}" alt=""></span><div class="gmain"><b>{{name}}</b><span>{{sys.desc}}</span></div><a data-action="itemDel" class="gx" aria-label="Quitar"><i class="fa-solid fa-xmark"></i></a></li>{{/each}}</ul>{{/if}}
+  <h3 class="gh">Cambiar abolladuras por lesiones</h3>
+  <ul class="glist inj">{{#each shopInj}}<li><div class="gmain"><b>{{name}}</b><span>{{desc}}</span></div><button type="button" data-action="injury" data-slug="{{slug}}" {{gdis ok}}>{{dents}} abolladuras</button></li>{{/each}}</ul>
+  <h3 class="gh">Notas</h3>
+  {{#if editable}}<prose-mirror name="system.notes" value="{{s.notes}}" toggled>{{{notes}}}</prose-mirror>{{else}}{{{notes}}}{{/if}}
+{{/if}}
+</div>

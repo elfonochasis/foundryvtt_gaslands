@@ -5,7 +5,7 @@
 const W = (slug, name, range, dice, traits, slots, cost, page, img, desc = "", extra = {}) => ({ slug, name, range, dice, traits, slots, cost, page, img, desc, ammo: 0, noDamage: false, kind: "vehiculo", ...extra });
 
 export const RANGES = { corto: "Corto", medio: "Medio", largo: "Largo", doble: "Doble", descarga: "Descarga", pequena: "Ráfaga pequeña", grande: "Ráfaga larga" };
-export const FACINGS = { frontal: "Frontal", trasero: "Trasero", lateral: "Lateral", torreta: "Torreta (360º)", tripulacion: "Tripulación (360º)" };
+export const FACINGS = { frontal: "Frontal", trasero: "Trasero", lateral: "Lateral", izquierda: "Izquierda", derecha: "Derecha", torreta: "Torreta (360º)", tripulacion: "Tripulación (360º)" };
 export const WEIGHTS = { 1: "Ligero", 2: "Medio", 3: "Pesado" };
 export const TRAITS = {
   fuego: ["Fuego", "Si causa al menos 1 punto de daño, el objetivo queda En llamas: pierde 1 PC al empezar cada activación y sus embestidas ganan Fuego. Se apaga al quedarse sin marcadores de peligro. (p. 81)"],

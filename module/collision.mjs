@@ -8,6 +8,7 @@ import { d6, die, post, patch, notice, registerCard, shell, btn, docOf, attackDi
 import * as V from "./canvas.mjs";
 import * as P from "./play.mjs";
 import { evadeRoll } from "./attack.mjs";
+import * as S from "./scenario.mjs";
 
 const SIDES = { frontal: "su frontal", lateral: "su lateral", trasero: "su trasera" };
 const isProp = d => d?.actor?.type === "prop" || d?.actor?.system.status === "siniestro";
@@ -63,12 +64,17 @@ async function react(m, s, d) {
 }
 const side = (doc, s, k) => { const a = doc?.actor, sd = k === "a" ? s.sideA : s.sideB, v = a?.type === "vehicle" && !(k === "b" && s.prop); return { gear: v ? a.system.gear.value : 0, weight: k === "b" ? s.bWeight : a.weight, weightMod: 0, hazards: v ? a.system.hazards.value : 0, overLimit: v && P.isActive(a) && (a.system.hazards.value >= 6 || P.used(a, "six")), has: v && !s.ball ? x => a.has(x) : () => false, ram: v && !s.ball && a.items.some(i => i.system.slug === "ariete" && i.system.facing === sd) || (v && a.system.traits.includes("ariete-total")), explosiveRam: k === "a" ? s.exA : s.exB }; };
 
+/** Deflector delantero (p. 167): una vez por ronda trata una pieza de escenografía como destructible. */
+async function deflect(s, a, b) {
+  if (!s.prop || !s.active || !a.has("deflector-delantero") || P.used(a, "deflect", "round")) return false; if (!await choose("Deflector delantero", [{ value: true, label: `Tratar ${b.name} como destructible` }, { value: false, label: "Reservarlo" }])) return false;
+  await P.markUsed(a, "deflect", "round"); return true;
+}
 async function resolve(m, s) {
   if (s.done) return; s.done = true; const A = docOf(s.a), B = docOf(s.b), a = A?.actor, b = B?.actor; if (!a || !b) return patch(m, s);
   const x = side(A, s, "a"), y = side(B, s, "b"), smashA = SMASH.includes(s.ra), smashB = SMASH.includes(s.rb), out = { a: 0, b: 0 }, fireA = a.system.onFire, fireB = b.system.onFire, self = { a: 0, b: 0 }, ally = [];
   s.rows = [];
   for (const [k, me, ot, smash, name, foe, rx] of [["a", x, y, smashA, s.aName, b, s.rb], ["b", y, x, smashB, s.bName, a, s.ra]]) {
-    if (!smash) continue; const c = smashDice(me, ot, s.ori, { control: s.control && k === "a" }); if (s.ball && k === "a") { c.dice += 2; c.parts.push(["Bola de demolición", 2]); }
+    if (!smash) continue; const c = smashDice(me, ot, s.ori, { control: s.control && k === "a" }); if (s.ball && k === "a") { c.dice += 2; c.parts.push(["Bola de demolición", 2]); } s[`n${k.toUpperCase()}`] = c.dice;
     const dice = await d6(c.dice, "ataque"), bonus = foe.type === "vehicle" && foe.has?.("resbaladizo") && !s.ball ? -2 : 0, crit = 2; out[k] = countHits(dice, { bonus, crit });
     if (me.explosiveRam) self[k] = dice.filter(d => d <= 2).length;
     s.rows.push({ name, dice, bonus, hits: out[k], tip: c.parts.map(([t, n]) => `${t}: ${n > 0 ? "+" : ""}${n}`).join(" · ") });
@@ -95,13 +101,15 @@ async function resolve(m, s) {
   if (stims) for (const d of [a, b]) { await P.setGear(d, d.system.gear.value + 1); await P.addHazards(d, 1, { why: "Estimulantes" }); }
   if (s.rb === "tritura") { if (out.b) await P.addHazards(a, out.b); out.b = 0; } if (s.ra === "tritura") { if (out.a && !s.prop) await P.addHazards(b, out.a); out.a = 0; }
   for (const [u, n] of ally) await P.damage(docOf(u), n, { collision: true });   // Simpatía por el diablo
-  const wreckedProp = s.prop && (b.type === "vehicle" || b.system.destructible);
-  if (out.a + self.b && !s.prop) await P.damage(B, self.b + (fireA ? 0 : out.a), { fire: fireA ? out.a : 0, collision: true, by: s.a });
-  if (out.b + self.a) await P.damage(A, self.a + (fireB ? 0 : out.b), { fire: fireB ? out.b : 0, collision: true, by: s.b });
+  const wreckedProp = s.prop && (b.type === "vehicle" || b.system.destructible || await deflect(s, a, b));
+  await S.onCollide(s, A, B, { a: smashA, b: smashB });
+  const crushB = !s.prop && smashA && out.a > 0 && S.isMonster(a) && b.team && !S.isMonster(b), crushA = !s.prop && smashB && out.b > 0 && S.isMonster(b) && a.team && !S.isMonster(a);   // Aplastado (p. 149)
+  if (crushB) await S.crush(A, B); else if (out.a + self.b && !s.prop) await P.damage(B, self.b + (fireA ? 0 : out.a), { fire: fireA ? out.a : 0, collision: true, by: s.a });
+  if (crushA) await S.crush(B, A); else if (out.b + self.a) await P.damage(A, self.a + (fireB ? 0 : out.b), { fire: fireB ? out.b : 0, collision: true, by: s.b });
   if (wreckedProp) {   // pp. 44, 49
     const junk = b.type === "vehicle" || b.system.kind === "chatarra", l = a.items.find(i => i.system.slug === "lanzachatarra"); if (junk && l && l.system.ammo.value < l.system.ammo.max) await upItem(l, { "system.ammo.value": l.system.ammo.value + 1 });
-    if (b.type === "prop" && b.system.kind === "bandera") await upActor(a, { "system.cargo": a.system.cargo + 1, "system.cargoKind": "bandera" }); await asGM("removeToken", { uuid: B.uuid });
-    if (s.move && a.system.hull.value > 0 && a.system.status === "activo") await post("sigue", { t: s.a, move: s.move }, { actor: a });
+    if (b.type === "prop" && b.system.kind === "bandera") await S.onFlag(A, B); await asGM("removeToken", { uuid: B.uuid });
+    if (s.move && a.running) await post("sigue", { t: s.a, move: s.move }, { actor: a });
   }
 }
 /** Retoma un movimiento interrumpido tras desaparecer o ignorar la obstrucción (p. 49). */

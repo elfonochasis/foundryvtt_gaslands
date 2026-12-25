@@ -30,6 +30,7 @@ Hooks.once("init", () => {
   S("autoWreck", "Siniestros automáticos", "Encadena los pasos de un siniestro (derrape, reinicio y explosión) si no hay colisiones que resolver entre medias.", Boolean, true);
   S("autoPass", "Pasar turno automáticamente", "Salta a las escuderías sin vehículos por activar aunque tengan votos para gastar.", Boolean, false);
   S("showIntro", "Presentar el escenario", "Publica en el chat el objetivo del escenario al empezar.", Boolean, true);
+  S("resistSwap", "Revolución en directo: cambiar puntos por resistencia", "En una temporada televisada, cada PV de ese escenario puede cambiarse por 1 punto de resistencia (p. 141).", Boolean, false);
   game.settings.register(ID, "badges", { name: "Indicadores sobre las fichas", hint: "Marcha, PC y peligro encima de cada vehículo.", scope: "client", config: true, type: Boolean, default: true, onChange: () => canvas.tokens?.placeables.forEach(V.drawBadge) });
   game.settings.register(ID, "rotatedShape", { name: "Silueta girada", hint: "El borde y la zona pulsable de la ficha giran con el vehículo. Desactívalo si algún módulo de fichas da problemas.", scope: "client", config: true, type: Boolean, default: true, requiresReload: true });
   game.settings.register(ID, "openRace", { name: "Abrir la dirección de carrera al entrar", scope: "client", config: true, type: Boolean, default: true });
@@ -80,6 +81,8 @@ Hooks.on("updateActor", (a, c) => { if (a.type === "team") { for (const v of a.v
 for (const h of ["createToken", "deleteToken", "canvasReady", "createActor", "deleteActor"]) Hooks.on(h, () => R.RaceApp.refresh());
 Hooks.on("canvasReady", () => { V.clearPreview(); V.hideRanges(); });
 Hooks.on("deleteToken", d => { if (game.users.activeGM?.id !== game.user.id) return; const tr = d.parent?.tokens.find(t => t.flags?.[ID]?.cab === d.id); tr?.delete(); });
+// Los regalos de los contenedores se descartan tras usarlos una vez (p. 140)
+Hooks.on("updateItem", (i, c) => { if (game.users.activeGM?.id === game.user.id && foundry.utils.getProperty(c, "system.ammo.value") === 0 && i.system.gift && i.flags?.[ID]?.game && i.type !== "perk" && i.actor) setTimeout(() => i.actor?.items.get(i.id)?.delete(), 500); });
 for (const h of ["createItem", "updateItem", "deleteItem"]) Hooks.on(h, i => { const a = i.parent; if (a?.team?.sheet?.rendered) a.team.sheet.render(); });
 Hooks.on("preCreateActor", (a, d) => { if (a.type === "team" && !d.system?.color) a.updateSource({ "system.color": TEAM_COLORS[game.actors.filter(x => x.type === "team").length % TEAM_COLORS.length] }); });
 // Soltar una pieza de equipo o un remolque desde el compendio respeta su encaramiento por defecto; el director recibe permisos coherentes

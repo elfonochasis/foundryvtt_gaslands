@@ -7,35 +7,39 @@ import { d6, die, post, patch, notice, registerCard, shell, btn, docOf, choose }
 import * as V from "./canvas.mjs";
 import { postAttack, spawnProp } from "./attack.mjs";
 import { postCollision } from "./collision.mjs";
+import * as S from "./scenario.mjs";
 
 export const race = () => setting("race");
 export const tokenFor = a => canvas.ready ? canvas.scene.tokens.find(t => t.actor?.id === a.id && !V.isTrailer(t)) ?? null : null;
 export const isActive = a => race().active === a.id;
 export const used = (a, k, scope = "act") => !!a.system.used?.[scope]?.[k];
+/** Paso en curso: 1 movimiento, 2 ataque, 3 pérdida de control. Sirve para los «una vez por paso». */
+export const stepKey = () => { const r = race(); return `${r.round}.${r.phase}.${r.act ?? 0}.${r.step ?? 1}`; };
+export const setStep = async n => { if (race().round && race().step !== n) await asGM("race", { data: { step: n } }); };
 export const markUsed = (a, k, scope = "act") => upActor(a, { [`system.used.${scope}.${k}`]: true });
 
-export async function addVotes(team, n, why) {
-  if (!team || !n || !setting("votes")) return;
+export async function addVotes(team, n, why, { force = false } = {}) {
+  if (!team || !n || (!setting("votes") && !force)) return;
   if (team.system.revealed && n > 0) return;   // p. 160: tras gastar sabotaje ya no obtiene votos
   const u = { "system.votes": Math.max(0, team.system.votes + n) };
-  if (n > 0 && race().scenario === "directo") u["system.vp"] = team.system.vp + n;   // p. 133
+  const vp = n > 0 && race().scenario === "directo" && race().round && S.onScreen(team); if (vp) u["system.vp"] = team.system.vp + n;   // p. 133: cuota de pantalla
   await upActor(team, u);
-  await notice(`${team.name}: ${n > 0 ? "+" : ""}${n} ${Math.abs(n) === 1 ? "voto" : "votos"}`, esc(why), { ic: n > 0 ? "thumb-up" : "tv", color: team.system.color });
+  await notice(`${team.name}: ${n > 0 ? "+" : ""}${n} ${Math.abs(n) === 1 ? "voto" : "votos"}`, `${esc(why)}${vp ? ` · también +${n} PV (lleva ${team.system.vp})` : ""}`, { ic: n > 0 ? "thumb-up" : "tv", color: team.system.color }); if (vp) await S.check();
 }
 /** Cambia los marcadores de peligro. Devuelve cuántos se aplicaron. */
 export async function addHazards(actor, n, { why = "", quiet = false } = {}) {
   const s = actor.system; if (actor.type !== "vehicle" || !n || s.stare || s.traits.includes("sin-peligro")) return 0;
   const t = tokenFor(actor);
   if (n > 0 && t) for (const o of V.vehicleTokens()) if (o.actor.has("licor-maiz")) { const tr = V.trailerOf(o) ?? o; if (o.id === t.id || G.gap(V.boxOf(tr), V.boxOf(t)) <= G.RANGE_MM.medio) { n++; break; } }   // p. 94
-  const v = Math.max(0, s.hazards.value + n), u = { "system.hazards.value": v }; if (v >= 6 && isActive(actor)) u["system.used.act.six"] = true;
+  const was = s.hazards.value, v = Math.max(0, was + n), u = { "system.hazards.value": v }; if (v >= 6 && isActive(actor)) u["system.used.act.six"] = true;
   if (v === 0 && s.hazards.value > 0 && s.onFire) u["system.onFire"] = false;   // p. 81
   await upActor(actor, u);
   if (!quiet) V.floatText(t, `${n > 0 ? "+" : ""}${n} peligro${why ? ` · ${why}` : ""}`, n > 0 ? "#f2b705" : "#7ab51d");
-  return n;
+  await S.onHazard(actor, was, v); return n;
 }
 export const setGear = (actor, g) => upActor(actor, { "system.gear.value": Math.max(1, Math.min(actor.system.gear.max, g)) });
 /** Aplica daño a un vehículo u obstáculo con PC. */
-export async function damage(doc, n, { fire = 0, collision = false, by = null, raw = false } = {}) {
+export async function damage(doc, n, { fire = 0, collision = false, by = null, raw = false, ranged = false } = {}) {
   const a = doc.actor; if (!a) return 0; const s = a.system; let total = n + fire;
   if (!total) return 0;
   if (a.type === "prop") {
@@ -49,7 +53,10 @@ export async function damage(doc, n, { fire = 0, collision = false, by = null, r
   }
   const v = Math.max(0, s.hull.value - total), u = { "system.hull.value": v }; if (fire > 0 && !s.onFire) u["system.onFire"] = true;
   await upActor(a, u); V.floatText(V.cabOf(doc), `-${total} PC`, "#ff5b2e"); if (u["system.onFire"]) V.floatText(V.cabOf(doc), "¡EN LLAMAS!", "#e2571e");
-  if (v > 0 && a.has("contraataque")) await post("contra", { t: V.cabOf(doc).uuid }, { actor: a });
+  await S.onDamage(V.cabOf(doc), total, { by });
+  if (v > 0 && a.has("contraataque") && s.used?.counter !== stepKey()) { await upActor(a, { "system.used.counter": stepKey() }); await post("contra", { t: V.cabOf(doc).uuid }, { actor: a }); }
+  if (!v && a.tough) { await notice(`${a.name}: resistencia increíble`, "Está a 0 PC, pero no queda siniestrado mientras conserve alguna mejora especial (p. 168).", { ic: "armor-upgrade" }); return total; }
+  if (!v) await S.onWreck(V.cabOf(doc), { by, ranged });
   if (!v) await startWreck(V.cabOf(doc), { collision, by });
   return total;
 }
@@ -98,7 +105,7 @@ const wreckActions = {
     const [r] = await d6(1), total = r + ammo + bonus, boom = auto || total >= 6; let w = s.weight ?? (probe ? 2 : a.weight); if (bonus) w = Math.min(3, w + 1);
     s.log.push(auto ? "Explota automáticamente." : `¿Explota? ${r} + ${ammo} de munición${bonus ? " + 1" : ""} = <b>${total}</b>: ${boom ? "¡BOOM!" : "se queda en chatarra."}`); s.boom = boom;
     await upActor(a, { "system.gear.value": 1, "system.hazards.value": 0, "system.hull.value": 0, "system.onFire": false, "system.swagger": false, "system.souls": 0 });
-    await patch(m, s); await wreckVotes(doc, { boom, w, by: s.by });
+    await patch(m, s); if (boom) await S.event("explosion", doc); await wreckVotes(doc, { boom, w, by: s.by });
     if (boom) { await blast(doc, w, "Explosión"); if (a.sponsorHas("fuegos-artificiales")) for (const i of a.items) if (i.system.ammo?.value) await upItem(i, { "system.ammo.value": 0 }); }
     await finishWreck(doc, boom || s.collision);
   }
@@ -134,7 +141,7 @@ const controlActions = {
     const doc = docOf(s.t), a = doc?.actor; if (!a || s.step !== 1) return; let gear = a.system.gear.value;
     if (a.has("martillo-matadero")) gear = await choose("Martillo de matadero", Array.from({ length: a.system.gear.max }, (_, i) => ({ value: i + 1, label: GEARS[i + 1] })), { text: "¿Qué marcha cuenta en este paso?" }) ?? gear;
     const [r] = await d6(1), flip = r < gear, rig = a.has("articulado"); s.log.push(`Tirada de vuelco: ${die(r, flip ? "miss" : "save")} contra ${GEARS[gear]}. ${flip ? (rig ? "<b>¡Efecto tijera!</b>" : "<b>¡Vuelca!</b>") : "Aguanta."}`); s.step = 2; s.flip = flip; s.rig = rig;
-    await patch(m, s); if (gear !== a.system.gear.value) await upActor(a, { "system.gear.value": gear }); if (flip) await doFlip(m, s, doc);
+    await patch(m, s); if (gear !== a.system.gear.value) await upActor(a, { "system.gear.value": gear }); if (flip) { if (!rig) await S.event("vuelco", doc); await doFlip(m, s, doc); }
   },
   reinicio: async (m, s) => {
     const doc = docOf(s.t), a = doc?.actor; if (!a || s.step !== 2) return; s.step = a.has("ponderoso") ? 4 : 3;
@@ -158,7 +165,7 @@ async function doFlip(m, s, doc) {
   if (a.has("barrena")) { const side = await choose("Barrena", [{ value: 0, label: "De frente" }, { value: 90, label: "Lateral derecho" }, { value: -90, label: "Lateral izquierdo" }, { value: 180, label: "Hacia atrás" }]) ?? 0; if (side) from = side; }
   // 3.1: primero los 2 impactos (sin evasión) y después el movimiento forzado (pp. 34-35)
   const cage = a.has("jaula-de-seguridad"); s.log.push(cage ? "La jaula de seguridad absorbe los 2 impactos." : "Pierde 2 PC (sin evasión)."); await patch(m, s);
-  if (!cage) { await damage(doc, 2); if (!a.alive || a.system.hull.value <= 0) { s.step = 9; s.log.push("Queda siniestrado."); return patch(m, s); } }
+  if (!cage) { await damage(doc, 2); if (!a.alive || !a.running) { s.step = 9; s.log.push("Queda siniestrado."); return patch(m, s); } }
   const pose = V.poseOf(doc), sz = V.sizeOf(doc); let hits = [];
   if (from) {   // Barrena: la plantilla sale de otro borde y el vehículo conserva su encaramiento
     const dir = pose.a + from, half = Math.abs(from) === 90 ? sz.w / 2 : sz.l / 2, q = G.move([pose.x, pose.y], dir, half * 2 + G.TEMPLATES[id].end[0]), box = G.box({ x: q[0], y: q[1], a: pose.a }, sz.l, sz.w), obs = V.obstacles(doc);
@@ -177,7 +184,7 @@ registerCard("control", { actions: controlActions, render: s => {
 } });
 /** Paso de pérdida de control: comprueba todos los vehículos, primero el activo (p. 34). */
 export async function controlStep(activeDoc) {
-  const all = V.vehicleTokens(), list = [activeDoc, ...all.filter(t => t.id !== activeDoc?.id)].filter(t => t?.actor?.alive && t.actor.system.hull.value > 0 && t.actor.system.hazards.value >= t.actor.controlLimit);
+  const all = V.vehicleTokens(), list = [activeDoc, ...all.filter(t => t.id !== activeDoc?.id)].filter(t => t?.actor?.running && t.actor.system.hazards.value >= t.actor.controlLimit);
   for (const t of list) {
     const a = t.actor; if (a.system.traits.includes("sonda")) { await damage(t, 1); continue; }   // p. 79
     await startWipeout(t);
@@ -221,14 +228,14 @@ export async function turrets(doc, mode) {
 }
 /** ¿Se sale la plantilla del área de juego? Descalificación (p. 86); la mesa confirma porque algunos escenarios lo cambian. */
 export async function offTable(doc, { zone, slidePoly }) {
-  const d = canvas.dimensions, k = V.pxmm(), R = d.sceneRect, x0 = R.x / k, y0 = R.y / k, x1 = (R.x + R.width) / k, y1 = (R.y + R.height) / k;
+  const { x0, y0, x1, y1 } = V.tableRect();
   if ([zone, slidePoly].filter(Boolean).some(p => p.some(([x, y]) => x < x0 - .5 || y < y0 - .5 || x > x1 + .5 || y > y1 + .5))) await post("fuera", { t: doc.uuid }, { actor: doc.actor });
 }
 registerCard("fuera", { render: s => shell(`${docOf(s.t)?.name ?? "Vehículo"} abandona la mesa`, s.done ? `<p>${s.done}</p>` : `<p>La plantilla sale del área de juego: el vehículo queda descalificado, salvo que el escenario diga otra cosa. No cuenta como siniestrado.</p>${btn("out", "Descalificar", { who: docOf(s.t)?.actor?.uuid, ic: "return-arrow" })}${btn("stay", "El escenario lo permite", { who: docOf(s.t)?.actor?.uuid })}`, { ic: "hazard-sign", color: docOf(s.t)?.actor?.team?.system.color, sub: "Borde de la mesa (p. 86)" }),
   actions: { stay: async (m, s) => { s.done = "Sigue en juego."; await patch(m, s); }, out: async (m, s) => { const d = docOf(s.t), a = d.actor, tr = V.trailerOf(d); s.done = `<b>${esc(d.name)}</b> queda descalificado.`; await patch(m, s); await upActor(a, { "system.status": "fuera" }); if (tr) await asGM("removeToken", { uuid: tr.uuid }); await asGM("removeToken", { uuid: d.uuid }); } } });
 /** Recoge zombis, contenedores, reciclaje y banderas al pasar por encima (pp. 131-142). */
 export async function pickups(doc, { zone, slidePoly, final }) {
-  const a = doc.actor, { w, l } = V.sizeOf(doc), S = [zone, slidePoly, G.box(final, l, w)].filter(Boolean), kinds = ["zombi", "contenedor", "reciclaje", ...(race().scenario === "capturar-bandera" ? ["bandera"] : [])]; if (a.system.ghost) return [];
+  const a = doc.actor, { w, l } = V.sizeOf(doc), S = [zone, slidePoly, G.box(final, l, w)].filter(Boolean), kinds = ["zombi", "contenedor", "reciclaje", ...(race().scenario === "capturar-bandera" && a.flying ? ["bandera"] : [])]; if (a.system.ghost) return [];
   const L = canvas.scene.tokens.filter(t => t.actor?.type === "prop" && kinds.includes(t.actor.system.kind) && S.some(p => G.overlap(p, V.boxOf(t)))); if (!L.length) return [];
   const kind = L[0].actor.system.kind, log = []; await upActor(a, { "system.cargo": a.system.cargo + L.length, "system.cargoKind": kind }); log.push(`Recoge ${L.length} × ${L[0].name.toLowerCase()} (lleva ${a.system.cargo}).`);
   for (const t of L) { if (t.actor.system.kind === "contenedor") log.push(await gift(a)); await asGM("removeToken", { uuid: t.uuid }); }
@@ -264,11 +271,13 @@ export async function gates(doc, path) {
   const first = !game.actors.some(x => x.type === "vehicle" && x.id !== a.id && x.system.gates >= n); await upActor(a, { "system.gates": n });
   const last = Math.max(...G0.map(g => g.flags.gate)), win = n >= last && !a.flying;
   await notice(win ? `¡${a.name} cruza la línea de meta!` : `${a.name} cruza la meta volante ${n}`, win ? `Victoria de <b>${esc(a.team?.name ?? a.name)}</b>. Bandera a cuadros.` : a.has("tiempo-extra") ? "¡Tiempo extra!: puede quitarse todo el peligro que quiera." : "", { ic: "checkered-flag", color: a.team?.system.color });
-  if (win) return;
+  if (win) { await S.finish([a.system.teamId], `${a.name} cruza la meta final.`); return; }
   if (a.has("tiempo-extra")) await addHazards(a, -a.system.hazards.value, { why: "¡Tiempo extra!" });
   if (first && setting("votes")) for (const t of teams().filter(t => t.id !== a.system.teamId)) {   // p. 128
     const best = Math.max(0, ...t.vehicles.filter(v => v.alive).map(v => v.system.gates)), behind = Math.max(0, n - best), [r] = await d6(1); if (r + behind >= 6) await addVotes(t, 1, `Mecánica de igualación: ${r} + ${behind}`); }
-  if (race().pole === a.system.teamId && race().scenario === "carrera-mortal") await notice("Cambio de pole", `${esc(a.team.name)} debe entregar la pole a otra escudería.`, { ic: "flag-objective", color: a.team.system.color });
+  if (race().pole === a.system.teamId && race().scenario === "carrera-mortal") await post("pole", { t: a.team.uuid }, { actor: a });
 }
 registerCard("sirena", { render: s => shell("¡Sirena!", s.done ? `<p>${s.done}</p>` : `<p>${esc(s.by)} acosa a <b>${esc(docOf(s.t)?.name)}</b>. Elige:</p>${btn("slow", "Bajar una marcha", { who: docOf(s.t)?.actor?.uuid, ic: "gear-stick" })}${btn("haz", "+2 marcadores de peligro", { who: docOf(s.t)?.actor?.uuid, ic: "hazard-sign" })}`, { ic: "siren", sub: "La Patrulla de la Autopista (p. 100)" }),
   actions: { slow: async (m, s) => { const a = docOf(s.t).actor; s.done = "Baja una marcha."; await patch(m, s); await setGear(a, a.system.gear.value - 1); }, haz: async (m, s) => { s.done = "+2 marcadores de peligro."; await patch(m, s); await addHazards(docOf(s.t).actor, 2, { why: "Sirena" }); } } });
+registerCard("pole", { render: s => shell("Cambio de pole", s.done ? `<p>${s.done}</p>` : `<p><b>${esc(docOf(s.t)?.name)}</b> cruza una meta con la pole: se la entrega a quien elija.</p>${teams().filter(t => t.uuid !== s.t).map(t => btn("go", t.name, { who: s.t, data: { id: t.id }, ic: "flag-objective" })).join("")}`, { ic: "flag-objective", color: docOf(s.t)?.system.color, sub: "Carrera mortal (p. 127)" }),
+  actions: { go: async (m, s, d) => { if (s.done) return; s.done = `La pole es de <b>${esc(game.actors.get(d.id)?.name)}</b>.`; await patch(m, s); await asGM("race", { data: { pole: d.id } }); } } });

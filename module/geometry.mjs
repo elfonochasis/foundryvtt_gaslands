@@ -155,6 +155,7 @@ export function shotPlacements(pose, l, w, facing, range, targetCenter) {
   if (facing === "frontal") edge(0, l / 2, w / 2 + 14.5);
   else if (facing === "trasero") edge(180, l / 2, w / 2 + 14.5);
   else if (facing === "lateral") { edge(90, w / 2, l / 2 + 14.5); edge(-90, w / 2, l / 2 + 14.5); }
+  else if (facing === "derecha" || facing === "izquierda") edge(facing === "derecha" ? 90 : -90, w / 2, l / 2 + 14.5);
   else {
     const B = box(pose, l, w), pts = [];
     for (let i = 0; i < 4; i++) for (const t of [0, .25, .5, .75]) pts.push([B[i][0] + (B[(i + 1) % 4][0] - B[i][0]) * t, B[i][1] + (B[(i + 1) % 4][1] - B[i][1]) * t]);

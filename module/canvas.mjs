@@ -13,6 +13,8 @@ export function docFrom(d, p) { const s = canvas.dimensions.size, k = pxmm(); re
 export const boxOf = d => { const { w, l } = sizeOf(d); return G.box(poseOf(d), l, w); };
 export const placeToken = (d, p, extra = {}) => upToken(d, { ...docFrom(d, p), ...extra });
 
+/** Rectángulo de la mesa en mm. */
+export const tableRect = () => { const R = canvas.dimensions.sceneRect, k = pxmm(); return { x0: R.x / k, y0: R.y / k, x1: (R.x + R.width) / k, y1: (R.y + R.height) / k }; };
 export const isTrailer = d => !!d?.flags?.[ID]?.cab;
 export const trailerOf = d => canvas.scene.tokens.find(t => t.flags?.[ID]?.cab === d.id) ?? null;
 export const cabOf = d => isTrailer(d) ? canvas.scene.tokens.get(d.flags[ID].cab) ?? d : d;
@@ -27,12 +29,12 @@ export const within = (a, range, filter = () => true) => vehicleTokens().filter(
 
 /** Obstrucciones para un vehículo: vehículos, chatarra y obstáculos (p. 45). Quien vuela ni bloquea ni se bloquea, salvo con obstáculos altos (p. 70). */
 export function obstacles(self, { ignoreContact = true } = {}) {
-  const me = self.actor, mine = new Set([self.id, trailerOf(self)?.id]), out = [], my = [self, trailerOf(self)].filter(Boolean).map(boxOf);
+  const r = setting("race"), me = self.actor, mine = new Set([self.id, trailerOf(self)?.id]), out = [], my = [self, trailerOf(self)].filter(Boolean).map(boxOf);
   for (const t of canvas.scene.tokens) {
     const a = t.actor; if (!a || mine.has(t.id) || t.hidden) continue;
     const s = a.system, wreck = a.type === "vehicle" && s.status === "siniestro";
     if (a.type === "vehicle" && !wreck && (s.status !== "activo" || a.flying || s.ghost || me.system.ghost || me.flying || s.zigzag)) continue;
-    if (a.type === "prop" && !s.solid) continue;
+    if (a.type === "prop" && (!s.solid || (s.kind === "bandera" && r.scenario === "choque-monster" && r.sc?.monster && r.sc.monster === me.system.teamId))) continue;   // p. 148: el monstruo ignora las banderas
     if (!["vehicle", "prop"].includes(a.type)) continue;
     if (me.flying && !(a.type === "prop" && s.high)) continue;
     const poly = boxOf(t), touch = my.some(b => G.touching(b, poly));
@@ -165,6 +167,10 @@ export class GasToken extends (foundry.canvas?.placeables?.Token ?? Token) {
 export function drawBadge(tk) {
   tk._gas?.destroy({ children: true }); tk._gas = null;
   const a = tk.actor; if (!a || !setting("badges") || isTrailer(tk.document)) return;
+  if (a.type === "prop") {   // marcas de equipo y emisor
+    const mark = a.team && ["bandera", "reaparicion"].includes(a.system.kind), em = setting("race").sc?.emitter === tk.document.id;
+    if (mark || em) { const c = new PIXI.Container(), g = new PIXI.Graphics(), W = tk.document.width * canvas.dimensions.size, H = tk.document.height * canvas.dimensions.size, u = Math.max(.8, pxmm() / 3.2); c.addChild(g); g.lineStyle(4 * u, em ? 0xf2b705 : col(a.team.system.color), 1).drawRect(-2, -2, W + 4, H + 4); if (em) { const t = new PIXI.Text("EMISOR", { fontFamily: "Bebas Neue", fontSize: 54, fill: "#f2b705", stroke: "#16181a", strokeThickness: 12 }); t.scale.set(u / 3); t.anchor.set(.5, 1); t.position.set(W / 2, -6 * u); c.addChild(t); } c.eventMode = "none"; tk.addChild(c); tk._gas = c; return; }
+  }
   if (a.type === "prop" && !a.system.hull.max) return; if (!["vehicle", "prop"].includes(a.type)) return;
   const s = a.system, c = new PIXI.Container(), g = new PIXI.Graphics(), u = Math.max(.8, pxmm() / 3.2), W = 104, K = 0x16181a;
   const text = (t, x, y, size, fill) => { const m = new PIXI.Text(t, { fontFamily: "Bebas Neue", fontSize: size * 3, fill }); m.scale.set(1 / 3); m.anchor.set(.5); m.position.set(x, y + size * .05); c.addChild(m); };

@@ -12,8 +12,8 @@ const HANDLERS = {
   message: async ({ id, data }) => { const m = game.messages.get(id); if (m?.flags?.[ID]) await m.update(data); },
   race: async ({ data }) => { await game.settings.set(ID, "race", { ...game.settings.get(ID, "race"), ...data }); },
   vehicle: async ({ data, teamId, userId }) => {
-    const team = game.actors.get(teamId), user = game.users.get(userId); if (!user?.isGM && !team?.testUserPermission(user, "OWNER")) return;
-    const a = await Actor.implementation.create({ ...data, ownership: team ? foundry.utils.deepClone(team.ownership) : { [userId]: 3 }, folder: team?.folder?.id ?? null }); return a?.uuid;
+    const team = game.actors.get(teamId), user = game.users.get(userId); if (data.type !== "prop" && !user?.isGM && !team?.testUserPermission(user, "OWNER")) return;
+    const a = await Actor.implementation.create({ ...data, ownership: data.type === "prop" ? { default: 0 } : team ? foundry.utils.deepClone(team.ownership) : { [userId]: 3 }, folder: team?.folder?.id ?? null }); return a?.uuid;
   }
 };
 export function registerSocket() {

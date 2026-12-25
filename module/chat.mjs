@@ -41,6 +41,7 @@ export function registerChatHooks() {
   Hooks.on("renderChatMessageHTML", (msg, html) => {
     const f = msg.flags?.[ID]; if (!f?.type) return; html.classList.add("gaslands-msg");
     for (const b of html.querySelectorAll("[data-gas]")) {
+      if (b.dataset.who === "gm") { if (!game.user.isGM) { b.disabled = true; b.title = "Lo decide el director"; continue; } b.dataset.who = ""; }
       const who = b.dataset.who, a = who ? docOf(who) : null, actor = a?.actor ?? a;
       if (who && actor && !(actor.isMine?.() ?? actor.isOwner)) { b.disabled = true; b.title = `Lo decide ${actor.team?.name ?? actor.name}`; continue; }
       b.addEventListener("click", async ev => {

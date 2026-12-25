@@ -46,6 +46,12 @@ export const PROPS = {
   reaparicion: ["Punto de reaparición", "reaparicion", 20, 20, { solid: false }]
 };
 export const propData = k => { const [name, img, w, l, s] = PROPS[k]; return { name, type: "prop", img: token(img), system: { kind: k, solid: true, ...s, size: { w, l } } }; };
+/** Protagonistas de los eventos especiales (pp. 144 y 152). */
+const RAMS = () => ["frontal", "trasero", "lateral"].map(facing => itemData("upgrade", UPGRADE("ariete"), { facing })), special = (name, img, items, system) => ({ name, type: "vehicle", img: portrait(img), prototypeToken: { texture: { src: token(img) } }, items, system: { category: img, weight: 3, cost: 0, ...system } });
+export const SPECIALS = {
+  criatura: special("Criatura radiactiva gigante", "criatura", [itemData("weapon", WEAPON("lanzallamas"), { facing: "torreta" }), ...RAMS()], { page: 144, base: { hull: 20, handling: 0, gear: 6, crew: 1, slots: 0 }, hull: { value: 20 }, size: { w: 60, l: 80 }, traits: ["criatura", "sin-peligro", "municion-infinita"], notes: "<p>Su marcha es siempre la de la fase en curso. Evade como en 3ª y siempre embiste.</p>" }),
+  camionsaurio: special("Camionsaurio", "camionsaurio", [...["lanzallamas", "canon-125", "arpon"].map(s => itemData("weapon", WEAPON(s), { facing: "torreta" })), itemData("weapon", WEAPON("bola-de-demolicion")), ...RAMS(), itemData("perk", PERK("tractor-asesino")), itemData("perk", PERK("peloton-de-abordaje"))], { page: 152, base: { hull: 1, handling: 2, gear: 6, crew: 4, slots: 0 }, hull: { value: 1 }, size: { w: 50, l: 100 }, traits: ["pivotar", "pasar-por-encima", "invulnerable", "sin-peligro", "municion-infinita"], notes: "<p>PC infinitos. Se activa por 3 votos en la marcha de la fase en curso.</p>" })
+};
 /** Superficies dibujables (p. 86) y plantillas de descarga (p. 78). */
 export const SURFACES = {
   accidentada: { name: "Accidentada", color: "#8a5a2b", hazard: 1 }, traicionera: { name: "Traicionera", color: "#5b2f6e", hazard: 2 }, pavimento: { name: "Pavimento", color: "#77736c" },

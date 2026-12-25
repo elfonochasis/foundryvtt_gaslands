@@ -78,3 +78,27 @@ test("catálogo completo", () => {
   for (const v of C.VEHICLES) for (const t of v.traits) assert.ok(C.VEHICLE_TRAITS[t], t);
   for (const L of [C.WEAPONS, C.UPGRADES, C.PERKS]) assert.equal(new Set(L.map(x => x.slug)).size, L.length);
 });
+
+import * as SR from "../module/scenario-rules.mjs";
+test("final de cada escenario", () => {
+  const T = (a = {}, b = {}) => [{ id: "a", vp: 0, cargo: 0, best: 0, alive: 2, near: 0, far: 0, ...a }, { id: "b", vp: 0, cargo: 0, best: 0, alive: 2, near: 0, far: 0, ...b }], w = (id, teams, o = {}) => SR.verdict(id, { teams, ...o })?.win ?? null;
+  assert.equal(w("arena-mortal", T({ alive: 0 })), null); assert.deepEqual(w("arena-mortal", T({ alive: 0 }), { when: "fase" }), ["b"]);
+  assert.equal(w("capturar-bandera", T({ best: 1, cargo: 2 })), null); assert.deepEqual(w("capturar-bandera", T({ best: 2 })), ["a"]);
+  assert.deepEqual(w("banderas-movedizas", T({ vp: 3 })), ["a"]); assert.equal(w("directo", T({ vp: 14 })), null); assert.deepEqual(w("directo", T({}, { vp: 15 })), ["b"]);
+  assert.equal(w("carroneros", T({ cargo: 4 }), { boxes: 8 }), null); assert.deepEqual(w("carroneros", T({ cargo: 5 }), { boxes: 8 }), ["a"]); assert.deepEqual(w("carroneros", T({ cargo: 1 }, { cargo: 1 }), { boxes: 8, when: "fin" }), ["a", "b"]);
+  assert.deepEqual(w("zombis", T({ cargo: 7 }, { cargo: 3 }), { zombies: 9 }), ["a"]); assert.deepEqual(w("zombis", T({ cargo: 20 }), { zombies: 40 }), ["a"]);
+  assert.equal(w("caza-mayor", T({ near: 1 }), { beasts: 3 }), null); assert.deepEqual(w("caza-mayor", T({ near: 1 }), { beasts: 1 }), ["a"]); assert.deepEqual(w("caza-mayor", T({}, { vp: 2 }), { beasts: 0 }), ["b"]);
+  assert.equal(w("choque-monster", T({ vp: 6 })), null); assert.deepEqual(w("choque-monster", T({ vp: 6 }), { when: "fase" }), ["a"]);
+  assert.deepEqual(w("camionsaurio", T({ vp: 3 })), ["a"]); assert.equal(w("camionsaurio", [...T({ vp: 3 }), { id: "c", vp: 0, alive: 1 }]), null);
+  assert.equal(w("entrega", T({ vp: 2, first: true })), null); assert.deepEqual(w("entrega", T({ vp: 2, first: true }, { vp: 2 }), { when: "vacia" }), ["a"]);
+  assert.deepEqual(w("salvamento", T({ alive: 1, cargo: 2 }, { alive: 0, cargo: 5 }), { when: "fase" }), ["b"]); assert.deepEqual(w("incursion", T({ far: 1 }, { far: 3 }), { when: "fin" }), ["b"]);
+});
+test("premios especiales (p. 134)", () => {
+  const p = (n, o) => SR.prizeMet(n, { active: true, ...o }); assert.ok(p(3, {})); assert.equal(SR.prizeMet(3, {}), false); assert.equal(p(4, { gear: 2 }), false); assert.ok(p(4, { gear: 3 })); assert.ok(p(6, { pole: true })); assert.ok(p(15, { gear: 5, maxGear: 5 })); assert.equal(p(13, {}), false); assert.ok(p(13, { events: ["siniestro"] }));
+});
+test("bordes, salidas, bandos y botín", () => {
+  const R0 = { x0: 0, y0: 0, x1: 1200, y1: 1200 }; assert.deepEqual(SR.sidesTouched([[1180, 500], [1201, 500], [1190, 530]], R0), ["este"]); assert.deepEqual(SR.goalSides("autopistas-1", "oeste"), ["este"]); assert.deepEqual(SR.goalSides("autopistas-2a", "norte"), ["norte"]); assert.deepEqual(SR.goalSides("autopistas-2b", "norte"), ["oeste", "este"]);
+  assert.equal(SR.exitNumber(10, 10, "entrega"), 1); assert.equal(SR.exitNumber(12, 10, "entrega"), 3); assert.equal(SR.exitNumber(10, 10, "autopistas-3", true), 1); assert.deepEqual([10, 11, 12].map(t => SR.exitNumber(t, 10, "autopistas-3")), [2, 2, 3]);
+  const o = ["v", "x", "y"]; assert.equal(SR.sidePole(o, "x", "v", "x"), "v"); assert.equal(SR.sidePole(o, "v", "v", "x"), "y"); assert.equal(SR.sidePole(o, "v", "v", "y"), "x"); assert.deepEqual([0, 1, 2].map(SR.banditRespawn), [1, 2, null]);
+  assert.deepEqual(SR.lootOf("carroneros", { cargo: 3 }), { dice: 3, plus: 3, max: 20 }); assert.equal(SR.lootOf("entrega", { vp: 2, out: 1, own: true }).dice, 7); assert.equal(SR.gridPoints(R0, 22).length, 22); assert.ok(SR.gridPoints(R0, 22).every(([x, y]) => x > 0 && y > 0 && x < 1200 && y < 1200));
+});

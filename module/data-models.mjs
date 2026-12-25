@@ -24,7 +24,7 @@ export class VehicleData extends foundry.abstract.TypeDataModel {
   }
   prepareDerivedData() {
     const items = this.parent.items ?? [], b = this.base, m = { hull: 0, handling: 0, gear: 0, crew: 0 };
-    for (const i of items) if (i.system.mods) for (const k in m) m[k] += i.system.mods[k] ?? 0;
+    for (const i of items) if (i.system.mods && !(i.system.category === "autopistas" && i.system.used)) for (const k in m) m[k] += i.system.mods[k] ?? 0;
     this.hull.max = Math.max(0, b.hull + m.hull - this.hullLost);
     this.gear.max = Math.max(1, Math.min(6, b.gear + m.gear));
     this.handling = Math.max(0, b.handling + m.handling);
@@ -46,7 +46,7 @@ export class TeamData extends foundry.abstract.TypeDataModel {
   static defineSchema() {
     return {
       sponsor: str(), color: str("#c4261d"), limit: num(50, { min: 0 }), stash: num(0, { min: 0 }), votes: num(0, { min: 0 }), vp: num(0), championship: num(0), resistance: num(0, { min: 0 }), sabotage: num(0, { min: 0 }),
-      bandit: str(), shifts: num(0, { min: 0 }), toys: list(), revealed: bool(), motto: str(), notes: new f.HTMLField()
+      bandit: str(), shifts: num(0, { min: 0 }), toys: list(), revealed: bool(), secret: str(), motto: str(), notes: new f.HTMLField()
     };
   }
 }

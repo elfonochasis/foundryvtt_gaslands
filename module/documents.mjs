@@ -29,7 +29,7 @@ export class GasActor extends Actor {
     if (this.type !== "vehicle") return false;
     if (slug === "motorista-fantasma") return this.system.ghost;
     if (this.system.traits.includes(slug)) return true;
-    if (this.items.some(i => i.type !== "weapon" && i.system.slug === slug)) return true;
+    if (this.items.some(i => i.type !== "weapon" && i.system.slug === slug && !(i.system.category === "autopistas" && i.system.used))) return true;
     if (slug === "pasar-por-encima" && this.has("aplastador")) return true;
     if (["articulado", "ponderoso", "martinete"].includes(slug) && this.hasTrailer) return true;
     if (slug === "martinete" && this.has("tractor-asesino")) return true;
@@ -41,6 +41,10 @@ export class GasActor extends Actor {
   get hasTrailer() { return this.system.traits?.includes("articulado") || this.items.some(i => i.system.category === "remolque"); }
   get weight() { return effWeight(this.system); }
   get flying() { return this.has("volar"); }
+  /** Camión de guerra con mejoras especiales: aguanta a 0 PC (p. 168). */
+  get tough() { return this.type === "vehicle" && this.items.some(i => i.system.category === "autopistas" && !i.system.used) && String(game.settings.get(ID, "race").scenario).startsWith("autopistas"); }
+  /** ¿Sigue en condiciones de actuar? */
+  get running() { return this.alive && (this.system.hull.value > 0 || this.tough); }
   get alive() { return this.type === "vehicle" && this.system.status === "activo"; }
   get controlLimit() { return controlLimit(this.rules); }
   /** Ficha en el formato que usan las reglas puras. */
@@ -59,7 +63,9 @@ export class GasActor extends Actor {
     return { cost, issues: teamIssues(this.system.sponsor, vs.map(v => ({ category: v.system.category, weight: v.system.weight, trailer: v.items.some(i => i.system.category === "remolque") })), cost, this.system.limit) };
   }
   /** ¿Quién es la persona que controla este actor? Preferimos la escudería. */
-  isMine(user = game.user) { return user.isGM || this.testUserPermission(user, "OWNER") || !!this.team?.testUserPermission(user, "OWNER"); }
+  isMine(user = game.user) { return user.isGM || this.testUserPermission(user, "OWNER") || !!this.team?.testUserPermission(user, "OWNER") || this.beastOf(user); }
+  /** Criaturas y Camionsaurio: manda quien los ha activado. */
+  beastOf(user) { const b = game.settings.get(ID, "race").beast; return b?.id === this.id && !!game.actors.get(b.team)?.testUserPermission(user, "OWNER"); }
 }
 export class GasItem extends Item {
   async _preCreate(data, options, user) {
@@ -68,7 +74,7 @@ export class GasItem extends Item {
   }
   get infinite() {
     const a = this.actor; if (!a) return false;
-    return a.system.traits?.includes("municion-infinita") || (this.system.slug === "molotov" && a.has("licor-melocoton"));
+    return a.system.traits?.includes("municion-infinita") || (this.system.slug === "canon-125" && a.system.category === "tanque" && game.settings.get(ID, "race").scenario === "comandante") || (this.system.slug === "molotov" && a.has("licor-melocoton"));
   }
   get canFire() { return !this.system.traits?.includes("municion") || this.infinite || this.system.ammo.value > 0; }
 }

@@ -7,12 +7,13 @@ import { d6, post, patch, notice, registerCard, shell, btn, docOf, attackDice, e
 import * as V from "./canvas.mjs";
 import * as P from "./play.mjs";
 import { postCollision } from "./collision.mjs";
+import * as S from "./scenario.mjs";
 const { ApplicationV2, HandlebarsApplicationMixin } = foundry.applications.api;
 
 /** groups: [{ name, slug, n, bonus, crit, onda, fire, noDamage, hits? }] */
 export async function postAttack({ attacker, target, label, groups, ic = "targeting", rear = false, noEvade = false, visited = null, ranged = false }) {
   target = V.cabOf(target); const gs = [];
-  for (const g of groups) { const dice = g.hits != null ? [] : await d6(g.n, "ataque"), bonus = g.bonus ?? 0; gs.push({ ...g, bonus, dice, hits: g.hits ?? countHits(dice, { bonus, crit: g.crit ?? 2 }), special: !!(g.onda || g.fire || g.noDamage || ["brazo-articulado", "proyector-de-arcos", "rayo-de-la-muerte"].includes(g.slug)) }); }
+  for (const g of groups) { const dice = g.hits != null ? [] : await d6(g.n, "ataque"), bonus = g.bonus ?? 0; if (g.reroll) { const bad = dice.flatMap((d, i) => d !== 6 && d + bonus < 4 ? [i] : []), r = await d6(bad.length, "ataque"); bad.forEach((i, k) => { dice[i] = r[k]; }); } gs.push({ ...g, bonus, dice, hits: g.hits ?? countHits(dice, { bonus, crit: g.crit ?? 2 }), special: !!(g.onda || g.fire || g.noDamage || ["brazo-articulado", "proyector-de-arcos", "rayo-de-la-muerte"].includes(g.slug)) }); }
   const total = gs.reduce((n, g) => n + g.hits, 0), st = { att: attacker?.uuid ?? null, tgt: target.uuid, label, ic, rear, groups: gs, total, noEvade, ranged, stage: total ? "evade" : "done", after: [], visited };
   const m = await post("ataque", st, { actor: attacker?.actor }); if (!total) return { total, m };
   const a = target.actor, manual = a.type === "vehicle" && ["escurridizo", "simpatia-por-el-diablo"].some(s => a.has(s));
@@ -41,6 +42,7 @@ async function applyHits(m, s, evades) {
   let dmg = 0, fire = 0, hz = 0; const who = by?.uuid ?? "";
   for (const g of s.groups) {
     const u = g.unsaved; if (!u) continue; if (g.onda) hz += u;
+    if (g.slug === "rayo-de-la-muerte" && a.id === S.sc().truck) { s.out.push("El camión de los viajeros es inmune al rayo de la muerte."); g.unsaved = 0; left -= u; continue; }
     if (g.slug === "rayo-de-la-muerte" && u >= 5) { s.dead = true; continue; }
     if (!g.noDamage) { if (g.fire) fire += u; else dmg += u; }
     if (a.type !== "vehicle") continue;
@@ -56,8 +58,8 @@ async function applyHits(m, s, evades) {
   if (dmg + fire) s.out.push(`<b>${dmg + fire} de daño</b>${fire ? " (Fuego)" : ""}`); if (hz) s.out.push(`+${hz} peligro (Onda expansiva)`); if (!left) s.out.push("Sin daño."); if (s.dead) s.out.push("¡Desintegrado!");
   await patch(m, s);
   const both = [tgt, s.ally ? docOf(s.ally) : null].filter(Boolean);
-  for (const t of both) { if (hz) { await P.addHazards(t.actor, hz); if (t.actor.items.find?.(i => i.system.slug === "mecanico")) await notice(`${t.name}: pierde al mecánico`, "Ha ganado peligro por Onda expansiva (p. 167).", { ic: "mechanic-garage" }); } if (dmg + fire) await P.damage(t, dmg, { fire, by: s.att }); }
-  if (s.dead) { await P.wreckVotes(tgt, {}); await upActor(a, { "system.hull.value": 0 }); await P.finishWreck(tgt, true); }
+  for (const t of both) { if (hz) { await P.addHazards(t.actor, hz); if (t.actor.type === "vehicle") await S.loseUpgrade(t, "mecanico", "Gana peligro por Onda expansiva: el mecánico cae."); } if (dmg + fire) await P.damage(t, dmg, { fire, by: s.att, ranged: s.ranged }); }
+  if (s.dead) { await S.onWreck(tgt, { by: s.att, ranged: true }); await P.wreckVotes(tgt, {}); await upActor(a, { "system.hull.value": 0 }); await P.finishWreck(tgt, true); }
   if (left && by?.has?.("guerrero-de-la-carretera") && V.enemyOf(by, a) && !P.used(by, "guerrero")) { await P.markUsed(by, "guerrero"); await P.addHazards(by, -1, { why: "Guerrero de la carretera" }); }
 }
 async function harpoon(att, tgt, n) {
@@ -152,7 +154,7 @@ export class AttackApp extends HandlebarsApplicationMixin(ApplicationV2) {
     const a = this.actor, me = this.doc, by = {}; let personal = 0, total = 0;
     if (this.distracted || this.inactive || a.system.ghost) return ui.notifications.warn("Este vehículo no puede atacar ahora.");
     if (this.spent > a.system.crew && !this.extra) return ui.notifications.warn(`Solo puede hacer ${a.system.crew} ataques.`);
-    const rows = this.rows.filter(r => r.on && r.target && !r.item.system.area && r.item.system.kind !== "descarga"); if (!rows.length) return ui.notifications.warn("Marca al menos un arma con objetivo.");
+    await P.setStep(2); const rows = this.rows.filter(r => r.on && r.target && !r.item.system.area && r.item.system.kind !== "descarga"); if (!rows.length) return ui.notifications.warn("Marca al menos un arma con objetivo.");
     if (a.system.jammed && rows.some(r => r.item.system.traits.includes("municion"))) return ui.notifications.warn("Bloqueador magnético: no puede gastar munición en esta activación.");
     for (const r of rows) {
       const i = r.item, s = i.system, shot = r.shots.find(x => x.uuid === r.target); if (!i.canFire) { ui.notifications.warn(`${i.name}: sin munición.`); continue; }
@@ -163,14 +165,14 @@ export class AttackApp extends HandlebarsApplicationMixin(ApplicationV2) {
       for (const t of targets) {
         let n = s.slug === "escopeta" ? { corto: 3, medio: 2, largo: 1 }[shot.band] : s.dice, bonus = cover ? -1 : 0; if (full) n++; if (this.mods.angel?.w === i.id) n += this.mods.angel.n; if (this.mods.quick === i.id) bonus++;
         if (a.has("punteria") && shot.band === "doble") bonus++; let k = shots;
-        while (k-- > 0) { let b = bonus; if (s.traits.includes("personal") && a.has("canon-doble") && personal < 3) { b++; personal++; } (by[t] ??= []).push({ name: i.name, slug: s.slug, n, bonus: b, crit: a.has("tiro-a-la-cabeza") ? 3 : 2, onda: s.traits.includes("onda"), fire: s.traits.includes("fuego"), noDamage: s.noDamage }); }
+        while (k-- > 0) { let b = bonus; if (s.traits.includes("personal") && a.has("canon-doble") && personal < 3) { b++; personal++; } (by[t] ??= []).push({ name: i.name, slug: s.slug, n, bonus: b, reroll: S.is("comandante") && ["corto", "medio"].includes(shot.band), open: cover ? 0 : 1, crit: a.has("tiro-a-la-cabeza") ? 3 : 2, onda: s.traits.includes("onda"), fire: s.traits.includes("fuego"), noDamage: s.noDamage }); }
       }
       if (s.slug === "ajg") this.recoil = true; if (s.slug === "canon-125" && a.system.category !== "tanque" && !a.system.traits.includes("invulnerable")) await P.addHazards(a, 2, { why: "Cañón de 125 mm" });
       await upActor(a, { "system.used.act.lastWeapon": i.id }); await this.toy(i);
     }
     for (const [t, groups] of Object.entries(by)) {
-      const doc = docOf(t), merged = Object.values(groups.reduce((o, g) => { const k = `${g.slug}|${g.bonus}`; if (o[k]) o[k].n += g.n; else o[k] = { ...g }; return o; }, {}));
-      const p = V.poseOf(doc), q = V.poseOf(me), rear = Math.abs(G.norm(G.angleTo([p.x, p.y], [q.x, q.y]) - p.a)) > 135; total += (await postAttack({ attacker: me, target: doc, label: "Ataque", groups: merged, rear, ranged: true })).total;
+      const doc = docOf(t), merged = Object.values(groups.reduce((o, g) => { const k = `${g.slug}|${g.bonus}`; if (o[k]) { o[k].n += g.n; o[k].open += g.open; } else o[k] = { ...g }; return o; }, {}));
+      const p = V.poseOf(doc), q = V.poseOf(me), rear = Math.abs(G.norm(G.angleTo([p.x, p.y], [q.x, q.y]) - p.a)) > 135; total += (await postAttack({ attacker: me, target: doc, label: "Ataque", groups: merged, rear, ranged: true })).total; await S.openShots(doc, merged.reduce((n, g) => n + g.open, 0));
     }
     if (total >= 6 && a.sponsorHas("masacre-televisada")) await P.addVotes(a.team, 1, "Masacre televisada");
     if (this.recoil) { await P.forcedMove(me, "media", { back: true }); await upActor(a, { "system.gear.value": 1 }); await P.addHazards(a, 3, { why: "Retroceso del AJG" }); }

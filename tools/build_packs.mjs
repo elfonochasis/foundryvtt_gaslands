@@ -2,10 +2,10 @@
 import { compilePack } from "@foundryvtt/foundryvtt-cli";
 import fs from "node:fs"; import os from "node:os"; import path from "node:path"; import crypto from "node:crypto"; import { fileURLToPath } from "node:url";
 import * as C from "../module/data/catalog.mjs"; import { TEMPLATES, MOVES } from "../module/data/templates.mjs"; import { SCENARIOS, RANDOM } from "../module/data/scenarios.mjs";
-import { itemData, vehicleData, PROPS, propData, WEAPON, UPGRADE, PERK, icon, token, portrait } from "../module/config.mjs";
+import { itemData, vehicleData, PROPS, SPECIALS, propData, WEAPON, UPGRADE, PERK, icon, token, portrait } from "../module/config.mjs";
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), ".."), tmp = fs.mkdtempSync(path.join(os.tmpdir(), "gaslands-"));
 const AB = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789", id = s => [...crypto.createHash("sha256").update(s).digest()].slice(0, 16).map(b => AB[b % 62]).join("");
-const stats = { systemId: "gaslands", systemVersion: "1.1.0", coreVersion: "13.346" }, P = {};
+const stats = { systemId: "gaslands", systemVersion: "1.2.0", coreVersion: "13.346" }, P = {};
 const put = (pack, coll, key, d, sort = 0) => { const _id = id(`${pack}/${key}`); (P[pack] ??= []).push({ _id, _key: `!${coll}!${_id}`, folder: null, sort: sort * 1000, ownership: { default: 0 }, flags: {}, _stats: stats, ...d }); return _id; };
 const folder = (pack, type, name, color, sort) => { const _id = id(`${pack}/folder/${name}`); (P[pack] ??= []).push({ _id, _key: `!folders!${_id}`, type, name, color, sorting: "m", sort: sort * 1000, folder: null, flags: {}, _stats: stats }); return _id; };
 const esc = s => s.replace(/&/g, "&amp;").replace(/</g, "&lt;");
@@ -17,9 +17,7 @@ const actor = (pack, key, d, sort, f = null) => {
 const fb = folder("vehiculos", "Actor", "Básicos (p. 66)", "#4a453c", 0), fa = folder("vehiculos", "Actor", "Avanzados (p. 68)", "#a8431c", 1), fi = folder("vehiculos", "Actor", "Carrera callejera (p. 62)", "#55621a", 2), fe = folder("vehiculos", "Actor", "Eventos especiales", "#7a2a1c", 3);
 C.VEHICLES.forEach((v, n) => actor("vehiculos", v.slug, vehicleData(v), n, v.basic ? fb : fa));
 for (const s of ["coche", "buggy"]) { const v = C.VEHICLES.find(x => x.slug === s), d = vehicleData(v, { name: `${v.name} con ametralladora` }); d.items.push(itemData("weapon", WEAPON("ametralladora"), { facing: "frontal" })); actor("vehiculos", `intro-${s}`, d, 50, fi); }
-const special = (key, name, img, sys, items) => actor("vehiculos", key, { name, type: "vehicle", img: portrait(img), prototypeToken: { texture: { src: token(img) } }, items, system: sys }, 60, fe), rams = ["frontal", "trasero", "lateral"].map(facing => itemData("upgrade", UPGRADE("ariete"), { facing }));
-special("criatura", "Criatura radiactiva gigante", "criatura", { category: "criatura", weight: 3, cost: 0, page: 144, base: { hull: 20, handling: 0, gear: 6, crew: 1, slots: 0 }, hull: { value: 20 }, size: { w: 60, l: 80 }, traits: ["criatura", "sin-peligro", "municion-infinita"], notes: "<p>Su marcha es siempre la de la fase en curso. Evade como en 3ª y siempre embiste.</p>" }, [itemData("weapon", WEAPON("lanzallamas"), { facing: "torreta" }), ...rams]);
-special("camionsaurio", "Camionsaurio", "camionsaurio", { category: "camionsaurio", weight: 3, cost: 0, page: 152, base: { hull: 1, handling: 2, gear: 6, crew: 4, slots: 0 }, hull: { value: 1 }, size: { w: 50, l: 100 }, traits: ["pivotar", "pasar-por-encima", "invulnerable", "sin-peligro", "municion-infinita"], notes: "<p>PC infinitos. Se activa por 3 votos en la marcha de la fase en curso.</p>" }, [...["lanzallamas", "canon-125", "arpon"].map(s => itemData("weapon", WEAPON(s), { facing: "torreta" })), itemData("weapon", WEAPON("bola-de-demolicion")), ...rams, itemData("perk", PERK("tractor-asesino")), itemData("perk", PERK("peloton-de-abordaje"))]);
+for (const [k, d] of Object.entries(SPECIALS)) actor("vehiculos", k, d, 60, fe);
 Object.keys(PROPS).forEach((k, n) => actor("escenografia", k, propData(k), n));
 /* Objetos */
 const item = (pack, key, d, sort, f) => put(pack, "items", key, { effects: [], ...d, folder: f }, sort);

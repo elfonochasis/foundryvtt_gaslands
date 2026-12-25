@@ -2,35 +2,99 @@
 import { ID } from "./config.mjs";
 const wait = new Map();
 const HANDLERS = {
-  actor: async ({ uuid, data }) => { const a = await fromUuid(uuid); if (!a) return; const clean = Object.fromEntries(Object.entries(foundry.utils.flattenObject(data)).filter(([k]) => k.startsWith("system."))); await a.update(clean); },
-  item: async ({ uuid, data }) => { const i = await fromUuid(uuid); if (!i) return; await i.update(Object.fromEntries(Object.entries(foundry.utils.flattenObject(data)).filter(([k]) => k.startsWith("system.")))); },
-  token: async ({ uuid, data }) => { const t = await fromUuid(uuid); if (!t) return; const { x, y, rotation, flags } = data, u = {}; if (Number.isFinite(x)) u.x = x; if (Number.isFinite(y)) u.y = y; if (Number.isFinite(rotation)) u.rotation = rotation; if (flags?.[ID]) u.flags = { [ID]: flags[ID] }; await t.update(u, { animate: true }); },
-  removeToken: async ({ uuid }) => { const t = await fromUuid(uuid); if (t?.documentName === "Token") await t.delete(); },
-  give: async ({ uuid, item }) => { const a = await fromUuid(uuid); if (a?.documentName === "Actor") await a.createEmbeddedDocuments("Item", [item]); },
-  spawn: async ({ sceneId, type, data }) => { if (!["Drawing", "Token"].includes(type)) return; const d = await game.scenes.get(sceneId)?.createEmbeddedDocuments(type, data); return d?.map(x => x.uuid); },
-  removeDrawing: async ({ uuid }) => { const t = await fromUuid(uuid); if (t?.documentName === "Drawing" && t.flags?.[ID]) await t.delete(); },
-  message: async ({ id, data }) => { const m = game.messages.get(id); if (m?.flags?.[ID]) await m.update(data); },
-  race: async ({ data }) => { await game.settings.set(ID, "race", { ...game.settings.get(ID, "race"), ...data }); },
+  actor: async ({ uuid, data }) => {
+    const a = await fromUuid(uuid);
+    if (!a) return;
+    const clean = Object.fromEntries(Object.entries(foundry.utils.flattenObject(data)).filter(([k]) => k.startsWith("system.")));
+    await a.update(clean);
+  },
+  item: async ({ uuid, data }) => {
+    const i = await fromUuid(uuid);
+    if (!i) return;
+    await i.update(Object.fromEntries(Object.entries(foundry.utils.flattenObject(data)).filter(([k]) => k.startsWith("system."))));
+  },
+  token: async ({ uuid, data }) => {
+    const t = await fromUuid(uuid);
+    if (!t) return;
+    const { x, y, rotation, flags } = data,
+      u = {};
+    if (Number.isFinite(x)) u.x = x;
+    if (Number.isFinite(y)) u.y = y;
+    if (Number.isFinite(rotation)) u.rotation = rotation;
+    if (flags?.[ID]) u.flags = { [ID]: flags[ID] };
+    await t.update(u, { animate: true });
+  },
+  removeToken: async ({ uuid }) => {
+    const t = await fromUuid(uuid);
+    if (t?.documentName === "Token") await t.delete();
+  },
+  give: async ({ uuid, item }) => {
+    const a = await fromUuid(uuid);
+    if (a?.documentName === "Actor") await a.createEmbeddedDocuments("Item", [item]);
+  },
+  spawn: async ({ sceneId, type, data }) => {
+    if (!["Drawing", "Token"].includes(type)) return;
+    const d = await game.scenes.get(sceneId)?.createEmbeddedDocuments(type, data);
+    return d?.map((x) => x.uuid);
+  },
+  removeDrawing: async ({ uuid }) => {
+    const t = await fromUuid(uuid);
+    if (t?.documentName === "Drawing" && t.flags?.[ID]) await t.delete();
+  },
+  message: async ({ id, data }) => {
+    const m = game.messages.get(id);
+    if (m?.flags?.[ID]) await m.update(data);
+  },
+  race: async ({ data }) => {
+    await game.settings.set(ID, "race", { ...game.settings.get(ID, "race"), ...data });
+  },
   vehicle: async ({ data, teamId, userId }) => {
-    const team = game.actors.get(teamId), user = game.users.get(userId); if (data.type !== "prop" && !user?.isGM && !team?.testUserPermission(user, "OWNER")) return;
-    const a = await Actor.implementation.create({ ...data, ownership: data.type === "prop" ? { default: 0 } : team ? foundry.utils.deepClone(team.ownership) : { [userId]: 3 }, folder: team?.folder?.id ?? null }); return a?.uuid;
-  }
+    const team = game.actors.get(teamId),
+      user = game.users.get(userId);
+    if (data.type !== "prop" && !user?.isGM && !team?.testUserPermission(user, "OWNER")) return;
+    const a = await Actor.implementation.create({
+      ...data,
+      ownership: data.type === "prop" ? { default: 0 } : team ? foundry.utils.deepClone(team.ownership) : { [userId]: 3 },
+      folder: team?.folder?.id ?? null,
+    });
+    return a?.uuid;
+  },
 };
 export function registerSocket() {
-  game.socket.on(`system.${ID}`, async m => {
-    if (m.reply) { if (m.to === game.user.id) { wait.get(m.reply)?.(m.result); wait.delete(m.reply); } return; }
+  game.socket.on(`system.${ID}`, async (m) => {
+    if (m.reply) {
+      if (m.to === game.user.id) {
+        wait.get(m.reply)?.(m.result);
+        wait.delete(m.reply);
+      }
+      return;
+    }
     if (game.users.activeGM?.id !== game.user.id) return;
-    let result = null; try { result = await HANDLERS[m.action]?.(m.payload); } catch (e) { console.error("Gaslands |", e); }
+    let result = null;
+    try {
+      result = await HANDLERS[m.action]?.(m.payload);
+    } catch (e) {
+      console.error("Gaslands |", e);
+    }
     game.socket.emit(`system.${ID}`, { reply: m.id, to: m.from, result: result ?? null });
   });
 }
 export async function asGM(action, payload) {
   if (game.user.isGM) return HANDLERS[action](payload);
-  if (!game.users.activeGM) { ui.notifications.warn("Hace falta un director de juego conectado para aplicar este cambio."); return null; }
+  if (!game.users.activeGM) {
+    ui.notifications.warn("Hace falta un director de juego conectado para aplicar este cambio.");
+    return null;
+  }
   const id = foundry.utils.randomID();
-  return new Promise(res => { wait.set(id, res); setTimeout(() => { if (wait.delete(id)) res(null); }, 10000); game.socket.emit(`system.${ID}`, { id, from: game.user.id, action, payload }); });
+  return new Promise((res) => {
+    wait.set(id, res);
+    setTimeout(() => {
+      if (wait.delete(id)) res(null);
+    }, 10000);
+    game.socket.emit(`system.${ID}`, { id, from: game.user.id, action, payload });
+  });
 }
-export const upActor = (a, data) => a.isOwner ? a.update(data) : asGM("actor", { uuid: a.uuid, data });
-export const upItem = (i, data) => i.isOwner ? i.update(data) : asGM("item", { uuid: i.uuid, data });
-export const upToken = (t, data) => t.isOwner ? t.update(data, { animate: true }) : asGM("token", { uuid: t.uuid, data });
-export const upMessage = (m, data) => m.isOwner || m.isAuthor ? m.update(data) : asGM("message", { id: m.id, data });
+export const upActor = (a, data) => (a.isOwner ? a.update(data) : asGM("actor", { uuid: a.uuid, data }));
+export const upItem = (i, data) => (i.isOwner ? i.update(data) : asGM("item", { uuid: i.uuid, data }));
+export const upToken = (t, data) => (t.isOwner ? t.update(data, { animate: true }) : asGM("token", { uuid: t.uuid, data }));
+export const upMessage = (m, data) => (m.isOwner || m.isAuthor ? m.update(data) : asGM("message", { id: m.id, data }));

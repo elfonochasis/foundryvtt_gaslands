@@ -139,5 +139,5 @@ test("la dificultad se nota: la difícil llega antes a la meta que la fácil", (
     avg = (lv) => Array.from({ length: 12 }, (_, i) => drive(lv, 11 + i * 97)).reduce((a, b) => a + b, 0) / 12,
     [f, n, d] = Object.values(LEVELS).map(avg);
   console.log("activaciones hasta la meta (fácil, normal, difícil):", f, n, d);
-  assert.ok(d < f && d < 60);
+  assert.ok(d < n && n < f && d < 60);
 });

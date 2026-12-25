@@ -16,15 +16,16 @@ export function verdict(id, { teams: T, when = "ahora", boxes = 0, zombies = 99,
     },
     most = (f, why) => ({ win: top(T, f), why });
   const last =
-      when !== "ahora" && multi && alive.length <= 1
+      when !== "ahora" && multi && alive.length === 1
         ? { win: alive.map((t) => t.id), why: "Es la única escudería con vehículos en juego." }
         : null,
     end = when === "fin";
   switch (id) {
     case "carrera-callejera":
     case "carrera-mortal":
-    case "arena-mortal":
       return last;
+    case "arena-mortal": // sin reapariciones (p. 130): si caen todos a la vez, no puede ganar nadie
+      return when !== "ahora" && !alive.length ? { win: [], why: "No queda ningún vehículo en juego." } : last;
     case "capturar-bandera": {
       const L = T.filter((t) => t.best >= 2);
       return L.length ? { win: L.map((t) => t.id), why: "Uno de sus vehículos lleva dos banderas." } : null;

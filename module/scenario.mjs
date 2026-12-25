@@ -111,6 +111,8 @@ function standings() {
     };
   });
 }
+/** Escenarios que devuelven gratis los vehículos al empezar cada ronda. */
+export const FREE_RETURN = ["choque-monster", "comandante"];
 export async function check(when = "ahora") {
   if (!live() || !canvas.ready) return false;
   const s = sc();
@@ -1012,7 +1014,7 @@ export async function phaseStart(phase, round) {
 }
 export async function roundStart(round) {
   if (!live()) return;
-  if (is("choque-monster", "comandante"))
+  if (is(...FREE_RETURN))
     for (const t of P.teams()) {
       const L = t.vehicles.filter((v) => v.system.status !== "activo" && v.system.hull.max > 0);
       if (L.length) await post("pausa", { t: t.uuid, L: L.map((v) => [v.uuid, v.name]) }, { actor: t });

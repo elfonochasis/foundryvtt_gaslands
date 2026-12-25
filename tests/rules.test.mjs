@@ -162,6 +162,9 @@ test("final de cada escenario", () => {
     w = (id, teams, o = {}) => SR.verdict(id, { teams, ...o })?.win ?? null;
   assert.equal(w("arena-mortal", T({ alive: 0 })), null);
   assert.deepEqual(w("arena-mortal", T({ alive: 0 }), { when: "fase" }), ["b"]);
+  const none = T({ alive: 0 }, { alive: 0 }).map((t) => ({ ...t, alive: 0 }));
+  assert.deepEqual(w("arena-mortal", none, { when: "fase" }), []); // caen todos y no se reaparece
+  assert.equal(w("carrera-mortal", none, { when: "fase" }), null); // sigue: la ronda siguiente da votos para volver
   assert.equal(w("capturar-bandera", T({ best: 1, cargo: 2 })), null);
   assert.deepEqual(w("capturar-bandera", T({ best: 2 })), ["a"]);
   assert.deepEqual(w("banderas-movedizas", T({ vp: 3 })), ["a"]);

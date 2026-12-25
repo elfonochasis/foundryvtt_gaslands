@@ -7,8 +7,8 @@ import { legality, templateHazard, spendShift, diceHazards, smashDice } from "./
 /** noise: error al valorar (mm). look: mira también su siguiente movimiento. cap: marcha que busca. focus: concentra el fuego. threat: teme los disparos ajenos. */
 export const LEVELS = {
   facil: { name: "Fácil", noise: 160, look: 0, cap: 3, focus: false, threat: 0 },
-  normal: { name: "Normal", noise: 90, look: 0.6, cap: 4, focus: false, threat: 0.4 },
-  dificil: { name: "Difícil", noise: 0, look: 0.9, cap: 5, focus: true, threat: 1 },
+  normal: { name: "Normal", noise: 140, look: 0.4, cap: 4, focus: false, threat: 0.4 },
+  dificil: { name: "Difícil", noise: 0, look: 0.9, cap: 4, focus: true, threat: 1 },
 };
 const heading = (p, to) => Math.abs(G.norm(G.angleTo([p.x, p.y], to) - p.a));
 const mid = ([a, b], [c, d]) => [(a + c) / 2, (b + d) / 2];

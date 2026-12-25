@@ -60,8 +60,27 @@ const clearScope = (a, ...scopes) =>
 const canSpend = (id) =>
   auto(team(id))
     ? canRevive(team(id)) && !P.race().passed.includes(id)
-    : setting("votes") && !setting("autoPass") && (team(id)?.system.votes ?? 0) > 0 && !P.race().passed.includes(id);
+    : setting("votes") &&
+      (!setting("autoPass") || !inPlay().some((v) => v.active)) &&
+      (team(id)?.system.votes ?? 0) > 0 &&
+      !P.race().passed.includes(id);
 
+/** Han caído todos los vehículos de la carrera (y no es que estén en otra escena). */
+const wiped = () => {
+  const { order } = P.race(),
+    ours = (a) => a?.type === "vehicle" && order.includes(a.system.teamId);
+  return (
+    game.actors.some((a) => ours(a) && a.system.status !== "activo") &&
+    !game.scenes.some((s) => s.tokens.some((t) => ours(t.actor) && t.actor.running))
+  );
+};
+/** ¿Puede volver a tener vehículos en juego, ahora o en las próximas rondas? (pp. 88-90) */
+const canReturn = (t) =>
+  S.FREE_RETURN.includes(P.race().scenario) ||
+  (setting("votes") &&
+    !t?.system.revealed &&
+    !(scenario()?.noRespawn && !t?.sponsorHas("inexorable")) &&
+    t?.vehicles.some((v) => v.system.status === "siniestro" || (v.system.status === "fuera" && t.sponsorHas("inexorable"))));
 /** ¿Le compensa a una escudería automática gastar votos en volver a la carrera? */
 const canRevive = (t) =>
   setting("votes") &&
@@ -193,9 +212,14 @@ export async function exclusive(fn) {
 /** Un paso de la carrera. Devuelve true si ha cambiado algo. */
 async function next() {
   if (halted() || !canvas.ready || P.race().sc?.waiting) return false;
-  if (!inPlay().some((v) => v.active && team(v.team))) return false;
+  const empty = !inPlay().some((v) => v.active && team(v.team));
+  if (empty && !wiped()) return false; // se está mirando otra escena
   if (await brain.answer()) return true;
   if (pending().length) return false;
+  if (empty && !P.race().order.some((id) => canReturn(team(id)))) {
+    if (!(await S.check("fin"))) await S.finish([], "No queda ningún vehículo en juego.");
+    return false;
+  }
   const r = P.race(),
     a = r.active && game.actors.get(r.active);
   if (r.active) {
@@ -467,13 +491,29 @@ async function endRound(n) {
   for (const id of P.race().order)
     if (!inPlay().some((v) => v.team === id && v.active)) await P.addVotes(team(id), 2, "Comienza la ronda sin vehículos activos"); // p. 88
 }
+/** Vehículos que toman la salida: los que tienen ficha en la escena, también los que acabaron hechos chatarra. */
+const starters = () => [
+  ...new Set(
+    canvas.scene.tokens
+      .filter((t) => t.actor?.type === "vehicle" && t.actor.system.status !== "fuera" && !V.isTrailer(t))
+      .map((t) => t.actor),
+  ),
+];
 /** Prepara vehículos y arranca la carrera. */
 export async function startRace() {
   if (!game.user.isGM) return ui.notifications.warn("Solo el director de juego puede empezar la carrera.");
+  // los rivales automáticos recuperan los vehículos que salieron de la mesa en la carrera anterior
+  for (const t of P.race()
+    .order.map(team)
+    .filter((t) => t && auto(t))) {
+    const L = t.vehicles.filter((v) => !v.alive && !P.tokenFor(v));
+    for (const v of L) await upActor(v, { "system.status": "activo", "system.gates": 0 });
+    if (L.length) await brain.deploy(t);
+  }
   const ids = [
     ...new Set(
-      inPlay()
-        .map((v) => v.team)
+      starters()
+        .map((a) => a.system.teamId)
         .filter((id) => team(id)),
     ),
   ];
@@ -485,28 +525,27 @@ async function start(ids) {
     old = P.race().order.filter((id) => ids.includes(id)),
     order = [...old, ...ids.filter((id) => !old.includes(id))],
     pole = order[Math.floor(foundry.dice.MersenneTwister.random() * order.length)];
-  for (const v of inPlay()) {
-    const a = v.a,
-      u = {
-        ...clearScope(a, "act", "phase", "round", "game"),
-        "system.hull.value": a.system.hull.max,
-        "system.gear.value": 1,
-        "system.hazards.value": 0,
-        "system.crewPhaseLoss": 0,
-        "system.gates": 0,
-        "system.onFire": false,
-        "system.weightMod": 0,
-        "system.souls": 0,
-        "system.cargo": 0,
-        "system.swagger": false,
-        "system.zigzag": false,
-        "system.stare": false,
-        "system.lapida": false,
-        "system.jammed": false,
-        "system.glued": false,
-        "system.reversed": false,
-        "system.status": "activo",
-      };
+  for (const a of starters()) {
+    const u = {
+      ...clearScope(a, "act", "phase", "round", "game"),
+      "system.hull.value": a.system.hull.max,
+      "system.gear.value": 1,
+      "system.hazards.value": 0,
+      "system.crewPhaseLoss": 0,
+      "system.gates": 0,
+      "system.onFire": false,
+      "system.weightMod": 0,
+      "system.souls": 0,
+      "system.cargo": 0,
+      "system.swagger": false,
+      "system.zigzag": false,
+      "system.stare": false,
+      "system.lapida": false,
+      "system.jammed": false,
+      "system.glued": false,
+      "system.reversed": false,
+      "system.status": "activo",
+    };
     if (a.has("tomar-impulso")) {
       let g;
       do [g] = await d6(1);

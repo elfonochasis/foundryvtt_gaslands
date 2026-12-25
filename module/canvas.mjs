@@ -142,7 +142,7 @@ export async function addTrailer(cab) {
   if (trailerOf(cab)) return ui.notifications.info("Ese vehículo ya lleva el remolque enganchado.");
   const rig = cab.actor.system.category === "camion-de-guerra", size = rig ? { w: 50, l: 150 } : { w: cab.actor.system.size.w, l: 80 }, s = canvas.dimensions.size, u = pxmm() / s;
   const d = { width: Math.round(size.w * u), height: Math.round(size.l * u) }, { l } = sizeOf(cab), p = G.attachTrailer(poseOf(cab), l, d.height * s / pxmm());
-  return asGM("spawn", { sceneId: canvas.scene.id, type: "Token", data: [{ name: `${cab.name} (remolque)`, actorId: cab.actorId, actorLink: true, ...d, ...docFrom(d, p), texture: { src: `systems/${ID}/assets/tokens/remolque.svg`, tint: cab.texture?.tint }, displayBars: 0, displayName: 0, disposition: cab.disposition, flags: { [ID]: { cab: cab.id } } }] });
+  return asGM("spawn", { sceneId: canvas.scene.id, type: "Token", data: [{ name: `${cab.name} (remolque)`, actorId: cab.actorId, actorLink: true, ...d, ...docFrom(d, p), texture: { src: `systems/${ID}/assets/tokens/remolque.webp`, tint: cab.texture?.tint }, displayBars: 0, displayName: 0, disposition: cab.disposition, flags: { [ID]: { cab: cab.id } } }] });
 }
 /* ───── Arcos y alcances de consulta ───── */
 let rangeKey = null, rangeGfx = null;
@@ -166,19 +166,20 @@ export function drawBadge(tk) {
   tk._gas?.destroy({ children: true }); tk._gas = null;
   const a = tk.actor; if (!a || !setting("badges") || isTrailer(tk.document)) return;
   if (a.type === "prop" && !a.system.hull.max) return; if (!["vehicle", "prop"].includes(a.type)) return;
-  const s = a.system, c = new PIXI.Container(), g = new PIXI.Graphics(), u = Math.max(.8, pxmm() / 3.2), W = 96;
-  const text = (t, x, y, size, fill) => { const m = new PIXI.Text(t, { fontFamily: "Black Ops One", fontSize: size * 2, fill, stroke: "#0d0c0b", strokeThickness: 6 }); m.scale.set(.5); m.anchor.set(.5); m.position.set(x, y); c.addChild(m); };
+  const s = a.system, c = new PIXI.Container(), g = new PIXI.Graphics(), u = Math.max(.8, pxmm() / 3.2), W = 104, K = 0x16181a;
+  const text = (t, x, y, size, fill) => { const m = new PIXI.Text(t, { fontFamily: "Bebas Neue", fontSize: size * 3, fill }); m.scale.set(1 / 3); m.anchor.set(.5); m.position.set(x, y + size * .05); c.addChild(m); };
   c.addChild(g);
-  if (a.type === "vehicle" && s.status === "siniestro") { g.beginFill(0x0d0c0b, .85).drawRoundedRect(-44, -12, 88, 24, 4).endFill(); text("CHATARRA", 0, 0, 13, "#e2571e"); }
-  else {
-    const f = s.hull.max ? s.hull.value / s.hull.max : 0;
-    g.lineStyle(2, 0x0d0c0b, 1).beginFill(0x15130f, .9).drawRoundedRect(-W / 2, -13, W, 26, 5).endFill();
-    g.lineStyle(0).beginFill(f > .5 ? 0x7ab51d : f > .25 ? 0xf2b705 : 0xc4261d, .9).drawRect(-W / 2 + 26, 6, (W - 52) * Math.max(0, Math.min(1, f)), 4).endFill();
-    text(String(s.hull.value), 0, -2, 14, "#efe3c8");
-    if (a.type === "vehicle") {
-      g.beginFill(col(a.team?.system.color ?? "#55504a")).drawCircle(-W / 2 + 11, 0, 13).endFill(); text(GEARS[s.gear.value], -W / 2 + 11, 0, 13, "#ffffff");
-      const danger = s.hazards.value >= a.controlLimit; g.lineStyle(2, 0x0d0c0b).beginFill(danger ? 0xc4261d : 0xf2b705).drawPolygon([W / 2 - 12, -15, W / 2 + 4, 12, W / 2 - 28, 12]).endFill(); text(String(s.hazards.value), W / 2 - 12, 3, 13, "#ffffff");
-      if (s.onFire) { g.beginFill(0xe2571e).drawCircle(0, -22, 9).endFill(); const f2 = PIXI.Sprite.from(icon("small-fire")); f2.width = f2.height = 14; f2.anchor.set(.5); f2.position.set(0, -22); c.addChild(f2); }
+  if (a.type === "vehicle" && s.status === "siniestro") { g.lineStyle(1.5, 0xffffff).beginFill(0xc4161c).drawRect(-42, -11, 84, 22).endFill(); text("SINIESTRADO", 0, 0, 18, "#ffffff"); }
+  else {   // Como la tarjeta del manual: marcha, casillas de PC y triángulo de peligro
+    const f = s.hull.max ? Math.max(0, Math.min(1, s.hull.value / s.hull.max)) : 0, V0 = a.type === "vehicle", x0 = V0 ? -W / 2 + 26 : -26, x1 = V0 ? W / 2 - 28 : 26;
+    g.lineStyle(0).beginFill(K, .35).drawRect(x0 - 1, -9, x1 - x0 + 4, 24).endFill();
+    g.lineStyle(2, K).beginFill(0xffffff).drawRect(x0, -12, x1 - x0, 24).endFill();
+    g.lineStyle(0).beginFill(0xc9cdcf).drawRect(x0 + 4, 6, x1 - x0 - 8, 3).endFill().beginFill(f > .5 ? 0x2e7d3a : f > .25 ? 0xe2571e : 0xc4161c).drawRect(x0 + 4, 6, (x1 - x0 - 8) * f, 3).endFill();
+    text(String(s.hull.value), (x0 + x1) / 2, -3, 19, "#16181a");
+    if (V0) {
+      g.lineStyle(2, K).beginFill(col(a.team?.system.color ?? "#5f6668")).drawRect(-W / 2, -14, 27, 28).endFill(); text(String(s.gear.value), -W / 2 + 13.5, 0, 25, "#ffffff");
+      const danger = s.hazards.value >= a.controlLimit; g.lineStyle({ width: 2, color: K, join: "round" }).beginFill(danger ? 0xc4161c : 0xf2b705).drawPolygon([W / 2 - 13, -17, W / 2 + 6, 14, W / 2 - 32, 14]).endFill(); text(String(s.hazards.value), W / 2 - 13, 5, 19, danger ? "#ffffff" : "#16181a");
+      if (s.onFire) { g.lineStyle(2, K).beginFill(0xe2571e).drawCircle(0, -24, 10).endFill(); const f2 = PIXI.Sprite.from(icon("small-fire")); f2.width = f2.height = 15; f2.anchor.set(.5); f2.position.set(0, -24); c.addChild(f2); }
     }
   }
   const { w: tw, h: th } = { w: tk.document.width * canvas.dimensions.size, h: tk.document.height * canvas.dimensions.size };

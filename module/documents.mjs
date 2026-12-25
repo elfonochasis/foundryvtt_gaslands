@@ -1,4 +1,4 @@
-import { ID, CATALOG as C, SPONSOR, VEHICLE, WEAPON, UPGRADE, PERK, itemData, setting } from "./config.mjs";
+import { ID, CATALOG as C, SPONSOR, VEHICLE, WEAPON, UPGRADE, PERK, itemData, token, portrait } from "./config.mjs";
 import { vehicleCost, vehicleIssues, teamIssues, controlLimit, effWeight } from "./rules.mjs";
 
 export class GasActor extends Actor {
@@ -7,8 +7,9 @@ export class GasActor extends Actor {
     const u = {};
     if (this.type === "team") { if (!data.img) u.img = `systems/${ID}/icons/checkered-flag.svg`; u.prototypeToken = { actorLink: true }; }
     else {
-      const s = this.system.size;
-      u.prototypeToken = { width: s.w / 10, height: s.l / 10, actorLink: this.type === "vehicle", displayName: CONST.TOKEN_DISPLAY_MODES.HOVER, displayBars: CONST.TOKEN_DISPLAY_MODES.NONE, bar1: { attribute: "hull" }, disposition: CONST.TOKEN_DISPOSITIONS.NEUTRAL, lockRotation: false, texture: { src: data.prototypeToken?.texture?.src ?? this.img }, sight: { enabled: false } };
+      const s = this.system.size, own = data.prototypeToken?.texture?.src, src = own && !own.includes("mystery-man") ? own : this.type === "vehicle" && VEHICLE(this.system.category) ? token(this.system.category) : this.img;
+      if (this.type === "vehicle" && !data.img && VEHICLE(this.system.category)) u.img = portrait(this.system.category);
+      u.prototypeToken = { width: s.w / 10, height: s.l / 10, actorLink: this.type === "vehicle", displayName: CONST.TOKEN_DISPLAY_MODES.HOVER, displayBars: CONST.TOKEN_DISPLAY_MODES.NONE, bar1: { attribute: "hull" }, disposition: CONST.TOKEN_DISPOSITIONS.NEUTRAL, lockRotation: false, texture: { src }, sight: { enabled: false } };
       if (this.type === "vehicle" && !this.items.some(i => i.system.slug === "arma-corta")) u.items = [...this._source.items, itemData("weapon", WEAPON("arma-corta"))];
     }
     this.updateSource(u);
@@ -35,6 +36,8 @@ export class GasActor extends Actor {
     return this.sponsorHas(slug);
   }
   get rules() { return s => this.has(s); }
+  /** Imagen cenital para listas y fichas nuevas. */
+  get topImg() { return this.prototypeToken?.texture?.src ?? this.img; }
   get hasTrailer() { return this.system.traits?.includes("articulado") || this.items.some(i => i.system.category === "remolque"); }
   get weight() { return effWeight(this.system); }
   get flying() { return this.has("volar"); }
@@ -48,8 +51,8 @@ export class GasActor extends Actor {
     });
     const traits = x => s.traits.includes(x), v = { items, cost: s.cost, has: traits, sponsorRules: x => this.sponsorHas(x), sponsor: this.sponsor?.slug ?? "", perkClasses: this.sponsor?.perks ?? [] };
     const c = vehicleCost(v);
-    const issues = vehicleIssues({ ...v, has: x => traits(x) || (this.hasTrailer && x === "articulado"), slotsUsed: c.slots, slotsMax: s.slots, weight: s.weight, category: s.category, categoryName: VEHICLE(s.category)?.name ?? this.name, baseHandling: s.base.handling, handling: s.handling, baseCrew: s.base.crew });
-    return { ...c, slotsMax: s.slots, issues };
+    const issues = vehicleIssues({ ...v, has: x => traits(x) || (this.hasTrailer && x === "articulado"), slotsUsed: c.slots, slotsMax: s.slots + c.extraSlots, weight: s.weight, category: s.category, categoryName: VEHICLE(s.category)?.name ?? this.name, baseHandling: s.base.handling, handling: s.handling, baseCrew: s.base.crew });
+    return { ...c, slotsMax: s.slots + c.extraSlots, issues };
   }
   get teamBuild() {
     const vs = this.vehicles, cost = vs.reduce((n, v) => n + v.build.total, 0);

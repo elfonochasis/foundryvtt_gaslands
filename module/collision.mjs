@@ -1,12 +1,13 @@
 /** Colisiones (pp. 52-57): orientación, reacciones, embestidas, evasión, daño y peligro. */
 import { ID, GEARS, esc, setting } from "./config.mjs";
 import * as G from "./geometry.mjs";
-import { smashDice, orientation, countHits, countEvades, legality } from "./rules.mjs";
+import { smashDice, orientation, countHits } from "./rules.mjs";
 import { MOVES, TEMPLATES } from "./data/templates.mjs";
 import { upActor, upItem, asGM } from "./socket.mjs";
 import { d6, die, post, patch, notice, registerCard, shell, btn, docOf, attackDice, evadeDice, choose } from "./chat.mjs";
 import * as V from "./canvas.mjs";
 import * as P from "./play.mjs";
+import { evadeRoll } from "./attack.mjs";
 
 const SIDES = { frontal: "su frontal", lateral: "su lateral", trasero: "su trasera" };
 const isProp = d => d?.actor?.type === "prop" || d?.actor?.system.status === "siniestro";
@@ -32,7 +33,7 @@ function autoReact(s) {
   s.exA = !s.ball && !!ram(a, s.sideA); s.exB = !s.prop && !s.ball && !!ram(b, s.sideB);
   if (s.ball) { s.ra = "embiste"; s.rb = "evade"; return; }
   if (!s.prop && s.ori === "trasera" && s.sideB === "trasero" !== (s.sideA === "trasero")) {   // el de delante va más rápido: ambos evaden (p. 53)
-    const front = s.sideB === "trasero" ? b : a, back = front === a ? b : a; if (front.system.gear.value > back.system.gear.value) { s.ra = s.rb = "evade"; s.log.push("El vehículo de delante se aleja: ambos evaden."); return; }
+    const front = s.sideB === "trasero" ? b : a, back = front === a ? b : a; if (!s.exA && !s.exB && front.system.gear.value > back.system.gear.value) { s.ra = s.rb = "evade"; s.log.push("El vehículo de delante se aleja: ambos evaden."); return; }
   }
   if (s.exA) s.ra = "embiste"; else if (a.has("cobarde")) s.ra = "evade";
   if (!s.prop) { if (s.exB || b.system.traits.includes("criatura")) s.rb = "embiste"; else if (b.has("cobarde")) s.rb = "evade"; }
@@ -51,7 +52,7 @@ function options(s, k) {
   }
   return L;
 }
-const SMASH = ["embiste", "tritura", "martinete", "tip"];
+const SMASH = ["embiste", "tritura", "martinete"];   // la TIP sustituye a la embestida: no tira dados (p. 109)
 const NAMES = { embiste: "embiste", evade: "evade", tritura: "embiste (Trituradora)", martinete: "martinete", tip: "TIP", rebufo: "rebufo", nada: "sin reacción" };
 async function react(m, s, d) {
   const k = d.k, r = d.r; if (s[`r${k}`] || s.done) return;
@@ -60,18 +61,18 @@ async function react(m, s, d) {
   if (r === "tip") { const g = docOf(s.b).actor.system.gear.value, L = MOVES.filter(t => TEMPLATES[t].gears[g] === "p"); s.tip = L.length ? await choose("TIP: plantilla peligrosa para el rival", L.map(t => ({ value: t, label: TEMPLATES[t].name }))) : null; s.tipM = s.tip ? await choose("¿Hacia qué lado?", [{ value: false, label: "Un lado" }, { value: true, label: "El otro" }]) : false; }
   if (s.ra && s.rb) await resolve(m, s); else await patch(m, s);
 }
-const side = (doc, s, k) => { const a = doc?.actor, sd = k === "a" ? s.sideA : s.sideB, v = a?.type === "vehicle" && !(k === "b" && s.prop); return { gear: v ? a.system.gear.value : 0, weight: k === "b" ? s.bWeight : a.weight, weightMod: 0, hazards: v ? a.system.hazards.value : 0, overLimit: v && a.system.hazards.value >= 6 && P.isActive(a), has: v && !s.ball ? x => a.has(x) : () => false, ram: v && !s.ball && a.items.some(i => i.system.slug === "ariete" && i.system.facing === sd) || (v && a.system.traits.includes("ariete-total")), explosiveRam: k === "a" ? s.exA : s.exB }; };
+const side = (doc, s, k) => { const a = doc?.actor, sd = k === "a" ? s.sideA : s.sideB, v = a?.type === "vehicle" && !(k === "b" && s.prop); return { gear: v ? a.system.gear.value : 0, weight: k === "b" ? s.bWeight : a.weight, weightMod: 0, hazards: v ? a.system.hazards.value : 0, overLimit: v && P.isActive(a) && (a.system.hazards.value >= 6 || P.used(a, "six")), has: v && !s.ball ? x => a.has(x) : () => false, ram: v && !s.ball && a.items.some(i => i.system.slug === "ariete" && i.system.facing === sd) || (v && a.system.traits.includes("ariete-total")), explosiveRam: k === "a" ? s.exA : s.exB }; };
 
 async function resolve(m, s) {
   if (s.done) return; s.done = true; const A = docOf(s.a), B = docOf(s.b), a = A?.actor, b = B?.actor; if (!a || !b) return patch(m, s);
-  const x = side(A, s, "a"), y = side(B, s, "b"), smashA = SMASH.includes(s.ra), smashB = SMASH.includes(s.rb), out = { a: 0, b: 0 }, fireA = a.system.onFire, fireB = b.system.onFire, self = { a: 0, b: 0 };
+  const x = side(A, s, "a"), y = side(B, s, "b"), smashA = SMASH.includes(s.ra), smashB = SMASH.includes(s.rb), out = { a: 0, b: 0 }, fireA = a.system.onFire, fireB = b.system.onFire, self = { a: 0, b: 0 }, ally = [];
   s.rows = [];
   for (const [k, me, ot, smash, name, foe, rx] of [["a", x, y, smashA, s.aName, b, s.rb], ["b", y, x, smashB, s.bName, a, s.ra]]) {
     if (!smash) continue; const c = smashDice(me, ot, s.ori, { control: s.control && k === "a" }); if (s.ball && k === "a") { c.dice += 2; c.parts.push(["Bola de demolición", 2]); }
-    const dice = await d6(c.dice), bonus = foe.type === "vehicle" && foe.has?.("resbaladizo") && !s.ball ? -2 : 0, crit = 2; out[k] = countHits(dice, { bonus, crit });
+    const dice = await d6(c.dice, "ataque"), bonus = foe.type === "vehicle" && foe.has?.("resbaladizo") && !s.ball ? -2 : 0, crit = 2; out[k] = countHits(dice, { bonus, crit });
     if (me.explosiveRam) self[k] = dice.filter(d => d <= 2).length;
     s.rows.push({ name, dice, bonus, hits: out[k], tip: c.parts.map(([t, n]) => `${t}: ${n > 0 ? "+" : ""}${n}`).join(" · ") });
-    if (rx === "evade" && out[k]) { const f = foe.system, eb = (foe.sponsorHas?.("hombre-en-llamas") && f.onFire ? 1 : 0), ev = await d6(f.gear.value), n = countEvades(ev, eb); s.rows.push({ name: k === "a" ? s.bName : s.aName, ev, bonus: eb, hits: -n }); out[k] = Math.max(0, out[k] - n); }
+    if (rx === "evade" && out[k]) { const e = await evadeRoll(k === "a" ? B : A), n = e.n; if (e.ally && out[k] > n) ally.push([e.ally, out[k] - n]); s.rows.push({ name: k === "a" ? s.bName : s.aName, ev: e.dice, bonus: e.bonus, hits: -n }); out[k] = Math.max(0, out[k] - n); }
   }
   for (const [d, k] of [[a, "A"], [b, "B"]]) if (s[`ex${k}`]) { const r = d.items.find(i => i.system.slug === "ariete-explosivo" && i.system.ammo.value > 0); if (r) await upItem(r, { "system.ammo.value": 0 }); }
   /* Peligro (p. 54) */
@@ -87,18 +88,19 @@ async function resolve(m, s) {
   s.log.push(`Peligro: ${s.aName} ${ha >= 0 ? "+" : ""}${ha}${s.prop ? "" : `, ${s.bName} ${hb >= 0 ? "+" : ""}${hb}`}.`);
   if (["martinete"].includes(s.ra) && !s.prop) s.follow = "martinete"; if (s.tip) s.follow = "tip"; if (s.ra === "rebufo") s.follow = "rebufo";
   const lateral = !s.prop && s.sideA === "lateral" && s.sideB === "lateral" && smashA; if (lateral && a.sponsorHas("pinball") && s.active) s.log.push("<b>Pinball</b>: puede resolver un segundo paso de movimiento después del actual.");
-  if (b.has?.("esfumarse") && s.ori === "trasera" && s.sideB === "trasero" && smashA && s.rb === "evade") s.log.push(`<b>Esfumarse</b>: ${s.bName} hará una activación gratuita al terminar esta.`);
+  if (b.has?.("esfumarse") && s.ori === "trasera" && s.sideB === "trasero" && smashA && s.rb === "evade") { s.log.push(`<b>Esfumarse</b>: ${s.bName} hará una activación gratuita al terminar esta.`); await upActor(b, { "system.used.vanish": true }); }
   await patch(m, s);
   const cap = async (d, n) => { if (d.has?.("hielo-en-las-venas") && n > 0) { const u = d.system.used?.act?.ice ?? 0; n = Math.min(n, Math.max(0, 2 - u)); await upActor(d, { "system.used.act.ice": u + n }); } if (n) await P.addHazards(d, n); };
   if (ha) await cap(a, ha); if (hb && !s.prop) await cap(b, hb);
   if (stims) for (const d of [a, b]) { await P.setGear(d, d.system.gear.value + 1); await P.addHazards(d, 1, { why: "Estimulantes" }); }
   if (s.rb === "tritura") { if (out.b) await P.addHazards(a, out.b); out.b = 0; } if (s.ra === "tritura") { if (out.a && !s.prop) await P.addHazards(b, out.a); out.a = 0; }
+  for (const [u, n] of ally) await P.damage(docOf(u), n, { collision: true });   // Simpatía por el diablo
   const wreckedProp = s.prop && (b.type === "vehicle" || b.system.destructible);
   if (out.a + self.b && !s.prop) await P.damage(B, self.b + (fireA ? 0 : out.a), { fire: fireA ? out.a : 0, collision: true, by: s.a });
   if (out.b + self.a) await P.damage(A, self.a + (fireB ? 0 : out.b), { fire: fireB ? out.b : 0, collision: true, by: s.b });
   if (wreckedProp) {   // pp. 44, 49
     const junk = b.type === "vehicle" || b.system.kind === "chatarra", l = a.items.find(i => i.system.slug === "lanzachatarra"); if (junk && l && l.system.ammo.value < l.system.ammo.max) await upItem(l, { "system.ammo.value": l.system.ammo.value + 1 });
-    if (b.type === "prop" && b.system.kind === "bandera") await upActor(a, { "system.cargo": a.system.cargo + 1 }); await asGM("removeToken", { uuid: B.uuid });
+    if (b.type === "prop" && b.system.kind === "bandera") await upActor(a, { "system.cargo": a.system.cargo + 1, "system.cargoKind": "bandera" }); await asGM("removeToken", { uuid: B.uuid });
     if (s.move && a.system.hull.value > 0 && a.system.status === "activo") await post("sigue", { t: s.a, move: s.move }, { actor: a });
   }
 }
@@ -122,6 +124,6 @@ registerCard("colision", {
     const reacts = s.done && !s.rows ? "" : pick("a") + (s.ra || s.rb ? pick("b") : `<p class="ghint">Después reacciona ${esc(s.bName)}.</p>`);
     const rows = (s.rows ?? []).map(r => `<div class="ghit ${r.ev ? "save" : ""}" ${r.tip ? `title="${esc(r.tip)}"` : ""}><span class="gname">${esc(r.name)}${r.ev ? " evade" : ""}</span>${r.ev ? evadeDice(r.ev, r.bonus) : attackDice(r.dice, r.bonus)}<b class="gn">${r.hits}</b></div>`).join("");
     const f = s.follow === "martinete" ? btn("martinete", "Recolocar a la víctima", { who: w("a"), ic: "warhammer" }) : s.follow === "tip" ? btn("tip", `TIP: ${TEMPLATES[s.tip]?.name}`, { who: w("a"), ic: "police-badge" }) : s.follow === "rebufo" ? btn("rebufo", "Subir marcha", { who: w("a"), data: { v: 1 } }) + btn("rebufo", "Bajar marcha", { who: w("a"), data: { v: -1 } }) : "";
-    return shell(`Colisión ${s.ori}`, `<p class="gvs"><b>${esc(s.aName)}</b> golpea con ${SIDES[s.sideA]} · <b>${esc(s.bName)}</b>${s.prop ? " (obstáculo)" : ` recibe en ${SIDES[s.sideB]}`}</p>${!s.done && !s.prop ? btn("ori", "Cambiar orientación", { who: w("a"), cls: "mini" }) : ""}${reacts}${rows}${s.log.length ? `<div class="gout">${s.log.map(x => `<span>${x}</span>`).join("")}</div>` : ""}${f}`, { ic: "bright-explosion", color: col, sub: s.control ? "Durante una pérdida de control" : "Ventana de colisión" });
+    return shell(`Colisión ${s.ori}`, `${s.done ? "" : `<p class="gwindow">¡Ventana de colisión!</p>`}<p class="gvs"><b>${esc(s.aName)}</b> golpea con ${SIDES[s.sideA]} · <b>${esc(s.bName)}</b>${s.prop ? " (obstáculo)" : ` recibe en ${SIDES[s.sideB]}`}</p>${!s.done && !s.prop ? btn("ori", "Cambiar orientación", { who: w("a"), cls: "mini" }) : ""}${reacts}${rows}${s.log.length ? `<div class="gout">${s.log.map(x => `<span>${x}</span>`).join("")}</div>` : ""}${f}`, { ic: "bright-explosion", color: col, sub: s.control ? "Durante una pérdida de control" : "" });
   }
 });

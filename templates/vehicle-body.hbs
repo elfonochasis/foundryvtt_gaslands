@@ -10,6 +10,7 @@
   </div>
   <h3 class="gh">Armamento</h3>
   <ul class="glist">
+    <li class="th"><span>Arma</span><span>Dados</span></li>
   {{#each weapons}}
     <li data-item-id="{{id}}"><a class="gic" data-action="itemChat" data-tooltip="{{tip}}"><img src="{{img}}" alt=""></a>
       <div class="gmain"><b>{{name}}</b>{{#if trailer}}<small class="tag">Remolque</small>{{/if}}<span>{{rangeName}} · {{facingName}}{{#if traits}} · {{traits}}{{/if}}</span>
@@ -35,6 +36,7 @@
   <div class="slotbar {{#if slotsOver}}over{{/if}}"><span>Casillas de construcción</span><b>{{build.slots}} / {{build.slotsMax}}</b></div>
   <div class="gbtns shopbtns"><button type="button" data-action="shop" data-kind="weapon">Comprar arma</button><button type="button" data-action="shop" data-kind="upgrade">Comprar mejora</button><button type="button" data-action="shop" data-kind="perk">Comprar ventaja</button></div>
   <ul class="glist buy">
+    <li class="th"><span>Equipo</span><span>Coste</span></li>
     <li class="base"><div class="gmain"><b>{{cat}}</b><span>Vehículo base</span></div><span class="cost">{{build.base}}</span></li>
     {{#each weapons}}<li data-item-id="{{id}}"><span class="gic"><img src="{{img}}" alt=""></span><div class="gmain"><b>{{name}}</b>{{#unless (eq sys.kind "personal")}}<select data-facing="{{id}}" aria-label="Encaramiento">{{#with sys}}<option value="frontal" {{gsel (eq facing "frontal")}}>Frontal</option><option value="trasero" {{gsel (eq facing "trasero")}}>Trasero</option><option value="lateral" {{gsel (eq facing "lateral")}}>Lateral</option><option value="torreta" {{gsel (eq facing "torreta")}}>Torreta (360º)</option>{{/with}}</select>{{/unless}}</div><span class="slots">{{sys.slots}} cas.</span><span class="cost">{{sys.cost}}</span><a data-action="itemEdit" class="gx" aria-label="Editar"><i class="fa-solid fa-wrench"></i></a><a data-action="itemDel" class="gx" aria-label="Quitar"><i class="fa-solid fa-xmark"></i></a></li>{{/each}}
     {{#each upgrades}}<li data-item-id="{{id}}"><span class="gic"><img src="{{img}}" alt=""></span><div class="gmain"><b>{{name}}</b>{{#if sys.facing}}<select data-facing="{{id}}" aria-label="Encaramiento">{{#with sys}}<option value="frontal" {{gsel (eq facing "frontal")}}>Frontal</option><option value="trasero" {{gsel (eq facing "trasero")}}>Trasero</option><option value="lateral" {{gsel (eq facing "lateral")}}>Lateral</option>{{/with}}</select>{{/if}}</div><span class="slots">{{sys.slots}} cas.</span><span class="cost">{{sys.cost}}</span><a data-action="itemEdit" class="gx" aria-label="Editar"><i class="fa-solid fa-wrench"></i></a><a data-action="itemDel" class="gx" aria-label="Quitar"><i class="fa-solid fa-xmark"></i></a></li>{{/each}}

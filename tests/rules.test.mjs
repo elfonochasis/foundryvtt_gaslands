@@ -28,6 +28,7 @@ test("costes de construcción", () => {
   assert.equal(v({}, [mini]).total, 27); assert.equal(v({ has: has("torreta") }, [mini]).total, 17);
   assert.equal(v({ cost: 8 }, [{ type: "upgrade", slug: "vehiculo-carcelario", cost: -4, slots: 0 }]).total, 5);
   assert.equal(v({}, [{ type: "upgrade", slug: "nitro", cost: 6, slots: 0 }], has("adicto-n2o")).total, 15);
+  const tr = v({}, [mini, { type: "upgrade", slug: "remolque-pesado", cost: 12, slots: -3 }]); assert.equal(tr.slots, 1); assert.equal(tr.extraSlots, 3);   // el remolque amplía el máximo, no descuenta las usadas
 });
 test("tabla de siniestrados y desventaja", () => {
   assert.equal(R.wreckResult(1, 0, 3).total, 0); assert.equal(R.wreckResult(6, 4, 1).destroyed, true); assert.equal(R.wreckResult(6, 9, 1, true).total, 1);

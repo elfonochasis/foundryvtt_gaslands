@@ -1,5 +1,5 @@
 <div class="gscroll itemsheet">
-  <div class="vhead"><span class="vphoto ico"><img src="{{i.img}}" alt=""></span><div class="vid"><div class="plate"><i></i><input name="name" value="{{i.name}}" aria-label="Nombre" {{gdis editable}}><i></i></div><div class="vsub">{{#if s.page}}<span class="tag">Manual, p. {{s.page}}</span>{{/if}}{{#each traits}}<span class="tag" data-tooltip="{{d}}">{{n}}</span>{{/each}}</div></div></div>
+  <div class="vhead"><span class="vphoto ico"><img src="{{i.img}}" alt=""></span><div class="vid"><div class="vname"><input name="name" value="{{i.name}}" aria-label="Nombre" {{gdis editable}}></div><div class="vsub">{{#if s.page}}<span class="tag">Manual, p. {{s.page}}</span>{{/if}}{{#each traits}}<span class="tag" data-tooltip="{{d}}">{{n}}</span>{{/each}}</div></div></div>
   <label class="wide">Descripción<textarea name="system.desc" rows="6">{{s.desc}}</textarea></label>
   <div class="gform">
     {{#unless j}}<label>Coste<input type="number" name="system.cost" value="{{s.cost}}"></label>{{/unless}}

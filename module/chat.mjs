@@ -2,16 +2,18 @@
 import { ID, icon, esc, setting } from "./config.mjs";
 import { upMessage } from "./socket.mjs";
 const TYPES = {};
+/** Juegos de color de Dice So Nice para cada tirada. */
+const DSN = { derrape: "gas-derrape", ataque: "gas-ataque", evasion: "gas-evasion" };
 export const registerCard = (type, def) => { TYPES[type] = def; };
 export const docOf = uuid => { try { return uuid ? fromUuidSync(uuid) : null; } catch { return null; } };
 /** Tira n dados de 6 y devuelve sus caras. */
-export async function d6(n, flavor = "") {
+export async function d6(n, look = "") {
   if (n <= 0) return [];
-  const r = await new Roll(`${Math.min(60, n)}d6`).evaluate();
+  const r = await new Roll(`${Math.min(60, n)}${look === "derrape" ? "dk" : "d6"}`).evaluate(); if (DSN[look]) for (const t of r.dice) t.options.appearance = { colorset: DSN[look] };
   if (game.dice3d) game.dice3d.showForRoll(r, game.user, true, null, false).catch?.(() => {}); else foundry.audio?.AudioHelper?.play?.({ src: CONFIG.sounds.dice, volume: .6, autoplay: true, loop: false }, true);
   return r.dice[0].results.map(x => x.result);
 }
-export const die = (n, cls = "") => `<span class="gd ${cls}">${n}</span>`;
+export const die = (n, cls = "") => `<span class="gd p${n} ${cls}" role="img" aria-label="${n}">${"<i></i>".repeat(n)}</span>`;
 export const attackDice = (rolls, bonus = 0) => `<span class="gdice">${rolls.map(d => die(d, d === 6 ? "crit" : d + bonus >= 4 ? "hit" : "miss")).join("")}</span>`;
 export const evadeDice = (rolls, bonus = 0) => `<span class="gdice">${rolls.map(d => die(d, d !== 1 && d + bonus >= 6 ? "save" : "miss")).join("")}</span>`;
 /** Botón: who limita quién lo pulsa (uuid de actor). */
@@ -28,6 +30,12 @@ registerCard("aviso", { render: s => shell(s.title, s.text ? `<p>${s.text}</p>` 
 /** Aviso breve en el chat. text admite HTML ya escapado. */
 export const notice = (title, text = "", o = {}) => post("aviso", { title, text, ...o });
 
+/** Tirada suelta de dados de derrape al chat. */
+export async function skidRoll(n = 3, actor = null) {
+  const F = { 1: "peligro", 2: "trompo", 3: "patinazo", 4: "cambio", 5: "cambio", 6: "cambio" }, r = (await d6(n, "derrape")).map(x => F[x]);
+  return post("aviso", { title: "Dados de derrape", ic: "tire-tracks", color: actor?.team?.system.color, sub: Object.entries(r.reduce((o, f) => ((o[f] = (o[f] ?? 0) + 1), o), {})).map(([f, k]) => `${k} ${f}`).join(", "), text: skidDice(r.map(f => ({ f }))) }, { actor });
+}
+export const skidDice = L => `<span class="gdice">${L.map(d => `<span class="skd ${d.f} ${d.off ? "off" : ""} ${d.free ? "free" : ""}" title="${d.f}${d.free ? " gratuito" : ""}"><i style="--i:url('/${foundry.utils.getRoute(icon(`dado-${d.f}`)).replace(/^\//, "")}')"></i></span>`).join("")}</span>`;
 const busy = new Set();
 export function registerChatHooks() {
   Hooks.on("renderChatMessageHTML", (msg, html) => {

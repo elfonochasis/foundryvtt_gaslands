@@ -10,23 +10,27 @@ import { postCollision } from "./collision.mjs";
 const { ApplicationV2, HandlebarsApplicationMixin } = foundry.applications.api;
 
 /** groups: [{ name, slug, n, bonus, crit, onda, fire, noDamage, hits? }] */
-export async function postAttack({ attacker, target, label, groups, ic = "targeting", rear = false, noEvade = false, visited = null }) {
+export async function postAttack({ attacker, target, label, groups, ic = "targeting", rear = false, noEvade = false, visited = null, ranged = false }) {
   target = V.cabOf(target); const gs = [];
-  for (const g of groups) { const dice = g.hits != null ? [] : await d6(g.n), bonus = g.bonus ?? 0; gs.push({ ...g, bonus, dice, hits: g.hits ?? countHits(dice, { bonus, crit: g.crit ?? 2 }), special: !!(g.onda || g.fire || g.noDamage || ["brazo-articulado", "proyector-de-arcos", "rayo-de-la-muerte"].includes(g.slug)) }); }
-  const total = gs.reduce((n, g) => n + g.hits, 0), st = { att: attacker?.uuid ?? null, tgt: target.uuid, label, ic, rear, groups: gs, total, noEvade, stage: total ? "evade" : "done", after: [], visited };
+  for (const g of groups) { const dice = g.hits != null ? [] : await d6(g.n, "ataque"), bonus = g.bonus ?? 0; gs.push({ ...g, bonus, dice, hits: g.hits ?? countHits(dice, { bonus, crit: g.crit ?? 2 }), special: !!(g.onda || g.fire || g.noDamage || ["brazo-articulado", "proyector-de-arcos", "rayo-de-la-muerte"].includes(g.slug)) }); }
+  const total = gs.reduce((n, g) => n + g.hits, 0), st = { att: attacker?.uuid ?? null, tgt: target.uuid, label, ic, rear, groups: gs, total, noEvade, ranged, stage: total ? "evade" : "done", after: [], visited };
   const m = await post("ataque", st, { actor: attacker?.actor }); if (!total) return { total, m };
   const a = target.actor, manual = a.type === "vehicle" && ["escurridizo", "simpatia-por-el-diablo"].some(s => a.has(s));
   if (noEvade) await applyHits(m, st, 0); else if (setting("autoEvade") && !manual) await evade(m, st);
   return { total, m };
 }
-async function evade(m, s) {
-  const doc = docOf(s.tgt), a = doc?.actor; if (!a) return; let bonus = 0, n = a.type === "prop" ? a.system.evadeGear : a.system.traits?.includes("criatura") ? 3 : a.system.gear.value;
+/** Tirada de evasión con todos los modificadores (pp. 33, 99, 103, 105, 106). Vale para disparos y embestidas. */
+export async function evadeRoll(doc, { rear = false } = {}) {
+  const a = doc.actor; let bonus = 0, ally = null, n = a.type === "prop" ? a.system.evadeGear : a.system.traits?.includes("criatura") ? 3 : a.system.gear.value;
   if (a.type === "vehicle") {
-    if (a.sponsorHas("hombre-en-llamas") && a.system.onFire) bonus++; if (s.rear && a.sponsorHas("lapida")) bonus++;
+    if (a.sponsorHas("hombre-en-llamas") && a.system.onFire) bonus++; if (rear && a.sponsorHas("lapida")) bonus++;
     if (a.has("escurridizo")) { const k = await askNumber("Escurridizo", { max: 6, text: "¿Cuántos marcadores de peligro ganas? Cada uno suma +1 a tus dados de evasión." }); if (k) { bonus += k; await P.addHazards(a, k); } }
-    if (a.has("simpatia-por-el-diablo")) { const L = V.within(doc, "medio", x => x.system.teamId === a.system.teamId); if (L.length) { const id = await choose("Simpatía por el diablo", [{ value: null, label: "No usarla" }, ...L.map(t => ({ value: t.uuid, label: `${t.name} (${GEARS[t.actor.system.gear.value]})` }))]); if (id) { s.ally = id; n += docOf(id).actor.system.gear.value; } } }
+    if (a.has("simpatia-por-el-diablo")) { const L = V.within(doc, "medio", x => x.system.teamId === a.system.teamId); if (L.length) { const id = await choose("Simpatía por el diablo", [{ value: null, label: "No usarla" }, ...L.map(t => ({ value: t.uuid, label: `${t.name} (${GEARS[t.actor.system.gear.value]})` }))]); if (id) { ally = id; n += docOf(id).actor.system.gear.value; } } }
   }
-  const r = await d6(n); s.ev = { dice: r, bonus, n: countEvades(r, bonus) };
+  const r = await d6(n, "evasion"); return { dice: r, bonus, n: countEvades(r, bonus), ally };
+}
+async function evade(m, s) {
+  const doc = docOf(s.tgt), a = doc?.actor; if (!a) return; s.ev = await evadeRoll(doc, { rear: s.rear }); s.ally = s.ev.ally;
   if (s.ev.n && a.has?.("mecanico") && !P.used(a, "mecanico", "phase")) { await P.markUsed(a, "mecanico", "phase"); await upActor(a, { "system.hull.value": Math.min(a.system.hull.max, a.system.hull.value + 1) }); }
   await applyHits(m, s, s.ev.n);
 }
@@ -48,6 +52,7 @@ async function applyHits(m, s, evades) {
     if (g.slug === "arpon") s.after.push(["arpon", `Recoger la cadena (${u})`, who, { n: u }]);
     if (g.slug === "proyector-de-arcos") { const vis = new Set([...(s.visited ?? []), a.id]); s.visited = [...vis]; const next = V.vehicleTokens().filter(t => !vis.has(t.actor.id) && !t.actor.system.ghost && V.tokenGap(t, tgt) <= G.RANGE_MM.corto); if (next.length) s.after.push(["cadena", "Salta el arco", who, {}]); }
   }
+  if (by && s.ranged && a.has?.("devolver-el-fuego") && !P.used(a, "back", "phase") && a.system.hull.value > dmg + fire) s.after.push(["devuelve", "Devolver el fuego (+2 peligro)", a.uuid, {}]);
   if (dmg + fire) s.out.push(`<b>${dmg + fire} de daño</b>${fire ? " (Fuego)" : ""}`); if (hz) s.out.push(`+${hz} peligro (Onda expansiva)`); if (!left) s.out.push("Sin daño."); if (s.dead) s.out.push("¡Desintegrado!");
   await patch(m, s);
   const both = [tgt, s.ally ? docOf(s.ally) : null].filter(Boolean);
@@ -63,6 +68,7 @@ async function harpoon(att, tgt, n) {
 }
 registerCard("ataque", {
   actions: {
+    devuelve: async (m, s) => { const t = docOf(s.tgt); s.after = s.after.filter(x => x[0] !== "devuelve"); await patch(m, s); await P.markUsed(t.actor, "back", "phase"); await P.addHazards(t.actor, 2, { why: "Devolver el fuego" }); new AttackApp(t).render(true); },
     evade: (m, s) => evade(m, s), aplica: (m, s) => applyHits(m, s, 0),
     peso: async (m, s, d) => { const a = docOf(s.tgt).actor; await upActor(a, { "system.weightMod": Number(d.v), "system.used.grav": 2 }); s.after = s.after.filter(x => x[0] !== "peso"); s.out.push(Number(d.v) > 0 ? "Cuenta como más pesado." : "Cuenta como más ligero."); await patch(m, s); },
     amplifica: async (m, s, d) => { s.after = []; s.out.push(`${Number(d.v) > 0 ? "+" : ""}${d.v} peligro.`); await patch(m, s); await P.addHazards(docOf(s.tgt).actor, Number(d.v)); },
@@ -134,7 +140,7 @@ export class AttackApp extends HandlebarsApplicationMixin(ApplicationV2) {
     if (k === "bullet") this.mods.bullet = await this.pickWeapon("Tiempo bala: ¿qué arma va en torreta?");
     if (k === "syphon") { await P.markUsed(a, "syphon"); for (const t of near("corto", x => x.system.hazards.value > 0)) { await P.addHazards(t.actor, -1); await P.addHazards(a, 1); } }
     if (k === "over") { await P.markUsed(a, "over"); for (const t of near("corto", x => x.system.gear.value < a.system.gear.value)) await P.addHazards(t.actor, 1, { why: "Aventajar" }); }
-    if (k === "taunt") { await P.markUsed(a, "taunt"); const [r] = await d6(1); const face = { 1: "peligro", 2: "trompo", 3: "patinazo" }[r]; if (!face) await notice(`${a.name}: Provocar`, "Sale un cambio: sin efecto.", { ic: "police-badge" }); else { const L = near("corto"), id = L.length ? await choose(`Provocar: ${face}`, L.map(t => ({ value: t.uuid, label: t.name }))) : null; if (id) { const v = docOf(id).actor; await upActor(v, { "system.used.taunt": face }); await notice(`${a.name} provoca a ${v.name}`, `Resolverá un <b>${face}</b> en su siguiente movimiento.`, { ic: "police-badge" }); } } }
+    if (k === "taunt") { await P.markUsed(a, "taunt"); const [r] = await d6(1, "derrape"); const face = { 1: "peligro", 2: "trompo", 3: "patinazo" }[r]; if (!face) await notice(`${a.name}: Provocar`, "Sale un cambio: sin efecto.", { ic: "police-badge" }); else { const L = near("corto"), id = L.length ? await choose(`Provocar: ${face}`, L.map(t => ({ value: t.uuid, label: t.name }))) : null; if (id) { const v = docOf(id).actor; await upActor(v, { "system.used.taunt": face }); await notice(`${a.name} provoca a ${v.name}`, `Resolverá un <b>${face}</b> en su siguiente movimiento.`, { ic: "police-badge" }); } } }
     if (k === "cover") { const L = near("doble", x => x.system.teamId === a.system.teamId), id = L.length ? await choose("¡Cúbreme!", L.map(t => ({ value: t.uuid, label: t.name }))) : null; if (id) { await P.markUsed(a, "cover"); await P.addHazards(a, -1); await P.addHazards(docOf(id).actor, 1); } }
     if (k === "board") { const L = V.vehicleTokens().filter(t => t.id !== this.doc.id && V.tokenGap(t, this.doc) <= G.CONTACT), id = L.length ? await choose("¡Al abordaje!", L.map(t => ({ value: t.uuid, label: t.name }))) : (ui.notifications.warn("No hay vehículos en contacto."), null), n = id ? await askNumber("¿Cuánta tripulación salta?", { max: a.system.crew }) : 0; if (n) { await upActor(a, { "system.crewLoss": a.system.crewLoss + n }); await P.damage(docOf(id), n, { by: this.doc.uuid }); } }
     if (k === "rapid") { await P.markUsed(a, "rapid", "round"); return new AttackApp(this.doc, { only: a.system.used.act.lastWeapon, extra: true }).render(true); }
@@ -164,7 +170,7 @@ export class AttackApp extends HandlebarsApplicationMixin(ApplicationV2) {
     }
     for (const [t, groups] of Object.entries(by)) {
       const doc = docOf(t), merged = Object.values(groups.reduce((o, g) => { const k = `${g.slug}|${g.bonus}`; if (o[k]) o[k].n += g.n; else o[k] = { ...g }; return o; }, {}));
-      const p = V.poseOf(doc), q = V.poseOf(me), rear = Math.abs(G.norm(G.angleTo([p.x, p.y], [q.x, q.y]) - p.a)) > 135; total += (await postAttack({ attacker: me, target: doc, label: "Ataque", groups: merged, rear })).total;
+      const p = V.poseOf(doc), q = V.poseOf(me), rear = Math.abs(G.norm(G.angleTo([p.x, p.y], [q.x, q.y]) - p.a)) > 135; total += (await postAttack({ attacker: me, target: doc, label: "Ataque", groups: merged, rear, ranged: true })).total;
     }
     if (total >= 6 && a.sponsorHas("masacre-televisada")) await P.addVotes(a.team, 1, "Masacre televisada");
     if (this.recoil) { await P.forcedMove(me, "media", { back: true }); await upActor(a, { "system.gear.value": 1 }); await P.addHazards(a, 3, { why: "Retroceso del AJG" }); }
@@ -207,7 +213,7 @@ export class AttackApp extends HandlebarsApplicationMixin(ApplicationV2) {
     const put = (x, y, ang) => spawnWreck({ x, y, a: ang });
     if (mode === "volq") { const [x, y] = G.move([p.x, p.y], p.a + 180, l / 2 + 31); await put(x, y, p.a); return true; }
     const q = await V.pickPose({ start: { x: p.x, y: p.y, a: p.a }, hint: "Marca el punto de caída a alcance doble.", valid: x => { const c = G.circle([x.x, x.y], 10); return G.findShot({ pose: p, l, w, facing: r.facing, range: "doble", target: c, indirect: true }).ok; }, draw: (x, ok) => [{ poly: G.circle([x.x, x.y], 10), color: ok ? "#7ab51d" : "#c4261d", alpha: .6 }] }); if (!q) return false;
-    const [d] = await d6(1), face = d >= 4 ? "Cambio" : d === 3 ? "Patinazo" : d === 2 ? "Trompo" : "Peligro", left = P.leftOf(a.team);
+    const [d] = await d6(1, "derrape"), face = d >= 4 ? "Cambio" : d === 3 ? "Patinazo" : d === 2 ? "Trompo" : "Peligro", left = P.leftOf(a.team);
     await notice(`${a.name}: lanzachatarra`, `${face}. ${d >= 4 ? "La chatarra cae en el punto marcado." : `${esc(left?.name ?? "El jugador de la izquierda")} coloca la chatarra ${d === 1 ? "en contacto con el atacante" : "a alcance corto del punto"} (arrastra la ficha).`}`, { ic: "catapult", color: a.team?.system.color }); await put(q.x, q.y, q.a); return true;
   }
 }
@@ -219,10 +225,10 @@ export async function spawnProp(kind, pose, { teamId = "", overrides = {} } = {}
   if (!base) return null; const s = canvas.dimensions.size, u = V.pxmm() / s, z = data.system.size, d = { width: Math.max(.5, Math.round(z.w * u * 2) / 2), height: Math.max(.5, Math.round(z.l * u * 2) / 2) };
   return asGM("spawn", { sceneId: canvas.scene.id, type: "Token", data: [{ name: data.name, actorId: base.id, actorLink: false, ...d, ...V.docFrom(d, pose), texture: { src: data.img }, displayBars: 0, displayName: 30, disposition: 0, delta: { system: { teamId, ...overrides } } }] });
 }
-export async function spawnWreck(pose) { return spawnProp("roca", pose).then(async u => { const t = u?.[0] ? await fromUuid(u[0]) : null; if (t && game.user.isGM) await t.update({ name: "Chatarra", width: 3, height: 6, ...V.docFrom({ width: 3, height: 6 }, pose), "texture.src": `systems/${ID}/assets/tokens/chatarra.svg`, "delta.system": { weight: 2, destructible: true, kind: "chatarra", size: { w: 30, l: 60 } } }); return u; }); }
+export async function spawnWreck(pose) { return spawnProp("roca", pose).then(async u => { const t = u?.[0] ? await fromUuid(u[0]) : null; if (t && game.user.isGM) await t.update({ name: "Chatarra", width: 3, height: 6, ...V.docFrom({ width: 3, height: 6 }, pose), "texture.src": `systems/${ID}/assets/tokens/chatarra.webp`, "delta.system": { weight: 2, destructible: true, kind: "chatarra", size: { w: 30, l: 60 } } }); return u; }); }
 async function deployPiece(kind, pose, team) {
   if (kind === "centinela") return spawnProp("centinela", pose, { teamId: team?.id ?? "" });
-  const data = { name: "Sonda explosiva", type: "vehicle", img: `systems/${ID}/assets/tokens/sonda.svg`, system: { category: "sonda", weight: 1, base: { hull: 1, handling: 0, gear: 3, crew: 1, slots: 0 }, hull: { value: 1 }, gear: { value: 3 }, size: { w: 10, l: 20 }, traits: ["sonda"], teamId: "", notes: "<p>Sonda por control remoto (p. 78).</p>" } };
+  const data = { name: "Sonda explosiva", type: "vehicle", img: `systems/${ID}/assets/retratos/sonda.webp`, prototypeToken: { texture: { src: `systems/${ID}/assets/tokens/sonda.webp` } }, system: { category: "sonda", weight: 1, base: { hull: 1, handling: 0, gear: 3, crew: 1, slots: 0 }, hull: { value: 1 }, gear: { value: 3 }, size: { w: 10, l: 20 }, traits: ["sonda"], teamId: "", notes: "<p>Sonda por control remoto (p. 78).</p>" } };
   const u = await asGM("vehicle", { data, teamId: team?.id ?? "", userId: game.user.id }), a = u ? await fromUuid(u) : null; if (!a) return;
-  const d = { width: 1, height: 2 }; return asGM("spawn", { sceneId: canvas.scene.id, type: "Token", data: [{ name: a.name, actorId: a.id, actorLink: true, ...d, ...V.docFrom(d, pose), texture: { src: a.img }, displayBars: 0, disposition: 0 }] });
+  const d = { width: 1, height: 2 }; return asGM("spawn", { sceneId: canvas.scene.id, type: "Token", data: [{ name: a.name, actorId: a.id, actorLink: true, ...d, ...V.docFrom(d, pose), texture: { src: `systems/${ID}/assets/tokens/sonda.webp` }, displayBars: 0, disposition: 0 }] });
 }

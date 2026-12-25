@@ -2,7 +2,8 @@ import * as C from "./data/catalog.mjs";
 export const ID = "gaslands";
 export const ROOT = `systems/${ID}`;
 export const icon = n => `${ROOT}/icons/${n}.svg`;
-export const token = n => `${ROOT}/assets/tokens/${n}.svg`;
+export const token = n => `${ROOT}/assets/tokens/${n}.webp`;
+export const portrait = n => `${ROOT}/assets/retratos/${n}.webp`;
 export const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 export const setting = k => game.settings.get(ID, k);
 export const GEARS = ["", "1ª", "2ª", "3ª", "4ª", "5ª", "6ª"];
@@ -29,14 +30,14 @@ export function itemData(type, e, extra = {}) {
 }
 /** Datos de Actor para una categoría de vehículo. */
 export function vehicleData(v, extra = {}) {
-  return { name: extra.name ?? v.name, type: "vehicle", img: token(v.slug), items: [itemData("weapon", WEAPON("arma-corta"))],
+  return { name: extra.name ?? v.name, type: "vehicle", img: portrait(v.slug), prototypeToken: { texture: { src: token(v.slug) } }, items: [itemData("weapon", WEAPON("arma-corta"))],
     system: { category: v.slug, weight: v.weight, base: { hull: v.hull, handling: v.handling, gear: v.gear, crew: v.crew, slots: v.slots }, cost: v.cost, traits: [...v.traits], size: { ...v.size }, hull: { value: v.hull }, page: v.page, ...(extra.system ?? {}) } };
 }
 /** Piezas de escenografía y marcadores (pp. 87, 124-152). [nombre, imagen, w, l, sistema] */
 export const PROPS = {
   roca: ["Roca", "roca", 40, 40, { weight: 3, high: false }], muro: ["Muro", "muro", 80, 20, { weight: 3, high: true }],
   bidones: ["Bidones de aceite", "bidones", 30, 30, { weight: 2, destructible: true }], barrera: ["Barrera de protección", "barrera", 60, 15, { weight: 2 }],
-  puesto: ["Puesto de fruta", "puesto", 30, 30, { weight: 1, destructible: true }], volatil: ["Bidones volátiles", "bidones", 30, 30, { weight: 2, destructible: true, volatile: true }],
+  puesto: ["Puesto de fruta", "puesto", 30, 30, { weight: 1, destructible: true }], volatil: ["Bidones volátiles", "volatil", 30, 30, { weight: 2, destructible: true, volatile: true }],
   meta: ["Poste de meta volante", "meta", 10, 10, { weight: 2 }], torreta: ["Torreta de la arena", "torreta", 30, 30, { weight: 2, destructible: true, hull: { value: 4, max: 4 }, turret: { dice: 2, range: "medio", mode: "primero" }, page: 131 }],
   lanzacohetes: ["Torreta lanzacohetes", "lanzacohetes", 30, 30, { weight: 2, destructible: true, hull: { value: 7, max: 7 }, evadeGear: 6, turret: { dice: 6, range: "largo", mode: "control" }, explodes: true, page: 146 }],
   centinela: ["Torreta centinela", "centinela", 20, 20, { weight: 1, destructible: true, hull: { value: 2, max: 2 }, turret: { dice: 2, range: "medio", mode: "enemigos" }, page: 79 }],

@@ -4,7 +4,7 @@ import * as G from "./geometry.mjs";
 import { eligible, nextTurn, clockwise } from "./rules.mjs";
 import { SCENARIOS, RANDOM } from "./data/scenarios.mjs";
 import { upActor, upItem, asGM } from "./socket.mjs";
-import { d6, notice, choose, askNumber, confirm, docOf } from "./chat.mjs";
+import { d6, notice, choose, askNumber, confirm, docOf, post, patch, registerCard, shell, btn } from "./chat.mjs";
 import * as V from "./canvas.mjs";
 import * as P from "./play.mjs";
 import { postAttack, spawnProp } from "./attack.mjs";
@@ -21,16 +21,17 @@ const clearScope = (a, ...scopes) => Object.fromEntries(scopes.flatMap(s => Obje
 const canSpend = id => setting("votes") && !setting("autoPass") && (team(id)?.system.votes ?? 0) > 0 && !P.race().passed.includes(id);
 
 /* ───── Activación ───── */
-export async function startActivation(doc) {
+export async function startActivation(doc, { free = false } = {}) {
   const a = doc.actor, s = a.system, r = P.race(); if (r.active === a.id && s.used?.act?.started) return;
-  await save({ active: a.id }); const u = { ...clearScope(a, "act"), "system.used.act.started": true, "system.lapida": false, "system.zigzag": false, "system.stare": false }; if (!s.used?.grav) u["system.weightMod"] = 0; await upActor(a, u);
+  await save({ active: a.id }); const u = { ...clearScope(a, "act"), "system.used.act.started": true, "system.used.act.free": free, "system.lapida": false, "system.zigzag": false, "system.stare": false }; if (!s.used?.grav) u["system.weightMod"] = 0; await upActor(a, u);
   for (const d of V.surfaces().filter(d => d.flags.hell === doc.id)) await asGM("removeDrawing", { uuid: d.uuid });
   if (a.has("conduccion-furiosa")) await P.addHazards(a, 1, { why: "Conducción furiosa" });
   if (s.crew <= 0 && s.gear.value > 1) await P.setGear(a, s.gear.value - 1);   // p. 82
   if (s.onFire) await P.damage(doc, 1);   // p. 81
+  if (s.used?.act && P.used(a, "six") && s.hazards.value < 6) await upActor(a, { "system.used.act.six": false });
 }
 export async function endActivation(doc) {
-  const a = doc.actor, r = P.race(), s = a.system, t = a.team; if (!a) return;
+  const a = doc.actor, r = P.race(), s = a.system, t = a.team, freeAct = !!s.used?.act?.free;
   if (a.alive && s.hull.value > 0) {
     await P.turrets(doc, "control");
     if (a.sponsorHas("fiesta-a-tope")) { const foes = V.within(doc, "medio", x => V.enemyOf(x, a)), sum = foes.reduce((n, x) => n + x.actor.system.hazards.value, 0), n = foes.filter(x => x.actor.system.hazards.value > 0).length; if (n && s.hazards.value > sum) await P.addVotes(t, n, "Fiesta a tope"); }
@@ -43,12 +44,16 @@ export async function endActivation(doc) {
   if (a.sponsorHas("dinamo") && r.phase >= 4 && a.alive) { const L = a.items.filter(i => i.system.ammo?.max && (i.system.traits?.includes("electrico") || ["motor-nuclear", "teleportador"].includes(i.system.slug))); if (L.length) { const i = L.length === 1 ? L[0] : a.items.get(await choose("Dinamo: recarga un arma eléctrica", L.map(i => ({ value: i.id, label: i.name })))); if (i) await upItem(i, { "system.ammo.value": i.system.ammo.value + 1 }); } }
   const u = { ...clearScope(a, "act"), "system.jammed": false, "system.used.grav": Math.max(0, (s.used?.grav ?? 0) - 2) }; if (s.used?.grav) u["system.weightMod"] = 0;
   if (s.glued) { u["system.glued"] = !s.used?.glueOld; u["system.used.glueOld"] = !s.used?.glueOld; } await upActor(a, u);
+  // Esfumarse (p. 66): quien evadió una embestida trasera se activa gratis cuando termina el vehículo activo
+  for (const t of V.vehicleTokens()) if (t.id !== doc.id && t.actor.system.used?.vanish) { await upActor(t.actor, { "system.used.vanish": false }); await post("esfuma", { t: t.uuid }, { actor: t.actor }); }
   if (!r.round) return save({ active: "" });
+  if (freeAct) return save({ active: "" });   // una activación gratuita no cuenta como la de la fase
   await save({ active: "", activated: [...new Set([...r.activated, a.id])] }); if (!r.turn || r.turn === a.system.teamId) await advance();
 }
+registerCard("esfuma", { render: s => shell(`${docOf(s.t)?.name ?? "Vehículo"} se esfuma`, s.done ? "<p>Activación gratuita en curso.</p>" : `<p>Evadió una embestida por detrás: puede hacer una activación gratuita ahora mismo. No cuenta como la de esta fase.</p>${btn("go", "Activación gratuita", { who: docOf(s.t)?.actor?.uuid, ic: "steering-wheel" })}`, { ic: "wingfoot", sub: "Esfumarse (p. 66)", color: docOf(s.t)?.actor?.team?.system.color }), actions: { go: async (m, s) => { s.done = true; await patch(m, s); await ManeuverApp.open(docOf(s.t), { free: true }); } } });
 async function siren(doc) {
   const a = doc.actor, any = a.has("sirena-mejorada"), L = V.vehicleTokens().filter(t => any ? V.enemyOf(t.actor, a) : t.actor.id === a.team?.system.bandit);
-  for (const t of L) { const p = V.poseOf(t), { w, l } = V.sizeOf(t), c = G.move([p.x, p.y], p.a + 180, l / 2), arc = G.toWorld([[0, -w / 2 - 15], [5000, -w / 2 - 15], [5000, w / 2 + 15], [0, w / 2 + 15]], { x: c[0], y: c[1], a: p.a + 180 }); if (!G.overlap(arc, V.boxOf(doc))) continue; const { post } = await import("./chat.mjs"); await post("sirena", { t: t.uuid, by: a.name }, { actor: a }); }
+  for (const t of L) { const p = V.poseOf(t), { w, l } = V.sizeOf(t), c = G.move([p.x, p.y], p.a + 180, l / 2), arc = G.toWorld([[0, -w / 2 - 15], [5000, -w / 2 - 15], [5000, w / 2 + 15], [0, w / 2 + 15]], { x: c[0], y: c[1], a: p.a + 180 }); if (!G.overlap(arc, V.boxOf(doc))) continue; await post("sirena", { t: t.uuid, by: a.name }, { actor: a }); }
 }
 /** Pasa el turno a la siguiente escudería con vehículos por activar; si no hay, acaba la fase. */
 export async function advance() {
@@ -110,7 +115,7 @@ export async function spendVotes(t, key, { free = false } = {}) {
 }
 async function respawn(a, t) {
   const old = canvas.scene.tokens.find(x => x.actor?.id === a.id && !V.isTrailer(x)); await upActor(a, { "system.status": "activo", "system.hull.value": Math.max(1, Math.floor(a.system.hull.max / 2)), "system.hazards.value": 0, "system.gear.value": 1, "system.onFire": false, ...(t.sponsorHas("encrucijada") ? { "system.ghost": true } : {}) });
-  let tk = old; if (!old) { const z = a.system.size, u = V.pxmm() / canvas.dimensions.size, d = { width: Math.round(z.w * u), height: Math.round(z.l * u) }, c = canvas.stage.pivot, k = V.pxmm(), q = await V.pickPose({ start: { x: c.x / k, y: c.y / k, a: 90 }, hint: "Coloca el vehículo donde indique el escenario. Rueda para girar.", draw: p => [{ poly: G.box(p, z.l, z.w), color: "#7ab51d", alpha: .5 }] }) ?? { x: c.x / k, y: c.y / k, a: 90 }; const r = await asGM("spawn", { sceneId: canvas.scene.id, type: "Token", data: [{ name: a.name, actorId: a.id, actorLink: true, ...d, ...V.docFrom(d, q), texture: { src: a.img }, displayBars: 0, displayName: 30, disposition: 0 }] }); tk = r?.[0] ? await fromUuid(r[0]) : null; }
+  let tk = old; if (!old) { const z = a.system.size, u = V.pxmm() / canvas.dimensions.size, d = { width: Math.round(z.w * u), height: Math.round(z.l * u) }, c = canvas.stage.pivot, k = V.pxmm(), q = await V.pickPose({ start: { x: c.x / k, y: c.y / k, a: 90 }, hint: "Coloca el vehículo donde indique el escenario. Rueda para girar.", draw: p => [{ poly: G.box(p, z.l, z.w), color: "#7ab51d", alpha: .5 }] }) ?? { x: c.x / k, y: c.y / k, a: 90 }; const r = await asGM("spawn", { sceneId: canvas.scene.id, type: "Token", data: [{ name: a.name, actorId: a.id, actorLink: true, ...d, ...V.docFrom(d, q), texture: { src: a.topImg }, displayBars: 0, displayName: 30, disposition: 0 }] }); tk = r?.[0] ? await fromUuid(r[0]) : null; }
   if (tk && a.has("manifestacion-violenta")) await P.blast(tk, a.weight, "Manifestación violenta", { fire: true }); V.redraw(a);
 }
 export async function sabotage(t) {
@@ -125,7 +130,7 @@ export async function sabotage(t) {
 export async function createTrack() {
   if (!game.user.isGM) return; const r = await foundry.applications.api.DialogV2.wait({ classes: ["gaslands", "gdialog"], window: { title: "Nueva pista" }, rejectClose: false, content: `<div class="form-group"><label>Nombre</label><input name="n" value="Pista de Gaslands"></div><div class="form-group"><label>Ancho (cm)</label><input type="number" name="w" value="120" min="40" max="300"></div><div class="form-group"><label>Alto (cm)</label><input type="number" name="h" value="120" min="40" max="300"></div>`, buttons: [{ action: "ok", label: "Crear", default: true, callback: (e, b) => ({ n: b.form.elements.n.value, w: Number(b.form.elements.w.value), h: Number(b.form.elements.h.value) }) }] }); if (!r?.w) return;
   // 10 mm por casilla de 50 px: 1 cm en la mesa = 1 casilla
-  const s = await Scene.implementation.create({ name: r.n, width: r.w * 50, height: r.h * 50, padding: 0, backgroundColor: "#6b5f4e", grid: { type: 0, size: 50, distance: 10, units: "mm", alpha: 0 }, tokenVision: false, fog: { exploration: false, mode: 0 }, environment: { globalLight: { enabled: true } } }); await s.view();
+  const s = await Scene.implementation.create({ name: r.n, width: r.w * 50, height: r.h * 50, padding: 0, backgroundColor: "#6b5f4e", background: { src: `systems/${ID}/assets/ui/yermo.webp` }, grid: { type: 0, size: 50, distance: 10, units: "mm", alpha: 0 }, tokenVision: false, fog: { exploration: false, mode: 0 }, environment: { globalLight: { enabled: true } } }); await s.view();
 }
 export async function placeGate() {
   const L = G.RANGE_MM.largo, n = V.surfaces().filter(s => s.def.gate).length, num = n ? Math.max(...V.surfaces().filter(s => s.def.gate).map(s => s.flags.gate)) + 1 : 0;
@@ -155,8 +160,8 @@ export class RaceApp extends HandlebarsApplicationMixin(ApplicationV2) {
     return { r, tab: this.tab, gm: game.user.isGM, phases: [1, 2, 3, 4, 5, 6].map(n => ({ n, now: n === r.phase, past: n < r.phase })), sc, scenarios: Object.entries(SCENARIOS.reduce((o, s) => ((o[s.group] ??= []).push({ ...s, sel: s.id === r.scenario }), o), {})).map(([group, list]) => ({ group, list })), votesOn: setting("votes"), groups: Object.keys(RANDOM),
       prize: r.scenario === "directo" ? C.PRIZES.find(p => p[0] === r.prize)?.[1] ?? "Sin premio en juego" : null, turn: team(r.turn)?.name, canPass: !!r.round && (game.user.isGM || team(r.turn)?.isMine()), stuck: !!r.round && !eligible(r, V0, r.turn).length,
       actions: Object.entries(C.VOTE_ACTIONS).map(([key, [name, cost, tip, ic]]) => ({ key, name, cost, tip, img: icon(ic) })),
-      teams: order.map(id => team(id)).filter(Boolean).map(t => ({ id: t.id, name: t.name, color: t.system.color, votes: t.system.votes, vp: t.system.vp, pole: r.pole === t.id, now: r.turn === t.id && !!r.round, mine: t.isMine(), sponsor: t.sponsor?.name, vehicles: [...V0.filter(v => v.team === t.id).map(v => v.a), ...wrecks.filter(a => a.system.teamId === t.id && !V0.some(v => v.id === a.id))].map(a => ({ id: a.id, name: a.name, img: a.img, gear: GEARS[a.system.gear.value], hz: a.system.hazards.value, danger: a.system.hazards.value >= a.controlLimit - 1, hull: a.system.hull.value, max: a.system.hull.max, gates: a.system.gates, fire: a.system.onFire, dead: a.system.status !== "activo", done: r.activated.includes(a.id), active: r.active === a.id, can: !!r.round && a.alive && a.system.gear.value >= r.phase && !r.activated.includes(a.id) })) })),
-      props: Object.entries(PROPS).filter(([k]) => k !== "centinela" && k !== "meta").map(([kind, [name, img]]) => ({ kind, name, img: `systems/${ID}/assets/tokens/${img}.svg` })), surfaces: ["pavimento", "accidentada", "traicionera", "rampa", "toxica"].map(kind => ({ kind, ...SURFACES[kind] })) };
+      teams: order.map(id => team(id)).filter(Boolean).map(t => ({ id: t.id, name: t.name, color: t.system.color, votes: t.system.votes, vp: t.system.vp, pole: r.pole === t.id, now: r.turn === t.id && !!r.round, mine: t.isMine(), sponsor: t.sponsor?.name, vehicles: [...V0.filter(v => v.team === t.id).map(v => v.a), ...wrecks.filter(a => a.system.teamId === t.id && !V0.some(v => v.id === a.id))].map(a => ({ id: a.id, name: a.name, img: a.topImg, gear: GEARS[a.system.gear.value], hz: a.system.hazards.value, danger: a.system.hazards.value >= a.controlLimit - 1, hull: a.system.hull.value, max: a.system.hull.max, gates: a.system.gates, fire: a.system.onFire, dead: a.system.status !== "activo", done: r.activated.includes(a.id), active: r.active === a.id, can: !!r.round && a.alive && a.system.gear.value >= r.phase && !r.activated.includes(a.id) })) })),
+      props: Object.entries(PROPS).filter(([k]) => k !== "centinela" && k !== "meta").map(([kind, [name, img]]) => ({ kind, name, img: `systems/${ID}/assets/tokens/${img}.webp` })), surfaces: ["pavimento", "accidentada", "traicionera", "rampa", "toxica"].map(kind => ({ kind, ...SURFACES[kind] })) };
   }
   _onRender(c, o) { super._onRender?.(c, o); this.element.querySelector("[name=scenario]")?.addEventListener("change", e => save({ scenario: e.target.value })); }
 }

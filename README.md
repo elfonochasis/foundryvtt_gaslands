@@ -26,7 +26,7 @@ https://github.com/elfonochasis/foundryvtt_gaslands/releases/latest/download/sys
 | `Mayús + Z` | Deshacer el movimiento |
 | `Mayús + G` | Dirección de carrera |
 
-`/r 3dk` tira tres dados de derrape en el chat (con caras propias en Dice So Nice).
+El botón «Tirar dados de derrape» de los controles de fichas (o `/r 3dk` en el chat) usa las caras del manual: peligro, trompo, patinazo y cambio. Con Dice So Nice los dados de derrape son negros, los de ataque rojos y los de evasión azules.
 
 ## Qué automatiza
 
@@ -36,11 +36,14 @@ https://github.com/elfonochasis/foundryvtt_gaslands/releases/latest/download/sys
 - **Pérdida de control, siniestros, explosiones, terreno, descargas, torretas y metas volantes.**
 - **Carrera**: rondas, fases, pole, turnos, votos y límites de ronda de cada escenario.
 - **Camión de guerra y remolques**: arrastre, empuje marcha atrás y efecto tijera.
+- **Escenografía viva**: recogida de zombis, contenedores (con su regalo), reciclaje y banderas al pasar por encima; la carga cae al quedar siniestrado.
+- **Borde de la mesa**: avisa si la plantilla sale del área de juego y propone descalificar (p. 86).
+- **Esfumarse, Contraataque y Devolver el fuego**: un botón en el chat cuando toca usarlos.
 - **Campaña**: botín, abolladuras, lesiones, desventaja y sabotaje.
 
 ## Qué resuelve la mesa
 
-El sistema muestra la regla, pero lo decide o aplica la mesa en: Esfumarse, Contraataque, Devolver el fuego, Momento de activar criaturas y Camionsaurio, premios del «directo», recogida de banderas, contenedores y zombis, papeles de Entrega exprés, condiciones de victoria por puntos, salida del borde de la mesa y las mejoras de Autopistas salvajes que se pierden durante la partida.
+El sistema muestra la regla, pero lo decide o aplica la mesa en: momento de activar criaturas y Camionsaurio, premios del «directo», entrega de banderas y carga, papeles de Entrega exprés, condiciones de victoria por puntos y las mejoras de Autopistas salvajes que se pierden durante la partida.
 
 ## Erratas y lecturas del manual
 
@@ -70,4 +73,4 @@ Los compendios se generan desde `module/data/`. Cada commit en `main` ejecuta la
 
 *Gaslands* es un juego de Mike Hutchinson (Planet Smasher Games), publicado por Osprey Games y en español por HT Publishers. Este proyecto no está afiliado a ellos ni cuenta con su respaldo.
 
-Iconos de [game-icons.net](https://game-icons.net), CC BY 3.0: autores en [`icons/CREDITOS.md`](icons/CREDITOS.md). Tipografías Black Ops One y Barlow Condensed (OFL) y Permanent Marker (Apache 2.0): licencias en `fonts/`. Las fichas de vehículos y escenografía son dibujos propios.
+Iconos de [game-icons.net](https://game-icons.net), CC BY 3.0: autores en [`icons/CREDITOS.md`](icons/CREDITOS.md). Tipografías Bebas Neue, Black Ops One, Barlow Condensed y EB Garamond (OFL): licencias en `fonts/`. Vehículos, escenografía, dados y texturas son creaciones propias: modelos 3D generados con `tools/render/`, dados con `tools/build_dice.py`.

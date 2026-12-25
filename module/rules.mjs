@@ -72,7 +72,7 @@ export const orientation = (a, b) => a === "trasero" || b === "trasero" ? "trase
 
 /** Coste y validación de un vehículo. sponsor: slug o "" (sin patrocinador). */
 export function vehicleCost(v) {
-  const { items, sponsorRules: has } = v; let base = v.cost, slots = 0, total = 0; const lines = [];
+  const { items, sponsorRules: has } = v; let base = v.cost, slots = 0, extra = 0, total = 0; const lines = [];
   if (items.some(i => i.slug === "vehiculo-carcelario")) base = Math.max(5, base - 4);                                  // p. 91
   total += base; lines.push(["Vehículo", base]);
   let freeTurret = v.has("torreta") ? 1 : 0;
@@ -85,9 +85,9 @@ export function vehicleCost(v) {
     if (i.slug === "nitro" && has("adicto-n2o")) c = c / 2;                                                                                                                   // p. 95
     if (i.slug === "tripulante-adicional" && has("camarotes")) c = c / 2;                                                                                                     // p. 101
     if (i.slug === "ariete" && has("pinchos")) s = 0;                                                                                                                         // p. 102
-    total += c; slots += s; lines.push([i.name, c, s]);
+    total += c; if (s < 0) extra -= s; else slots += s; lines.push([i.name, c, s]);
   }
-  return { total, slots, base, lines };
+  return { total, slots, extraSlots: extra, base, lines };
 }
 /** Avisos de construcción: qué incumple el vehículo según el manual. */
 export function vehicleIssues(v) {

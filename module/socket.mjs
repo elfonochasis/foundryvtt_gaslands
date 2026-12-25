@@ -6,6 +6,7 @@ const HANDLERS = {
   item: async ({ uuid, data }) => { const i = await fromUuid(uuid); if (!i) return; await i.update(Object.fromEntries(Object.entries(foundry.utils.flattenObject(data)).filter(([k]) => k.startsWith("system.")))); },
   token: async ({ uuid, data }) => { const t = await fromUuid(uuid); if (!t) return; const { x, y, rotation, flags } = data, u = {}; if (Number.isFinite(x)) u.x = x; if (Number.isFinite(y)) u.y = y; if (Number.isFinite(rotation)) u.rotation = rotation; if (flags?.[ID]) u.flags = { [ID]: flags[ID] }; await t.update(u, { animate: true }); },
   removeToken: async ({ uuid }) => { const t = await fromUuid(uuid); if (t?.documentName === "Token") await t.delete(); },
+  give: async ({ uuid, item }) => { const a = await fromUuid(uuid); if (a?.documentName === "Actor") await a.createEmbeddedDocuments("Item", [item]); },
   spawn: async ({ sceneId, type, data }) => { if (!["Drawing", "Token"].includes(type)) return; const d = await game.scenes.get(sceneId)?.createEmbeddedDocuments(type, data); return d?.map(x => x.uuid); },
   removeDrawing: async ({ uuid }) => { const t = await fromUuid(uuid); if (t?.documentName === "Drawing" && t.flags?.[ID]) await t.delete(); },
   message: async ({ id, data }) => { const m = game.messages.get(id); if (m?.flags?.[ID]) await m.update(data); },

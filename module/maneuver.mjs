@@ -4,7 +4,7 @@ import * as G from "./geometry.mjs";
 import { legality, templateHazard, SKID, spendShift, diceHazards } from "./rules.mjs";
 import { MOVES, TEMPLATES } from "./data/templates.mjs";
 import { upActor, upItem, asGM } from "./socket.mjs";
-import { d6, die, notice, docOf, choose, askNumber } from "./chat.mjs";
+import { d6, die, skidDice, notice, docOf, choose, askNumber } from "./chat.mjs";
 import * as V from "./canvas.mjs";
 import * as P from "./play.mjs";
 import { postCollision } from "./collision.mjs";
@@ -12,7 +12,7 @@ import { AttackApp } from "./attack.mjs";
 import * as R from "./race.mjs";
 const { ApplicationV2, HandlebarsApplicationMixin } = foundry.applications.api;
 const KIND = { t: "Trivial: cambio gratis", n: "Normal", p: "Peligrosa: +1 peligro" };
-export const FACE_ICON = { cambio: "speedometer", patinazo: "tire-tracks", trompo: "clockwise-rotation", peligro: "hazard-sign" };
+export const FACE_ICON = { cambio: "dado-cambio", patinazo: "dado-patinazo", trompo: "dado-trompo", peligro: "dado-peligro" };
 
 /** Miniatura SVG de una plantilla. */
 export function thumb(id, mirror = false) {
@@ -24,12 +24,12 @@ export class ManeuverApp extends HandlebarsApplicationMixin(ApplicationV2) {
     actions: Object.fromEntries(["pick", "mirror", "flip", "reverseGear", "cancelPick", "roll", "count", "die", "use", "resetDice", "push", "go", "side", "pre", "post", "attack", "finish", "undo", "perk", "slideWith"].map(k => [k, function (e, t) { return this[`_${k}`](t, e); }])) };
   static PARTS = { body: { template: `systems/${ID}/templates/maneuver.hbs`, scrollable: [""] } };
   constructor(doc) { super(); this.doc = V.cabOf(doc); this.stage = "pick"; this.s = {}; this.log = []; }
-  static async open(doc) {
+  static async open(doc, { free = false } = {}) {
     if (!canvas.ready || !doc) return ui.notifications.warn("Selecciona la ficha de un vehículo en la escena.");
     doc = V.cabOf(doc); const a = doc.actor; if (a?.type !== "vehicle") return ui.notifications.warn("Selecciona un vehículo.");
     if (!a.isMine()) return ui.notifications.warn("No controlas ese vehículo."); if (!a.alive || a.system.hull.value <= 0) return ui.notifications.warn("Ese vehículo está fuera de combate.");
-    const r = P.race(); if (r.round) { if (a.system.gear.value < r.phase) ui.notifications.warn(`${a.name} va en ${GEARS[a.system.gear.value]}: no cumple los requisitos en la fase de ${GEARS[r.phase]}.`); else if (r.activated.includes(a.id)) ui.notifications.warn(`${a.name} ya se ha activado en esta fase.`); }
-    foundry.applications.instances.get("gas-maneuver")?.close(); const app = new ManeuverApp(doc); await R.startActivation(doc); if (a.alive && a.system.hull.value > 0) app.render(true); return app;
+    const r = P.race(); if (r.round && !free) { if (a.system.gear.value < r.phase) ui.notifications.warn(`${a.name} va en ${GEARS[a.system.gear.value]}: no cumple los requisitos en la fase de ${GEARS[r.phase]}.`); else if (r.activated.includes(a.id)) ui.notifications.warn(`${a.name} ya se ha activado en esta fase.`); }
+    foundry.applications.instances.get("gas-maneuver")?.close(); const app = new ManeuverApp(doc); await R.startActivation(doc, { free }); if (a.alive && a.system.hull.value > 0) app.render(true); return app;
   }
   get actor() { return this.doc.actor; }
   has = s => this.actor.has(s);
@@ -73,7 +73,7 @@ export class ManeuverApp extends HandlebarsApplicationMixin(ApplicationV2) {
     if (k === "pivot") await V.pivotTool(this.doc);
     if (k === "ace" && await V.pivotTool(this.doc, { limit: 90 })) { await P.markUsed(a, "ace"); await P.addHazards(a, 2); }
     if (k === "nitro") { await this.nitro(); }
-    if (k === "tele") { await P.markUsed(a, "tele"); await P.addHazards(a, 3); const [r] = await d6(1), left = r === 1; await notice(`${a.name}: teleportador`, `${die(r, left ? "miss" : "save")} ${left ? `¡Peligro! ${esc(P.leftOf(a.team)?.name ?? "El jugador de la izquierda")} elige el destino a alcance largo.` : "Salto a alcance medio."}`, { ic: "teleport", color: a.team?.system.color }); await V.relocate(this.doc, { range: left ? "largo" : "medio", keepFacing: true }); }
+    if (k === "tele") { await P.markUsed(a, "tele"); await P.addHazards(a, 3); const [r] = await d6(1, "derrape"), left = r === 1; await notice(`${a.name}: teleportador`, `${die(r, left ? "miss" : "save")} ${left ? `¡Peligro! ${esc(P.leftOf(a.team)?.name ?? "El jugador de la izquierda")} elige el destino a alcance largo.` : "Salto a alcance medio."}`, { ic: "teleport", color: a.team?.system.color }); await V.relocate(this.doc, { range: left ? "largo" : "medio", keepFacing: true }); }
     if (k === "anchor") { await P.addHazards(a, 1); if (await choose("Anclar la cisterna", [{ value: true, label: "Subir una marcha" }, { value: false, label: "Mantener la marcha" }])) await P.setGear(a, a.system.gear.value + 1); this.log.push("Ancla la cisterna: se salta el movimiento."); this.stage = "done"; this.res = null; }
     if (k === "flames") { const x = await ally("Llamas purificadoras"), n = x ? await askNumber("Daño que sufres", { max: 3 }) : 0; if (n) { await P.markUsed(a, "flames"); await P.damage(this.doc, 0, { fire: n, raw: true }); await upActor(x.actor, { "system.hull.value": Math.min(x.actor.system.hull.max, x.actor.system.hull.value + n) }); } }
     if (k === "vision") { const x = await ally("Visiones eufóricas"), n = x ? await askNumber("Marcadores de peligro que absorbes", { max: Math.min(3, x.actor.system.hazards.value) }) : 0; if (n) { await P.markUsed(a, "vision"); await P.addHazards(a, n); await P.addHazards(x.actor, -n); } }
@@ -110,7 +110,7 @@ export class ManeuverApp extends HandlebarsApplicationMixin(ApplicationV2) {
   /* ── Dados de derrape ── */
   get eyed() { const a = this.actor; return V.vehicleTokens().some(t => t.id !== this.doc.id && V.enemyOf(t.actor, a) && t.actor.has("contacto-visual") && V.tokenGap(t, this.doc) <= G.RANGE_MM.corto); }
   async _roll() {
-    const a = this.actor, n = Math.min(this.s.n ?? this.maxDice(), this.maxDice()), r = await d6(n); this.dice = r.map(x => ({ f: SKID[x], n: x }));
+    const a = this.actor, n = Math.min(this.s.n ?? this.maxDice(), this.maxDice()), r = await d6(n, "derrape"); this.dice = r.map(x => ({ f: SKID[x], n: x }));
     this.s.heavy = n > a.system.handling; if (this.s.kind === "t") this.dice.push({ f: "cambio", free: true }); const t = a.system.used?.taunt; if (t) { this.dice.push({ f: t, locked: true, fixed: true }); await upActor(a, { "system.used.taunt": "" }); }
     this.pushes = 0; this.pushHz = 0; this.side = 1; this.over = null; this.snap(); this.stage = "dice"; this.render();
   }
@@ -124,7 +124,7 @@ export class ManeuverApp extends HandlebarsApplicationMixin(ApplicationV2) {
     const d = this.dice[Number(t.dataset.i)]; if (this.mode === "glory") { if (!d.free) { const o = ["cambio", "patinazo", "trompo", "peligro"]; d.f = o[(o.indexOf(d.f) + 1) % 4]; } this.snap(); return this.render(); }
     if (this.mode === "drop") { this.dice.splice(Number(t.dataset.i), 1); this.mode = null; this.snap(); return this.render(); }
     if (this.mode === "lock") { if (["patinazo", "trompo"].includes(d.f) && !d.locked) { d.locked = true; this.mode = "impetus"; } return this.render(); }
-    if (this.mode === "impetus") { if (d.free || d.locked) return; return d6(1).then(([r]) => { d.f = SKID[r]; d.n = r; this.mode = null; this.snap(); this.render(); }); }
+    if (this.mode === "impetus") { if (d.free || d.locked) return; return d6(1, "derrape").then(([r]) => { d.f = SKID[r]; d.n = r; this.mode = null; this.snap(); this.render(); }); }
     if (d.f === "cambio" || t.dataset.sel) { if (!d.free && !d.fixed) d.sel = !d.sel; return this.render(); }
     if (d.cancelled) return ui.notifications.info("Usa «Rehacer el reparto» para recuperar los cambios gastados."); if (d.locked) return ui.notifications.warn("Ese resultado no se puede cancelar.");
     if (d.f !== "peligro" && this.has("trastornado")) return ui.notifications.warn("Trastornado: no puede cancelar trompos ni patinazos."); if (!this.spend()) return ui.notifications.warn("No quedan cambios.");
@@ -134,7 +134,7 @@ export class ManeuverApp extends HandlebarsApplicationMixin(ApplicationV2) {
   canPush() { return !this.has("espasmos") && !this.opponentPicks() && (this.pushes === 0 || this.has("encantador-del-cromo")) && this.dice.some(d => !d.free && !d.fixed); }
   async _push() {
     const S = this.dice.filter(d => d.sel); if (!S.length) return ui.notifications.info("Marca con Mayús + clic (o el botón ↻) los dados que quieres repetir."); if (!this.canPush()) return;
-    const free = this.pushes === 0 && this.has("virtuoso") && !P.used(this.actor, "pushed"); if (!free) this.pushHz++; this.pushes++; await P.markUsed(this.actor, "pushed"); const r = await d6(S.length); S.forEach((d, i) => { d.f = SKID[r[i]]; d.n = r[i]; }); this.snap(); this.render();
+    const free = this.pushes === 0 && this.has("virtuoso") && !P.used(this.actor, "pushed"); if (!free) this.pushHz++; this.pushes++; await P.markUsed(this.actor, "pushed"); const r = await d6(S.length, "derrape"); S.forEach((d, i) => { d.f = SKID[r[i]]; d.n = r[i]; }); this.snap(); this.render();
   }
   dicePerks() {
     const a = this.actor, t = a.team, L = [], add = (k, ok, label, tip) => { if (ok) L.push({ key: k, label, tip, on: this.mode === { glory: "glory", relax: "drop", fuel: "drop", impetus: "lock" }[k] }); };
@@ -165,7 +165,7 @@ export class ManeuverApp extends HandlebarsApplicationMixin(ApplicationV2) {
       await upActor(a, { "system.gear.value": w.gear, "system.reversed": !!this.s.back, "system.used.act.moved": true, "system.used.act.slid": slides > 0, "system.used.act.style": P.used(a, "style") || (spins > 0 && slides > 0 && w.shifted > 0) }); const diff = hz - before.hazards; if (diff) await P.addHazards(a, diff);
       if (b.push) { const c = V.poseOf(this.doc), z = V.sizeOf(this.doc), q = G.tow({ ...c, a: G.norm(c.a + 180) }, z.l, r.path, b.l); await V.placeToken(b.push, { ...r.final, a: G.norm(r.final.a + 180) }); await V.placeToken(this.doc, { ...q, a: G.norm(q.a + 180) }); } else await P.applyPath(this.doc, r, b.back);
       const faces = this.dice.filter(d => !d.cancelled && d.f !== "cambio").map(d => d.f); this.log.push(`${TEMPLATES[this.s.id].name}${this.s.back ? " (marcha atrás)" : ""}: ${GEARS[before.gear]} → ${GEARS[w.gear]}, peligro ${before.hazards} → ${a.system.hazards.value}.`);
-      await notice(`${a.name}: ${TEMPLATES[this.s.id].name}`, `<span class="gdice">${this.dice.map(d => `<img class="gface ${d.cancelled || d.spent ? "off" : ""}" src="systems/${ID}/icons/${FACE_ICON[d.f]}.svg" title="${d.f}${d.free ? " gratuito" : ""}">`).join("")}</span><br>${GEARS[before.gear]} → <b>${GEARS[w.gear]}</b> · peligro ${before.hazards} → <b>${a.system.hazards.value}</b>${faces.length ? ` · ${faces.join(", ")}` : ""}${r.interrupted ? "<br><b>Movimiento interrumpido.</b>" : ""}`, { ic: "steering-wheel", color: a.team?.system.color });
+      await notice(`${a.name}: ${TEMPLATES[this.s.id].name}`, `${skidDice(this.dice.map(d => ({ f: d.f, free: d.free, off: d.cancelled || d.spent })))}<br>${GEARS[before.gear]} → <b>${GEARS[w.gear]}</b> · peligro ${before.hazards} → <b>${a.system.hazards.value}</b>${faces.length ? ` · ${faces.join(", ")}` : ""}${r.interrupted ? "<br><b>Movimiento interrumpido.</b>" : ""}`, { ic: "steering-wheel", color: a.team?.system.color });
       this.res = r; this.w0 = w; this.stage = "done";
       const mv = { pose: sp.pose, id: sp.id, mirror: sp.mirror, reverse: sp.reverse, back: sp.back, sliding, side: this.side, ignore: this.obstacles().filter(o => o.ignored).map(o => o.id) }; for (const h of r.hits) await postCollision(this.doc, h, { move: b.push || over ? null : mv });
       if (spins && !r.interrupted) { const lim = this.has("freno-de-mano") ? 360 : a.sponsorHas("hipnotico") ? 90 * spins : 90, obs = V.obstacles(this.doc); this.render(); let hits;
@@ -179,7 +179,7 @@ export class ManeuverApp extends HandlebarsApplicationMixin(ApplicationV2) {
   }
   async endStep(from, r) {
     const a = this.actor, push = this.base().push; if (a.sponsorHas("cosecha-de-almas")) await this.souls(r);
-    const log = await P.terrain(this.doc, { zone: r.zone, slidePoly: r.slidePoly, final: push ? V.poseOf(this.doc) : r.final }); this.log.push(...log); await P.gates(this.doc, [from, ...r.path]);
+    const log = await P.terrain(this.doc, { zone: r.zone, slidePoly: r.slidePoly, final: push ? V.poseOf(this.doc) : r.final }); this.log.push(...log, ...await P.pickups(this.doc, { zone: r.zone, slidePoly: r.slidePoly, final: push ? V.poseOf(this.doc) : r.final })); await P.offTable(this.doc, r); await P.gates(this.doc, [from, ...r.path]);
     if (this.s.nitro) { const n = this.s.nitro - a.system.hazards.value; if (n > 0) await P.addHazards(a, n, { why: "Nitro" }); }   // p. 84
     await P.turrets(this.doc, "enemigos"); await P.turrets(this.doc, "primero");
     if (a.has("reactor-malta") && a.system.hazards.value >= 5) { this.log.push("Reactor-acelerador: Recta Larga forzada."); await P.forcedMove(this.doc, "larga"); }

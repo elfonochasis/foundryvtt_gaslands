@@ -18,7 +18,7 @@ export class VehicleData extends foundry.abstract.TypeDataModel {
       crewLoss: num(0, { min: 0 }), crewPhaseLoss: num(0, { min: 0 }), crewExtra: num(0), hullLost: num(0, { min: 0 }),
       teamId: str(), driver: str(), status: new f.StringField({ required: true, initial: "activo", choices: ["activo", "siniestro", "fuera"] }),
       onFire: bool(), ghost: bool(), weightMod: num(0), reversed: bool(), lapida: bool(), zigzag: bool(), stare: bool(), glued: bool(), jammed: bool(), swagger: bool(),
-      souls: num(0, { min: 0 }), gates: num(0, { min: 0 }), cargo: num(0, { min: 0 }), dents: num(0, { min: 0 }), flimsy: bool(), favourite: bool(),
+      souls: num(0, { min: 0 }), gates: num(0, { min: 0 }), cargo: num(0, { min: 0 }), cargoKind: str(), dents: num(0, { min: 0 }), flimsy: bool(), favourite: bool(),
       used: new f.ObjectField(), notes: new f.HTMLField()
     };
   }

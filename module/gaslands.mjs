@@ -12,6 +12,9 @@ import { VehicleSheet, TeamSheet, PropSheet, GasItemSheet, ShopApp } from "./she
 import "./collision.mjs";
 import "./ai.mjs";
 import { TurnBar } from "./turnbar.mjs";
+import { registrarSoporte } from "./soporte.mjs";
+
+registrarSoporte({ id: "gaslands", tipo: "system", titulo: "Gaslands: Repostado (no oficial)", repo: "https://github.com/elfonochasis/foundryvtt_gaslands" });
 
 /** Dado de derrape: 1 peligro, 2 trompo, 3 patinazo, 4-6 cambio (p. 12). Fórmula de ejemplo: /r 3dk */
 const FACE = ["", "dado-peligro", "dado-trompo", "dado-patinazo", "dado-cambio", "dado-cambio", "dado-cambio"],

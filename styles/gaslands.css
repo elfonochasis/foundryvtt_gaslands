@@ -209,14 +209,16 @@
   cursor: pointer;
   text-shadow: none;
   transition:
-    background 0.12s,
+    background-color 0.12s,
     color 0.12s;
 }
-.gaslands .window-content button:hover:not(:disabled),
-.gcard button:hover:not(:disabled),
-.gaslands.gdialog button:hover {
-  background: var(--navy);
-  color: #fff;
+@media (hover: hover) {
+  .gaslands .window-content button:hover:not(:disabled),
+  .gcard button:hover:not(:disabled),
+  .gaslands.gdialog button:hover {
+    background: var(--navy);
+    color: #fff;
+  }
 }
 .gaslands button:focus-visible,
 .gcard button:focus-visible,
@@ -291,20 +293,26 @@
   height: 26px;
   margin-top: -2px;
 }
-.gaslands .big:hover:not(:disabled) {
-  background: var(--navy) !important;
+@media (hover: hover) {
+  .gaslands .big:hover:not(:disabled) {
+    background: var(--navy) !important;
+  }
 }
 .gaslands .big.fire {
   background: var(--blood) !important;
 }
-.gaslands .big.fire:hover:not(:disabled) {
-  background: #8f0d12 !important;
+@media (hover: hover) {
+  .gaslands .big.fire:hover:not(:disabled) {
+    background: #8f0d12 !important;
+  }
 }
 .gaslands .big.end {
   background: var(--slate) !important;
 }
-.gaslands .big.end:hover:not(:disabled) {
-  background: #3f4648 !important;
+@media (hover: hover) {
+  .gaslands .big.end:hover:not(:disabled) {
+    background: #3f4648 !important;
+  }
 }
 .gaslands .big.go {
   width: 100%;
@@ -313,8 +321,10 @@
 .gaslands .big.go:not(.fire) {
   background: var(--navy) !important;
 }
-.gaslands .big.go:not(.fire):hover:not(:disabled) {
-  background: #00345a !important;
+@media (hover: hover) {
+  .gaslands .big.go:not(.fire):hover:not(:disabled) {
+    background: #00345a !important;
+  }
 }
 .pedals {
   display: flex;
@@ -350,9 +360,13 @@
   height: 18px;
   filter: brightness(0);
 }
-.gchips .on img,
-.gchips button:hover img {
+.gchips .on img {
   filter: none;
+}
+@media (hover: hover) {
+  .gchips button:hover img {
+    filter: none;
+  }
 }
 .tag {
   display: inline-block;
@@ -422,12 +436,12 @@
   background: var(--team);
   mask: var(--brush) center / 100% 100% no-repeat;
 }
-.vphoto > a {
+.vphoto > .plain {
   position: relative;
   display: block;
   height: 100%;
 }
-.vphoto > a:first-child img {
+.vphoto > .plain:first-child img {
   width: 100%;
   height: 100%;
   object-fit: contain;
@@ -655,8 +669,8 @@
   padding: 14px 0 0;
   border: 0;
   clip-path: polygon(50% 0, 100% 100%, 0 100%);
-  background: #aeb4b6;
-  color: #fff;
+  background: #c3c8ca;
+  color: var(--ink2);
   font: 400 23px/1 var(--title);
 }
 .gaslands .window-content .haz button.on {
@@ -664,15 +678,22 @@
   color: #16181a;
 }
 .gaslands .window-content .haz button.last {
-  background: #b9898b;
+  background: #e3bcbd;
+  color: #7d0d11;
 }
 .gaslands .window-content .haz button.last.on {
   background: var(--blood);
   color: #fff;
 }
-.gaslands .window-content .haz button:hover {
+.gaslands .window-content .haz button:focus-visible {
   background: var(--navy);
   color: #fff;
+}
+@media (hover: hover) {
+  .gaslands .window-content .haz button:hover {
+    background: var(--navy);
+    color: #fff;
+  }
 }
 .hull {
   display: flex;
@@ -680,8 +701,8 @@
   gap: 4px;
 }
 .gaslands .hull button {
-  width: 20px;
-  height: 20px;
+  width: 24px;
+  height: 24px;
   min-height: 0;
   padding: 0;
   background:
@@ -808,29 +829,99 @@
   text-align: right;
   padding-top: 3px;
 }
-.gx {
-  padding: 4px;
-  color: var(--ink2) !important;
+/* Controles que se leen como texto o imagen, pero son botones: se alcanzan con el teclado */
+.gaslands .window-content button.plain {
+  min-height: 24px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: start;
 }
-.gx:hover {
-  color: var(--blood) !important;
+@media (hover: hover) {
+  .gaslands .window-content button.plain:hover {
+    background: none;
+    color: var(--navy);
+  }
+}
+.gaslands .window-content button.plain:is(.gic, .tlogo) {
+  background: #24282a;
+}
+.gaslands .window-content button.plain.gic {
+  padding: 4px;
+}
+.gaslands .window-content button.plain.tlogo {
+  padding: 9px;
+}
+@media (hover: hover) {
+  .gaslands .window-content button.plain:is(.gic, .tlogo):hover {
+    background: var(--navy);
+  }
+}
+.gaslands .window-content .vphoto > .plain:first-child {
+  width: 100%;
+  height: 100%;
+}
+.gaslands .window-content .vphoto > .vtop {
+  background: #fff;
+  border: solid var(--line);
+  border-width: 1px 0 0 1px;
+}
+.gaslands .window-content .gcar.plain {
+  align-self: stretch;
+  height: auto;
+  min-height: 62px;
+  border-inline-start: 8px solid var(--team);
+}
+.gaslands .window-content .crew.plain {
+  font: 400 21px/1 var(--title);
+  color: var(--navy);
+  padding-top: 3px;
+  border-bottom: 3px solid var(--team);
+}
+.gaslands .window-content .gx.plain {
+  flex: none;
+  width: 32px;
+  height: 32px;
+  display: grid;
+  place-items: center;
+  color: var(--ink2);
+}
+@media (hover: hover) {
+  .gaslands .window-content .gx.plain:hover {
+    color: var(--blood);
+  }
+}
+.gaslands .window-content .gx + .gx {
+  margin-inline-start: -8px;
 }
 .gmain > .ammo {
   display: flex;
   flex-wrap: wrap;
-  gap: 4px;
+  gap: 0;
+  margin-inline-start: -7px;
   margin-top: 5px;
 }
 .gaslands .window-content .ammo button {
-  width: 10px;
-  height: 22px;
+  width: 24px;
+  height: 28px;
   min-height: 0;
   padding: 0;
-  border: 1px solid #8a9195;
+  border: 0;
+  background: none;
+  display: grid;
+  place-items: center;
+}
+.ammo button::before {
+  content: "";
+  width: 10px;
+  height: 22px;
+  border: 1px solid #6d7478;
   border-radius: 5px 5px 0 0;
   background: #fff;
 }
-.gaslands .window-content .ammo button.on {
+.ammo button.on::before {
   border-color: #16181a;
   background: linear-gradient(#a8541d 0 36%, #e0b13c 36% 86%, #7f5d14 86%);
 }
@@ -1047,7 +1138,7 @@ label.wide textarea {
 }
 .gaslands .tnum input {
   width: 44px;
-  height: 23px !important;
+  height: 26px !important;
   padding: 0 3px !important;
   text-align: center;
 }
@@ -1080,7 +1171,7 @@ label.wide textarea {
   border-left: 8px solid var(--team);
 }
 .gcar,
-.crewbox li > a:first-child {
+.crewbox li > .plain:first-child {
   position: relative;
 }
 .gcar img {
@@ -1240,10 +1331,12 @@ label.wide textarea {
   padding: 8px 4px;
   background: var(--cell);
 }
-.gaslands .window-content button.tpl:hover:not(:disabled) {
-  background: #fff;
-  color: var(--ink);
-  box-shadow: inset 0 0 0 3px var(--navy);
+@media (hover: hover) {
+  .gaslands .window-content button.tpl:hover:not(:disabled) {
+    background: #fff;
+    color: var(--ink);
+    box-shadow: inset 0 0 0 3px var(--navy);
+  }
 }
 .tpl svg {
   height: 92px;
@@ -1257,7 +1350,7 @@ label.wide textarea {
 }
 .tpl.k-t path,
 .placed .k-t path {
-  fill: #4f9d3f;
+  fill: var(--go);
 }
 .tpl.k-p path,
 .placed .k-p path {
@@ -1294,18 +1387,19 @@ label.wide textarea {
 }
 .shift .g-t,
 .legend .g-t {
-  background: #4f9d3f;
+  background: var(--go);
   color: #fff;
 }
 .shift .g-p,
 .legend .g-p {
   background: var(--blood);
   color: #fff;
+  box-shadow: inset 0 -3px var(--warn); /* no depende solo del color */
 }
 .shift .g-x,
 .legend .g-x {
   background: #c3c8ca;
-  color: #7c8487;
+  color: var(--ink2);
 }
 .shift .now {
   outline: 3px solid var(--warn);
@@ -1412,12 +1506,22 @@ label.wide textarea {
   position: absolute;
   right: -4px;
   top: -6px;
-  width: 28px;
-  height: 28px;
+  width: 30px;
+  height: 30px;
   min-height: 0;
   padding: 0;
   border-radius: 50%;
   font-size: 17px;
+}
+.gaslands .window-content .sk .re {
+  display: grid;
+  place-items: center;
+}
+.sk .re .ico {
+  width: 18px;
+  height: 18px;
+  background: currentColor;
+  mask: url("../icons/clockwise-rotation.svg") center / contain no-repeat;
 }
 .spend {
   display: flex;
@@ -1716,7 +1820,7 @@ label.wide textarea {
   align-items: center;
   gap: 8px;
 }
-.crewbox header a b {
+.crewbox header .plain b {
   font: 400 24px/1 var(--title);
   letter-spacing: 0.04em;
 }
@@ -1767,14 +1871,14 @@ label.wide textarea {
 .crewbox li:first-child {
   margin-top: 5px;
 }
-.crewbox li > a:first-child {
+.crewbox li > .plain:first-child {
   width: 58px;
   height: 34px;
   display: grid;
   place-items: center;
   flex: none;
 }
-.crewbox li > a img {
+.crewbox li > .plain img {
   max-height: 56px;
   max-width: 32px;
   position: absolute;
@@ -1813,9 +1917,13 @@ label.wide textarea {
   padding: 1px 6px;
 }
 .crewbox .hz::before {
-  content: "▲";
-  font-size: 11px;
-  margin-right: 2px;
+  content: "";
+  display: inline-block;
+  width: 10px;
+  height: 9px;
+  margin-inline-end: 4px;
+  background: currentColor;
+  clip-path: polygon(50% 0, 100% 100%, 0 100%);
 }
 .crewbox .hz.danger {
   background: var(--blood);
@@ -1851,8 +1959,10 @@ label.wide textarea {
   margin-right: -1px;
   background: #24282a;
 }
-.gaslands .window-content .vbtn button:hover {
-  background: var(--navy);
+@media (hover: hover) {
+  .gaslands .window-content .vbtn button:hover {
+    background: var(--navy);
+  }
 }
 .vbtn img {
   width: 26px;
@@ -1940,6 +2050,161 @@ label.wide textarea {
   flex: 0 0 auto;
   min-width: 28px;
   padding: 1px 6px;
+}
+
+/* Respuesta al pulsar y acciones en curso */
+.gaslands .window-content button:active:not(:disabled),
+.gcard button:active:not(:disabled) {
+  filter: brightness(0.88);
+}
+.gaslands .window-content [aria-busy="true"],
+.gcard [aria-busy="true"] {
+  opacity: 0.6;
+  cursor: progress;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .gaslands .window-content :is(.big, .price, .gbtns button),
+  .gcard .gbtn {
+    transition:
+      background-color 0.12s,
+      color 0.12s,
+      scale 0.15s ease-out;
+  }
+  .gaslands .window-content :is(.big, .price, .gbtns button):active:not(:disabled),
+  .gcard .gbtn:active:not(:disabled) {
+    scale: 0.96;
+  }
+}
+.gaslands :is(.vstat b, .tnum b, .dial b, .vts b, .gcount b, .cost, .gdmg, .hp, .ge, .hz, .outcome b, .spend .left b),
+.gcard .gn {
+  font-variant-numeric: tabular-nums;
+}
+.gaslands ::selection,
+.gcard ::selection {
+  background: var(--navy);
+  color: #fff;
+}
+.gaslands input,
+.gaslands textarea {
+  caret-color: var(--navy);
+}
+.gaslands [data-application-part]:focus {
+  outline: none;
+}
+.gaslands :is(h2, h3, h4),
+.gcard h3 {
+  text-wrap: balance;
+}
+.gaslands .phead > div:first-child {
+  min-width: 0;
+}
+.gaslands .phead > div:first-child b,
+.crewbox header .plain b {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.crewbox header .plain {
+  flex: 0 1 auto;
+  min-width: 0;
+}
+.crewbox header small {
+  flex: 1 1 0;
+}
+.turnbar button {
+  flex: none;
+}
+.brand,
+.onair,
+.rnd {
+  white-space: nowrap;
+}
+
+/* Ventanas estrechas: manda el ancho de la ventana, no el de la pantalla */
+.gaslands.application:not(.gdialog) > .window-content {
+  container: ventana / inline-size;
+}
+@container ventana (max-width: 540px) {
+  .vcard {
+    gap: 12px;
+  }
+  .vcard .vphoto {
+    flex-basis: 112px;
+    height: 92px;
+  }
+  .stamp {
+    left: 18px;
+    font-size: 22px;
+  }
+  .vname {
+    flex-wrap: wrap;
+    row-gap: 0;
+  }
+  .gaslands .vname input:not([type="checkbox"]) {
+    flex-basis: 100%;
+    font-size: 25px;
+    height: 34px;
+  }
+  .weight {
+    padding-bottom: 3px;
+  }
+  .vstat {
+    flex-wrap: wrap;
+  }
+  .gaslands .gears button {
+    width: 27px;
+    height: 34px;
+    font-size: 23px;
+  }
+  .gaslands .window-content .haz button {
+    width: 28px;
+    height: 27px;
+    padding-top: 9px;
+    font-size: 18px;
+  }
+  .gbox {
+    padding-inline: 8px;
+  }
+  .thead {
+    flex-wrap: wrap;
+  }
+  .tid {
+    flex-basis: calc(100% - 110px);
+  }
+  .brush {
+    width: 112%;
+    bottom: 84px;
+  }
+  .tnum {
+    flex: 1;
+  }
+  .pedals {
+    flex-wrap: wrap;
+  }
+}
+@container ventana (max-width: 420px) {
+  .crewbox li {
+    flex-wrap: wrap;
+  }
+  .crewbox .nm {
+    flex-basis: calc(100% - 70px);
+  }
+  .crewbox .ge {
+    margin-inline-start: auto;
+  }
+  .tvhead {
+    gap: 8px;
+  }
+  .gaslands .brand {
+    font-size: 21px;
+  }
+  .rnd {
+    font-size: 20px;
+  }
+  .tgrid {
+    grid-template-columns: 1fr 1fr;
+  }
 }
 
 /* Chat */

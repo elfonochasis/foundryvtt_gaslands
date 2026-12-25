@@ -1,11 +1,11 @@
 <div class="gfixed">
 <header class="vcard">
-  <div class="vphoto"><a data-action="img" data-tooltip="Cambiar el retrato"><img src="{{a.img}}" alt=""></a><a class="vtop" data-action="img" data-token="1" data-tooltip="Cambiar la imagen de la ficha"><img src="{{a.topImg}}" alt=""></a></div>
+  <div class="vphoto"><button type="button" class="plain" data-action="img" data-tooltip="Cambiar el retrato" aria-label="Cambiar el retrato"><img src="{{a.img}}" alt=""></button><button type="button" class="plain vtop" data-action="img" data-token="1" data-tooltip="Cambiar la imagen de la ficha" aria-label="Cambiar la imagen de la ficha"><img src="{{a.topImg}}" alt=""></button></div>
   <div class="vid">
     <div class="vname"><input name="name" value="{{a.name}}" aria-label="Nombre" {{gdis editable}}><span class="weight {{#if weightOdd}}odd{{/if}}">Peso {{weight}}</span></div>
     <div class="vsub">
       <select data-category aria-label="Categoría" {{gdis editable}}>{{#each cats}}<option value="{{slug}}" {{gsel sel}}>{{name}}</option>{{/each}}</select>
-      {{#if team}}<a class="crew" data-action="team">{{team.name}}</a>{{else}}<span class="crew none">Sin escudería</span>{{/if}}
+      {{#if team}}<button type="button" class="plain crew" data-action="team">{{team.name}}</button>{{else}}<span class="crew none">Sin escudería</span>{{/if}}
       {{#if now}}<span class="live">En pista</span>{{/if}}
     </div>
     <label class="driver">Piloto <input name="system.driver" value="{{s.driver}}" placeholder="Nombre artístico" {{gdis editable}}></label>

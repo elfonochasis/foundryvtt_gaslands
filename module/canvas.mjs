@@ -1,5 +1,5 @@
 /** Capa de unión con el lienzo: poses en milímetros, obstáculos, previsualizaciones y colocación interactiva. */
-import { ID, SURFACES, setting, icon, GEARS } from "./config.mjs";
+import { ID, SURFACES, setting, icon } from "./config.mjs";
 import * as G from "./geometry.mjs";
 import { upToken, asGM } from "./socket.mjs";
 
@@ -414,6 +414,32 @@ export async function addTrailer(cab) {
       },
     ],
   });
+}
+/** Coloca la ficha de un vehículo (y su remolque) con el arte y el tinte de su actor. */
+export async function spawnVehicle(a, pose) {
+  const z = a.system.size,
+    u = pxmm() / canvas.dimensions.size,
+    d = { width: Math.round(z.w * u), height: Math.round(z.l * u) },
+    r = await asGM("spawn", {
+      sceneId: canvas.scene.id,
+      type: "Token",
+      data: [
+        {
+          name: a.name,
+          actorId: a.id,
+          actorLink: true,
+          ...d,
+          ...docFrom(d, pose),
+          texture: { src: a.topImg, tint: a.prototypeToken?.texture?.tint },
+          displayBars: 0,
+          displayName: 30,
+          disposition: 0,
+        },
+      ],
+    }),
+    t = r?.[0] ? await fromUuid(r[0]) : null;
+  if (t && a.hasTrailer) await addTrailer(t);
+  return t;
 }
 /* ───── Arcos y alcances de consulta ───── */
 let rangeKey = null,

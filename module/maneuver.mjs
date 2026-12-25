@@ -3,10 +3,11 @@ import { ID, GEARS, esc, setting } from "./config.mjs";
 import * as G from "./geometry.mjs";
 import { legality, templateHazard, SKID, spendShift, diceHazards } from "./rules.mjs";
 import { MOVES, TEMPLATES } from "./data/templates.mjs";
-import { upActor, upItem, asGM } from "./socket.mjs";
+import { upActor, upItem } from "./socket.mjs";
 import { d6, die, skidDice, notice, docOf, choose, askNumber } from "./chat.mjs";
 import * as V from "./canvas.mjs";
 import * as S from "./scenario.mjs";
+import { Panel, once } from "./ui.mjs";
 import * as P from "./play.mjs";
 import { postCollision } from "./collision.mjs";
 import { AttackApp } from "./attack.mjs";
@@ -25,7 +26,7 @@ export function thumb(id, mirror = false) {
     box: `${y0 - p} ${-x1 - p} ${y1 - y0 + 2 * p} ${x1 - x0 + 2 * p}`,
   }; // girada: el avance apunta hacia arriba
 }
-export class ManeuverApp extends HandlebarsApplicationMixin(ApplicationV2) {
+export class ManeuverApp extends Panel(HandlebarsApplicationMixin(ApplicationV2)) {
   static DEFAULT_OPTIONS = {
     id: "gas-maneuver",
     classes: ["gaslands", "gpanel"],
@@ -54,12 +55,12 @@ export class ManeuverApp extends HandlebarsApplicationMixin(ApplicationV2) {
         "undo",
         "perk",
         "slideWith",
-      ].map((k) => [
-        k,
-        function (e, t) {
+      ].map((k) => {
+        const run = function (e, t) {
           return this[`_${k}`](t, e);
-        },
-      ]),
+        };
+        return [k, ["roll", "push", "pre", "post", "finish", "undo", "perk", "slideWith"].includes(k) ? once(run) : run];
+      }),
     ),
   };
   static PARTS = { body: { template: `systems/${ID}/templates/maneuver.hbs`, scrollable: [""] } };

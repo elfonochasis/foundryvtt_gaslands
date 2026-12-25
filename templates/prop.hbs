@@ -1,5 +1,5 @@
 <div class="gscroll propsheet">
-  <div class="vhead"><a class="vphoto" data-action="img"><img src="{{a.img}}" alt=""></a><div class="vid"><div class="vname"><input name="name" value="{{a.name}}" aria-label="Nombre"></div><div class="vsub">{{#if s.page}}<span class="tag">Manual, p. {{s.page}}</span>{{/if}}</div></div></div>
+  <div class="vhead"><button type="button" class="plain vphoto" data-action="img" aria-label="Cambiar imagen"><img src="{{a.img}}" alt=""></button><div class="vid"><div class="vname"><input name="name" value="{{a.name}}" aria-label="Nombre"></div><div class="vsub">{{#if s.page}}<span class="tag">Manual, p. {{s.page}}</span>{{/if}}</div></div></div>
   <div class="gchecks">{{#each flags}}<label><input type="checkbox" name="system.{{k}}" {{gchk on}}>{{l}}</label>{{/each}}</div>
   <div class="gform"><label>Peso<select name="system.weight">{{#each weights}}<option value="{{v}}" {{gsel sel}}>{{l}}</option>{{/each}}</select></label><label>Ancho (mm)<input type="number" name="system.size.w" value="{{s.size.w}}"></label><label>Largo (mm)<input type="number" name="system.size.l" value="{{s.size.l}}"></label><label>PC<input type="number" name="system.hull.value" value="{{s.hull.value}}"></label><label>PC máximos<input type="number" name="system.hull.max" value="{{s.hull.max}}"></label></div>
   <h3 class="gh">Torreta automática</h3>

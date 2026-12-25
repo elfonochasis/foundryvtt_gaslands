@@ -39,7 +39,6 @@ export const VEHICLES = [
   V("monster-truck", "Monster truck", 3, 10, 3, 4, 2, 2, 25, ["pasar-por-encima", "todoterreno"], 40, 80, false, 70),
   V("tanque", "Tanque", 3, 20, 4, 3, 3, 4, 40, ["pasar-por-encima", "pivotar", "todoterreno", "torreta", "restringido"], 40, 80, false, 71)
 ];
-export const TRAILER_SIZE = { w: 50, l: 150 };
 
 export const VEHICLE_TRAITS = {
   "jaula-de-seguridad": ["Jaula de seguridad", "Puede ignorar los 2 impactos de un vuelco.", 66],

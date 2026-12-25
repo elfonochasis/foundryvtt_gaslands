@@ -1,28 +1,14 @@
-import {
-  ID,
-  GEARS,
-  esc,
-  icon,
-  token,
-  portrait,
-  setting,
-  itemData,
-  vehicleData,
-  CATALOG as C,
-  VEHICLE,
-  PERK,
-  TEAM_COLORS,
-  SPONSOR,
-} from "./config.mjs";
+import { ID, GEARS, esc, icon, token, portrait, itemData, vehicleData, CATALOG as C, VEHICLE, TEAM_COLORS, SPONSOR } from "./config.mjs";
 import { wreckResult, handicapVotes } from "./rules.mjs";
 import { upActor, asGM } from "./socket.mjs";
-import { d6, notice, choose, askNumber, confirm } from "./chat.mjs";
+import { d6, notice, confirm } from "./chat.mjs";
 import * as V from "./canvas.mjs";
 import * as P from "./play.mjs";
 import * as R from "./race.mjs";
 import { ManeuverApp, undoMove } from "./maneuver.mjs";
 import { AttackApp } from "./attack.mjs";
 import { voteActions } from "./scenario.mjs";
+import { Panel, once } from "./ui.mjs";
 const { HandlebarsApplicationMixin, ApplicationV2, DialogV2 } = foundry.applications.api;
 const { ActorSheetV2, ItemSheetV2 } = foundry.applications.sheets;
 const TPL = (n) => `systems/${ID}/templates/${n}.hbs`;
@@ -30,7 +16,7 @@ const enrich = (h, o) => foundry.applications.ux.TextEditor.implementation.enric
 const tokenOf = (sheet) => (sheet.token?.object ? V.cabOf(sheet.token) : P.tokenFor(sheet.document));
 const tip = (n, d, p) => `<b>${esc(n)}</b><br>${esc(d)}${p ? `<br><i>Manual, p. ${p}</i>` : ""}`;
 
-class GasSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
+class GasSheet extends Panel(HandlebarsApplicationMixin(ActorSheetV2)) {
   static DEFAULT_OPTIONS = {
     classes: ["gaslands", "gsheet"],
     window: { resizable: true },
@@ -56,8 +42,8 @@ class GasSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
             sub: i.system.page ? `Manual, p. ${i.system.page}` : "",
           });
       },
-      img: function () {
-        return this._pickImg();
+      img: function (e, t) {
+        return this._pickImg(e, t);
       },
     },
   };
@@ -109,28 +95,28 @@ export class VehicleSheet extends GasSheet {
           n = Number(t.dataset.n);
         return i.update({ "system.ammo.value": n === i.system.ammo.value ? n - 1 : n });
       },
-      move: function () {
+      move: once(function () {
         return ManeuverApp.open(tokenOf(this));
-      },
+      }),
       attack: function () {
         const t = tokenOf(this);
         t ? new AttackApp(t).render(true) : ui.notifications.warn("Coloca la ficha en la escena.");
       },
-      end: async function () {
+      end: once(async function () {
         const t = tokenOf(this);
         if (t) await R.endActivation(t);
-      },
-      control: async function () {
+      }),
+      control: once(async function () {
         const t = tokenOf(this);
         if (t) await P.startWipeout(t);
-      },
-      wreck: async function () {
+      }),
+      wreck: once(async function () {
         const t = tokenOf(this);
         if (t && (await confirm("Siniestro", "¿Dejar siniestrado este vehículo?"))) {
           await upActor(this.document, { "system.hull.value": 0 });
           await P.startWreck(t);
         }
-      },
+      }),
       ranges: function () {
         const t = tokenOf(this);
         if (t) V.toggleRanges(t);
@@ -139,14 +125,14 @@ export class VehicleSheet extends GasSheet {
         const t = tokenOf(this);
         if (t) await undoMove(t);
       },
-      trailer: async function () {
+      trailer: once(async function () {
         const t = tokenOf(this);
         if (t) await V.addTrailer(t);
-      },
-      jump: async function () {
+      }),
+      jump: once(async function () {
         const t = tokenOf(this);
         if (t) await P.jump(t);
-      },
+      }),
       pivot: async function () {
         const t = tokenOf(this);
         if (t) await V.pivotTool(t);
@@ -154,7 +140,7 @@ export class VehicleSheet extends GasSheet {
       shop: function (e, t) {
         new ShopApp(this.document, t.dataset.kind).render(true);
       },
-      restore: async function () {
+      restore: once(async function () {
         const a = this.document;
         if (!(await confirm("Poner a punto", "Restaura PC y munición, 1ª marcha y sin peligro."))) return;
         await a.update({
@@ -175,14 +161,14 @@ export class VehicleSheet extends GasSheet {
           a.items.filter((i) => i.system.ammo?.max).map((i) => ({ _id: i.id, "system.ammo.value": i.system.ammo.max })),
         );
         V.redraw(a);
-      },
-      injury: async function (e, t) {
+      }),
+      injury: once(async function (e, t) {
         const j = C.INJURIES.find((x) => x.slug === t.dataset.slug),
           a = this.document;
         if (a.system.dents < j.dents) return ui.notifications.warn("No tiene suficientes abolladuras.");
         await a.update({ "system.dents": a.system.dents - j.dents });
         await a.createEmbeddedDocuments("Item", [itemData("injury", j)]);
-      },
+      }),
       team: function () {
         this.document.team?.sheet.render(true);
       },
@@ -380,22 +366,22 @@ export class TeamSheet extends GasSheet {
         const p = t.dataset.path;
         return this.document.update({ [p]: Math.max(0, foundry.utils.getProperty(this.document, p) + Number(t.dataset.v)) });
       },
-      votes: function (e, t) {
+      votes: once(function (e, t) {
         return R.spendVotes(this.document, t.dataset.key);
-      },
-      sabotage: function () {
+      }),
+      sabotage: once(function () {
         return R.sabotage(this.document);
-      },
-      buySab: async function () {
+      }),
+      buySab: once(async function () {
         const s = this.document.system;
         if (s.resistance < 3) return ui.notifications.warn("Hacen falta 3 puntos de resistencia (p. 159).");
         await this.document.update({ "system.resistance": s.resistance - 3, "system.sabotage": s.sabotage + 1 });
-      },
-      contact: async function () {
+      }),
+      contact: once(async function () {
         await this.document.update({ "system.resistance": this.document.system.resistance + 3 });
         ui.notifications.info("+3 puntos de resistencia, en secreto.");
-      },
-      handicap: async function () {
+      }),
+      handicap: once(async function () {
         const best = Math.max(0, ...game.actors.filter((a) => a.type === "team").map((a) => a.system.championship)),
           n = handicapVotes(best - this.document.system.championship);
         await this.document.update({ "system.votes": this.document.system.votes + n });
@@ -403,16 +389,16 @@ export class TeamSheet extends GasSheet {
           ic: "scales",
           color: this.document.system.color,
         });
-      },
-      damage: async function () {
+      }),
+      damage: once(async function () {
         return postGame(this.document);
-      },
-      loot: async function () {
+      }),
+      loot: once(async function () {
         return loot(this.document);
-      },
-      deploy: async function () {
+      }),
+      deploy: once(async function () {
         return deploy(this.document);
-      },
+      }),
       export: function () {
         return exportTeam(this.document);
       },
@@ -648,29 +634,7 @@ export async function deploy(team) {
         ],
       });
     if (!q) continue;
-    const u = V.pxmm() / canvas.dimensions.size,
-      d = { width: Math.round(z.w * u), height: Math.round(z.l * u) },
-      r = await asGM("spawn", {
-        sceneId: canvas.scene.id,
-        type: "Token",
-        data: [
-          {
-            name: v.name,
-            actorId: v.id,
-            actorLink: true,
-            ...d,
-            ...V.docFrom(d, q),
-            texture: { src: v.prototypeToken.texture.src, tint: v.prototypeToken.texture.tint },
-            displayBars: 0,
-            displayName: 30,
-            disposition: 0,
-          },
-        ],
-      });
-    if (v.hasTrailer && r?.[0]) {
-      const t = await fromUuid(r[0]);
-      if (t) await V.addTrailer(t);
-    }
+    await V.spawnVehicle(v, q);
   }
 }
 const KEEP = ["category", "weight", "cost", "page", "traits", "size", "base", "driver", "dents", "hullLost", "flimsy", "favourite"];
@@ -749,7 +713,7 @@ const chatTeam = (team) =>
   );
 
 /* ───── Taller: compra con coste, casillas y permisos ───── */
-export class ShopApp extends HandlebarsApplicationMixin(ApplicationV2) {
+export class ShopApp extends Panel(HandlebarsApplicationMixin(ApplicationV2)) {
   static DEFAULT_OPTIONS = {
     id: "gas-shop-{id}",
     classes: ["gaslands", "gpanel", "gshop"],
@@ -757,9 +721,9 @@ export class ShopApp extends HandlebarsApplicationMixin(ApplicationV2) {
     window: { title: "Taller", icon: "fa-solid fa-gas-pump", resizable: true },
     position: { width: 640, height: 720 },
     actions: {
-      buy: function (e, t) {
+      buy: once(function (e, t) {
         return this.buy(t.closest("[data-slug]").dataset.slug, t);
-      },
+      }),
       kind: function (e, t) {
         this.kind = t.dataset.kind;
         this.render();
@@ -953,9 +917,11 @@ export class ShopApp extends HandlebarsApplicationMixin(ApplicationV2) {
               .normalize("NFD")
               .replace(/[\u0300-\u036f]/g, "")
               .includes(s);
+        for (const g of this.element.querySelectorAll(".sgroup")) g.hidden = !g.querySelector("[data-slug]:not([hidden])");
+        this.element.querySelector(".nohits").hidden = !s || !!this.element.querySelector(".sgroup:not([hidden])");
       };
     q?.addEventListener("input", f);
-    if (this.q) f();
+    f();
     this.element.querySelector("[name=all]")?.addEventListener("change", (e) => {
       this.all = e.target.checked;
       this.render();
@@ -979,7 +945,7 @@ export class ShopApp extends HandlebarsApplicationMixin(ApplicationV2) {
     a.sheet.rendered && a.sheet.render();
   }
 }
-export class GasItemSheet extends HandlebarsApplicationMixin(ItemSheetV2) {
+export class GasItemSheet extends Panel(HandlebarsApplicationMixin(ItemSheetV2)) {
   static DEFAULT_OPTIONS = {
     classes: ["gaslands", "gsheet", "item"],
     position: { width: 480, height: 600 },

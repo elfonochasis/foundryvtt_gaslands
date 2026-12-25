@@ -1,5 +1,5 @@
 /** Tarjetas de chat con estado: cada tipo registra cómo se pinta y qué hacen sus botones. */
-import { ID, icon, esc, setting } from "./config.mjs";
+import { ID, icon, esc } from "./config.mjs";
 import { upMessage } from "./socket.mjs";
 const TYPES = {};
 /** Juegos de color de Dice So Nice para cada tirada. */

@@ -5,7 +5,7 @@
   {{#if ghost}}<div class="gwarn"><b>Motorista fantasma</b> No ataca ni recibe ataques a distancia.</div>{{/if}}
   {{#if perks.length}}<div class="gbtns">{{#each perks}}<button type="button" data-action="special" data-key="{{key}}" data-tooltip="{{tip}}">{{label}}</button>{{/each}}</div>{{/if}}
   <ul class="arms">{{#each rows}}<li data-id="{{id}}" class="{{#if on}}on{{/if}} {{#if dry}}dry{{/if}}">
-    <button type="button" class="arm" data-action="toggle" {{#if special}}disabled{{/if}}><img src="{{img}}" alt=""></button>
+    <button type="button" class="arm" data-action="toggle" aria-label="Usar {{name}}" {{#if special}}disabled{{/if}}><img src="{{img}}" alt=""></button>
     <div class="gmain"><b>{{name}}</b><span>{{rangeName}} · {{facingName}}{{#if sys.dice}} · {{sys.dice}}d6{{/if}}{{#if traits}} · {{traits}}{{/if}}{{#if sys.ammo.max}} · munición {{#if infinite}}∞{{else}}{{sys.ammo.value}}{{/if}}{{/if}}</span>
       {{#if special}}<div class="aim"><button type="button" data-action="area" {{#if dry}}disabled{{/if}}>Usar</button><span>{{sys.desc}}</span></div>
       {{else if targets.length}}<div class="aim"><select data-field="target" aria-label="Objetivo">{{#each targets}}<option value="{{uuid}}" {{gsel sel}}>{{label}}</option>{{/each}}</select><label><input type="checkbox" data-field="cover" {{gchk cover}}>Cobertura</label>{{#if multi}}<label>×<input type="number" data-field="count" value="{{count}}" min="1" max="{{max}}"></label>{{/if}}<button type="button" data-action="show" aria-label="Ver la línea de tiro"><i class="fa-solid fa-eye"></i></button></div>

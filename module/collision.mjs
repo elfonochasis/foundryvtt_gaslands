@@ -1,10 +1,10 @@
 /** Colisiones (pp. 52-57): orientación, reacciones, embestidas, evasión, daño y peligro. */
-import { ID, GEARS, esc, setting } from "./config.mjs";
+import { esc } from "./config.mjs";
 import * as G from "./geometry.mjs";
 import { smashDice, orientation, countHits } from "./rules.mjs";
 import { MOVES, TEMPLATES } from "./data/templates.mjs";
 import { upActor, upItem, asGM } from "./socket.mjs";
-import { d6, die, post, patch, notice, registerCard, shell, btn, docOf, attackDice, evadeDice, choose } from "./chat.mjs";
+import { d6, post, patch, notice, registerCard, shell, btn, docOf, attackDice, evadeDice, choose } from "./chat.mjs";
 import * as V from "./canvas.mjs";
 import * as P from "./play.mjs";
 import { evadeRoll } from "./attack.mjs";

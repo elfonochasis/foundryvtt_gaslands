@@ -1,4 +1,4 @@
-import { ID, CATALOG as C, SPONSOR, VEHICLE, WEAPON, UPGRADE, PERK, itemData, token, portrait } from "./config.mjs";
+import { ID, SPONSOR, VEHICLE, WEAPON, UPGRADE, PERK, itemData, token, portrait } from "./config.mjs";
 import { vehicleCost, vehicleIssues, teamIssues, controlLimit, effWeight } from "./rules.mjs";
 
 export class GasActor extends Actor {

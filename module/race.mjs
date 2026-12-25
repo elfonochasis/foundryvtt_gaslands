@@ -10,6 +10,7 @@ import * as P from "./play.mjs";
 import { postAttack, spawnProp } from "./attack.mjs";
 import { ManeuverApp } from "./maneuver.mjs";
 import * as S from "./scenario.mjs";
+import { Panel, once } from "./ui.mjs";
 import { sidePole } from "./scenario-rules.mjs";
 const { ApplicationV2, HandlebarsApplicationMixin } = foundry.applications.api;
 
@@ -547,30 +548,7 @@ export async function respawn(a, t, spot = null) {
     "system.cargo": 0,
     ...(t.sponsorHas("encrucijada") ? { "system.ghost": true } : {}),
   });
-  let tk = old;
-  if (!old) {
-    const z = a.system.size,
-      u = V.pxmm() / canvas.dimensions.size,
-      d = { width: Math.round(z.w * u), height: Math.round(z.l * u) },
-      r = await asGM("spawn", {
-        sceneId: canvas.scene.id,
-        type: "Token",
-        data: [
-          {
-            name: a.name,
-            actorId: a.id,
-            actorLink: true,
-            ...d,
-            ...V.docFrom(d, spot),
-            texture: { src: a.topImg },
-            displayBars: 0,
-            displayName: 30,
-            disposition: 0,
-          },
-        ],
-      });
-    tk = r?.[0] ? await fromUuid(r[0]) : null;
-  }
+  const tk = old ?? (await V.spawnVehicle(a, spot));
   if (tk && a.hasTrailer && !V.trailerOf(tk)) await V.addTrailer(tk);
   if (tk && a.has("manifestacion-violenta")) await P.blast(tk, a.weight, "Manifestación violenta", { fire: true });
   V.redraw(a);
@@ -741,7 +719,7 @@ export async function placeSurface(kind) {
   if (q) await V.drawSurface(kind, G.toWorld(shape, q));
 }
 
-export class RaceApp extends HandlebarsApplicationMixin(ApplicationV2) {
+export class RaceApp extends Panel(HandlebarsApplicationMixin(ApplicationV2)) {
   static DEFAULT_OPTIONS = {
     id: "gas-race",
     classes: ["gaslands", "gpanel", "grace"],
@@ -749,21 +727,21 @@ export class RaceApp extends HandlebarsApplicationMixin(ApplicationV2) {
     window: { title: "Gaslands TV: dirección de carrera", icon: "fa-solid fa-flag-checkered", resizable: true },
     position: { width: 460, height: 720 },
     actions: {
-      start: async () => {
+      start: once(async () => {
         if (
           !P.race().round ||
           (await confirm("Reiniciar la carrera", "Se restauran PC, munición, marcha y peligro de todos los vehículos en escena. ¿Seguir?"))
         )
           await startRace();
-      },
-      stop: async () => {
+      }),
+      stop: once(async () => {
         if (await confirm("Terminar la carrera", "Se detiene el control de rondas. ¿Seguir?"))
           await save({ ...EMPTY, order: P.race().order, scenario: P.race().scenario });
-      },
-      pass: () => pass(),
-      endPhase: async () => {
+      }),
+      pass: once(() => pass()),
+      endPhase: once(async () => {
         if (await confirm("Terminar la fase", "¿Pasar ya a la siguiente fase de marcha?")) await endPhase();
-      },
+      }),
       pole: async (e, t) => save({ pole: t.dataset.id }),
       turn: async (e, t) => save({ turn: t.dataset.id }),
       up: async (e, t) => {
@@ -772,7 +750,7 @@ export class RaceApp extends HandlebarsApplicationMixin(ApplicationV2) {
         if (i > 0) [o[i - 1], o[i]] = [o[i], o[i - 1]];
         await save({ order: o });
       },
-      votes: async (e, t) => spendVotes(team(t.dataset.id), t.dataset.key),
+      votes: once(async (e, t) => spendVotes(team(t.dataset.id), t.dataset.key)),
       addVote: async (e, t) => {
         const a = team(t.dataset.id);
         if (a.isMine()) await upActor(a, { "system.votes": Math.max(0, a.system.votes + Number(t.dataset.v)) });
@@ -788,10 +766,10 @@ export class RaceApp extends HandlebarsApplicationMixin(ApplicationV2) {
       sheet: (e, t) => {
         game.actors.get(t.dataset.id)?.sheet.render(true);
       },
-      move: (e, t) => {
+      move: once((e, t) => {
         const k = P.tokenFor(game.actors.get(t.dataset.id));
         if (k) ManeuverApp.open(k);
-      },
+      }),
       gtab: function (e, t) {
         this.tab = t.dataset.tab;
         this.render();
@@ -800,11 +778,11 @@ export class RaceApp extends HandlebarsApplicationMixin(ApplicationV2) {
       gate: () => placeGate(),
       prop: (e, t) => placeProp(t.dataset.kind),
       surface: (e, t) => placeSurface(t.dataset.kind),
-      prize: () => S.nextPrize(),
-      prepare: async () => {
+      prize: once(() => S.nextPrize()),
+      prepare: once(async () => {
         if (await confirm("Preparar la mesa", "Se colocarán sobre la escena los elementos que pide el escenario. ¿Seguir?"))
           await S.prepare();
-      },
+      }),
       scx: async (e, t) => S.teamAction(team(t.dataset.id), t.dataset.k),
       addVP: async (e, t) => {
         const a = team(t.dataset.id);
@@ -813,13 +791,13 @@ export class RaceApp extends HandlebarsApplicationMixin(ApplicationV2) {
           await S.check();
         }
       },
-      random: async function (e, t) {
+      random: once(async function (e, t) {
         const L = RANDOM[t.dataset.group],
           [r] = await d6(1),
           id = L.find(([a, b]) => r >= a && r <= b)[2];
         await save({ scenario: id, ...(P.race().round ? {} : { sc: {}, winner: null }) });
         await notice("Escenario al azar", `${r}: <b>${esc(SCENARIOS.find((s) => s.id === id).name)}</b>`, { ic: "card-random" });
-      },
+      }),
       ranges: () => {
         const t = canvas.tokens.controlled[0];
         t ? V.toggleRanges(t.document) : V.hideRanges();

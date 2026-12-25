@@ -1,12 +1,11 @@
 /** Automatización de los escenarios (pp. 122-175): preparación, puntos, premios, criaturas, entregas y final de partida. */
-import { ID, GEARS, esc, setting, CATALOG as C, SPECIALS, PROPS } from "./config.mjs";
+import { GEARS, esc, setting, CATALOG as C, SPECIALS, PROPS } from "./config.mjs";
 import * as G from "./geometry.mjs";
 import { clockwise } from "./rules.mjs";
 import {
   verdict,
   prizeMet,
   SIDES,
-  OPPOSITE,
   sidesTouched,
   goalSides,
   exitNumber,
@@ -17,7 +16,7 @@ import {
 } from "./scenario-rules.mjs";
 import { SCENARIOS } from "./data/scenarios.mjs";
 import { upActor, upItem, asGM } from "./socket.mjs";
-import { d6, notice, choose, confirm, docOf, post, patch, registerCard, shell, btn } from "./chat.mjs";
+import { d6, notice, choose, docOf, post, patch, registerCard, shell, btn } from "./chat.mjs";
 import * as V from "./canvas.mjs";
 import * as P from "./play.mjs";
 import * as R from "./race.mjs";
@@ -270,9 +269,7 @@ async function points(order, { skip = [], side = null } = {}) {
 async function putSpecial(key, pose) {
   const d = SPECIALS[key],
     a = await Actor.implementation.create({ ...foundry.utils.deepClone(d) }),
-    z = d.system.size,
-    u = V.pxmm() / canvas.dimensions.size,
-    s = { width: Math.round(z.w * u), height: Math.round(z.l * u) };
+    z = d.system.size;
   const p =
     pose ??
     (await V.pickPose({
@@ -285,23 +282,7 @@ async function putSpecial(key, pose) {
     await a.delete();
     throw new Error("cancelado");
   }
-  await asGM("spawn", {
-    sceneId: canvas.scene.id,
-    type: "Token",
-    data: [
-      {
-        name: d.name,
-        actorId: a.id,
-        actorLink: true,
-        ...s,
-        ...V.docFrom(s, p),
-        texture: { src: d.prototypeToken.texture.src },
-        displayBars: 0,
-        displayName: 30,
-        disposition: 0,
-      },
-    ],
-  });
+  await V.spawnVehicle(a, p);
 }
 const COMPASS = ["Norte", "Nordeste", "Este", "Sudeste", "Sur", "Sudoeste", "Oeste", "Noroeste"];
 /** Coloca lo que pide el escenario, en el orden del manual. */
@@ -1170,28 +1151,9 @@ async function enter(e) {
       este: { x: r.x1 - half, y: e.at, a: 180 },
       norte: { x: e.at, y: r.y0 + half, a: 90 },
       sur: { x: e.at, y: r.y1 - half, a: -90 },
-    }[side],
-    u = V.pxmm() / canvas.dimensions.size,
-    d = { width: Math.round(z.w * u), height: Math.round(z.l * u) };
-  const L = await asGM("spawn", {
-    sceneId: canvas.scene.id,
-    type: "Token",
-    data: [
-      {
-        name: a.name,
-        actorId: a.id,
-        actorLink: true,
-        ...d,
-        ...V.docFrom(d, p),
-        texture: { src: a.topImg },
-        displayBars: 0,
-        displayName: 30,
-        disposition: 0,
-      },
-    ],
-  });
+    }[side];
   await upActor(a, { "system.gear.value": e.gear });
-  if (a.hasTrailer && L?.[0]) await V.addTrailer(await fromUuid(L[0]));
+  await V.spawnVehicle(a, p);
 }
 
 /* ───── Banderas a bordo ───── */

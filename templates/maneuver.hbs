@@ -1,5 +1,5 @@
 <div class="gscroll man" style="--team:{{color}}">
-  <header class="phead"><div><b>{{name}}</b>{{#if touch}}<span>En contacto con {{touch}}: lo ignora al moverse.</span>{{/if}}</div><div class="dial"><b>{{gear}}</b><span>marcha</span></div><div class="dial hz"><b>{{hazards}}</b><span>de {{limit}} peligro</span></div></header>
+  <header class="phead"><div><b data-tooltip="{{name}}">{{name}}</b>{{#if touch}}<span>En contacto con {{touch}}: lo ignora al moverse.</span>{{/if}}</div><div class="dial"><b>{{gear}}</b><span>marcha</span></div><div class="dial hz"><b>{{hazards}}</b><span>de {{limit}} peligro</span></div></header>
   {{#if (eq stage "pick")}}
     {{#if mustNitro}}<div class="gwarn"><b>Motor de turbina</b> Debe usar el nitro en cada activación.</div>{{/if}}
     {{#if crewless}}<div class="gwarn"><b>Sin tripulación</b> {{#if opponent}}En esta marcha no hay plantillas peligrosas: el jugador de tu izquierda elige una y no tiras dados.{{else}}Solo puede usar plantillas peligrosas.{{/if}}</div>{{/if}}
@@ -18,7 +18,7 @@
   {{/if}}
   {{#if (eq stage "dice")}}
     <h3 class="gh">Dados de derrape</h3>
-    <div class="skid">{{#each dice}}<div class="sk {{f}} {{#if cancelled}}out{{/if}} {{#if spent}}out{{/if}} {{#if locked}}locked{{/if}} {{#if sel}}sel{{/if}}"><button type="button" data-action="die" data-i="{{i}}" data-tooltip="{{#if bad}}Gasta un cambio para cancelarlo{{else}}Cambio{{/if}}"><img src="{{icon}}" alt="{{f}}"><span>{{#if free}}Gratis{{else}}{{f}}{{/if}}</span></button>{{#unless free}}{{#unless fixed}}<button type="button" class="re" data-action="die" data-sel="1" data-i="{{i}}" aria-label="Marcar para repetir">↻</button>{{/unless}}{{/unless}}</div>{{else}}<p class="ghint">Sin dados.</p>{{/each}}</div>
+    <div class="skid">{{#each dice}}<div class="sk {{f}} {{#if cancelled}}out{{/if}} {{#if spent}}out{{/if}} {{#if locked}}locked{{/if}} {{#if sel}}sel{{/if}}"><button type="button" data-action="die" data-i="{{i}}" data-tooltip="{{#if bad}}Gasta un cambio para cancelarlo{{else}}Cambio{{/if}}"><img src="{{icon}}" alt="{{f}}"><span>{{#if free}}Gratis{{else}}{{f}}{{/if}}</span></button>{{#unless free}}{{#unless fixed}}<button type="button" class="re" data-action="die" data-sel="1" data-i="{{i}}" aria-label="Marcar para repetir"><i class="ico"></i></button>{{/unless}}{{/unless}}</div>{{else}}<p class="ghint">Sin dados.</p>{{/each}}</div>
     <div class="spend"><div class="left"><b>{{shifts}}</b><span>cambios por gastar</span></div>
       <button type="button" data-action="use" data-use="up" {{gdis shifts}} {{gdis canUp}}>Subir marcha<small>+1 peligro</small></button><button type="button" data-action="use" data-use="down" {{gdis shifts}} {{gdis canDown}}>Bajar marcha<small>+1 peligro</small></button><button type="button" data-action="use" data-use="hazard" {{gdis shifts}} {{gdis canHaz}}>Quitar peligro<small>−1</small></button></div>
     {{#if eyed}}<p class="ghint">Contacto visual perturbador: no puede quitarse peligro con cambios.</p>{{/if}}

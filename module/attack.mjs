@@ -1,5 +1,5 @@
 /** Ataques: tarjeta con dados, evasión y daño; y panel de disparo. */
-import { ID, WEAPON, icon, esc, setting, GEARS, CATALOG as C, propData } from "./config.mjs";
+import { ID, icon, esc, setting, GEARS, CATALOG as C, propData } from "./config.mjs";
 import * as G from "./geometry.mjs";
 import { countHits, countEvades, cancelHits } from "./rules.mjs";
 import { upActor, upItem, asGM } from "./socket.mjs";
@@ -8,6 +8,7 @@ import * as V from "./canvas.mjs";
 import * as P from "./play.mjs";
 import { postCollision } from "./collision.mjs";
 import * as S from "./scenario.mjs";
+import { Panel, once } from "./ui.mjs";
 const { ApplicationV2, HandlebarsApplicationMixin } = foundry.applications.api;
 
 /** groups: [{ name, slug, n, bonus, crit, onda, fire, noDamage, hits? }] */
@@ -303,7 +304,7 @@ registerCard("ataque", {
 
 /* ───── Panel de disparo ───── */
 const RANGE_ORDER = ["corto", "medio", "largo", "doble"];
-export class AttackApp extends HandlebarsApplicationMixin(ApplicationV2) {
+export class AttackApp extends Panel(HandlebarsApplicationMixin(ApplicationV2)) {
   static DEFAULT_OPTIONS = {
     id: "gas-attack",
     classes: ["gaslands", "gpanel"],
@@ -311,9 +312,9 @@ export class AttackApp extends HandlebarsApplicationMixin(ApplicationV2) {
     window: { title: "Paso de ataque", icon: "fa-solid fa-crosshairs", resizable: true },
     position: { width: 560, height: 640 },
     actions: {
-      fire: function () {
+      fire: once(function () {
         return this.fire();
-      },
+      }),
       toggle: function (e, t) {
         const r = this.rows.find((r) => r.id === t.closest("[data-id]").dataset.id);
         if (r) {
@@ -329,12 +330,12 @@ export class AttackApp extends HandlebarsApplicationMixin(ApplicationV2) {
           setTimeout(V.clearPreview, 2500);
         }
       },
-      special: function (e, t) {
+      special: once(function (e, t) {
         return this.special(t.dataset.key);
-      },
-      area: function (e, t) {
+      }),
+      area: once(function (e, t) {
         return this.area(t.closest("[data-id]").dataset.id);
-      },
+      }),
     },
   };
   static PARTS = { body: { template: `systems/${ID}/templates/attack.hbs`, scrollable: [""] } };

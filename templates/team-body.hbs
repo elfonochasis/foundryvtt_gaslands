@@ -4,9 +4,9 @@
   <div class="gbtns shopbtns"><button type="button" data-action="buy">Comprar vehículo</button><button type="button" data-action="deploy">Desplegar en pista</button><button type="button" data-action="print">Enseñar en el chat</button></div>
   <ul class="garage">
   {{#each vehicles}}
-    <li data-id="{{id}}" class="{{#if dead}}dead{{/if}}"><a data-action="openV" class="gcar"><img src="{{img}}" alt=""></a>
-      <div class="gmain"><a data-action="openV"><b>{{name}}</b></a><span>{{cat}}{{#if driver}} · {{driver}}{{/if}}</span><span class="fit">{{#if gearList}}{{gearList}}{{else}}De serie{{/if}}</span>{{#if issues.length}}<span class="bad">{{#each issues}}{{this}} {{/each}}</span>{{/if}}</div>
-      <div class="mini"><span>{{gear}}</span><span>{{hull.value}}/{{hull.max}} PC</span><span>{{hz}} pel.</span></div><span class="cost">{{cost}}</span><a class="gx" data-action="dropV" aria-label="Sacar de la escudería"><i class="fa-solid fa-xmark"></i></a></li>
+    <li data-id="{{id}}" class="{{#if dead}}dead{{/if}}"><button type="button" data-action="openV" class="plain gcar" aria-label="Abrir {{name}}"><img src="{{img}}" alt=""></button>
+      <div class="gmain"><button type="button" class="plain" data-action="openV"><b>{{name}}</b></button><span>{{cat}}{{#if driver}} · {{driver}}{{/if}}</span><span class="fit">{{#if gearList}}{{gearList}}{{else}}De serie{{/if}}</span>{{#if issues.length}}<span class="bad">{{#each issues}}{{this}} {{/each}}</span>{{/if}}</div>
+      <div class="mini"><span>{{gear}}</span><span>{{hull.value}}/{{hull.max}} PC</span><span>{{hz}} pel.</span></div><span class="cost">{{cost}}</span><button type="button" class="plain gx" data-action="dropV" aria-label="Sacar a {{name}} de la escudería"><i class="fa-solid fa-xmark"></i></button></li>
   {{else}}<li class="gempty">El garaje está vacío. Compra un vehículo o arrastra aquí uno del compendio.</li>{{/each}}
   </ul>
   <div class="slotbar {{#if over}}over{{/if}}"><span>Bidones libres</span><b>{{left}}</b></div>
@@ -15,7 +15,7 @@
   <h3 class="gh">Compartir</h3><div class="gbtns"><button type="button" data-action="export">Exportar a archivo</button><button type="button" data-action="import">Importar de archivo</button></div>
 {{/if}}
 {{#if (eq tab "votos")}}
-  <div class="gcount"><div><span>Votos de la audiencia</span><button type="button" data-action="step" data-path="system.votes" data-v="-1">−</button><b>{{s.votes}}</b><button type="button" data-action="step" data-path="system.votes" data-v="1">+</button></div><div><span>Puntos de victoria</span><button type="button" data-action="step" data-path="system.vp" data-v="-1">−</button><b>{{s.vp}}</b><button type="button" data-action="step" data-path="system.vp" data-v="1">+</button></div></div>
+  <div class="gcount"><div><span>Votos de la audiencia</span><button type="button" data-action="step" data-path="system.votes" data-v="-1" aria-label="Restar">−</button><b>{{s.votes}}</b><button type="button" data-action="step" data-path="system.votes" data-v="1" aria-label="Sumar">+</button></div><div><span>Puntos de victoria</span><button type="button" data-action="step" data-path="system.vp" data-v="-1" aria-label="Restar">−</button><b>{{s.vp}}</b><button type="button" data-action="step" data-path="system.vp" data-v="1" aria-label="Sumar">+</button></div></div>
   <h3 class="gh">Gastar votos</h3>
   <ul class="glist votes">{{#each actions}}<li><span class="gic"><img src="{{img}}" alt=""></span><div class="gmain"><b>{{name}}</b><span>{{d}}</span></div><button type="button" data-action="votes" data-key="{{key}}">{{cost}} {{#if (eq cost 1)}}voto{{else}}votos{{/if}}</button></li>{{/each}}</ul>
   <p class="ghint">Se gastan cuando te toca activar un vehículo, antes de declararlo o de pasar (p. 89).</p>

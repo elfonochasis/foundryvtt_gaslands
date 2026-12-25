@@ -1,4 +1,4 @@
-import { ID, setting, icon, CATALOG as C, TEAM_COLORS } from "./config.mjs";
+import { ID, icon, CATALOG as C, TEAM_COLORS } from "./config.mjs";
 import * as D from "./data-models.mjs";
 import { GasActor, GasItem } from "./documents.mjs";
 import { registerSocket } from "./socket.mjs";

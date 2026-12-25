@@ -2,7 +2,7 @@
   "id": "gaslands",
   "title": "Gaslands: Repostado (no oficial)",
   "description": "Sistema no oficial para jugar a Gaslands: Repostado en Foundry VTT: escuderías, patrocinadores, taller, plantillas de movimiento, dados de derrape, colisiones, votos de la audiencia, escenarios y campañas. Requiere el manual.",
-  "version": "1.3.0",
+  "version": "1.4.0",
   "compatibility": { "minimum": "13", "verified": "14" },
   "authors": [{ "name": "Elfonochasis" }],
   "esmodules": ["module/gaslands.mjs"],

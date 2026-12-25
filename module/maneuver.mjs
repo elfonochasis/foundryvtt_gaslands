@@ -13,12 +13,11 @@ import { postCollision } from "./collision.mjs";
 import { AttackApp } from "./attack.mjs";
 import * as R from "./race.mjs";
 const { ApplicationV2, HandlebarsApplicationMixin } = foundry.applications.api;
-const KIND = { t: "Trivial: cambio gratis", n: "Normal", p: "Peligrosa: +1 peligro" };
 export const FACE_ICON = { cambio: "dado-cambio", patinazo: "dado-patinazo", trompo: "dado-trompo", peligro: "dado-peligro" };
 
 /** Miniatura SVG de una plantilla. */
-export function thumb(id, mirror = false) {
-  const v = G.variant(id, { mirror }),
+export function thumb(id, mirror = false, reverse = false) {
+  const v = G.variant(id, { mirror, reverse }),
     [x0, y0, x1, y1] = G.bounds(v.poly),
     p = 6;
   return {
@@ -26,17 +25,31 @@ export function thumb(id, mirror = false) {
     box: `${y0 - p} ${-x1 - p} ${y1 - y0 + 2 * p} ${x1 - x0 + 2 * p}`,
   }; // girada: el avance apunta hacia arriba
 }
+/** Abre el panel en el lado de la pantalla donde no tapa al vehículo. */
+function beside(doc) {
+  const c = doc.object?.center;
+  if (!c || !canvas.clientCoordinatesFromCanvas) return {};
+  const free = innerWidth - 480 - (ui.sidebar?.element?.offsetWidth ?? 300) - 20;
+  return { top: 80, left: canvas.clientCoordinatesFromCanvas(c).x < innerWidth / 2 ? Math.max(20, free) : 120 };
+}
+const STEPS = [
+  ["pick", "Plantilla"],
+  ["place", "Colocar"],
+  ["dice", "Dados"],
+  ["done", "Ataque"],
+];
 export class ManeuverApp extends Panel(HandlebarsApplicationMixin(ApplicationV2)) {
   static DEFAULT_OPTIONS = {
     id: "gas-maneuver",
     classes: ["gaslands", "gpanel"],
     tag: "div",
     window: { title: "Paso de movimiento", icon: "fa-solid fa-road", resizable: true },
-    position: { width: 600, height: 700 },
+    position: { width: 480, height: 760 },
     actions: Object.fromEntries(
       [
         "pick",
-        "mirror",
+        "dir",
+        "clean",
         "flip",
         "reverseGear",
         "cancelPick",
@@ -65,7 +78,7 @@ export class ManeuverApp extends Panel(HandlebarsApplicationMixin(ApplicationV2)
   };
   static PARTS = { body: { template: `systems/${ID}/templates/maneuver.hbs`, scrollable: [""] } };
   constructor(doc) {
-    super();
+    super({ position: beside(doc) });
     this.doc = V.cabOf(doc);
     this.stage = "pick";
     this.s = {};
@@ -96,8 +109,35 @@ export class ManeuverApp extends Panel(HandlebarsApplicationMixin(ApplicationV2)
   has = (s) => this.actor.has(s);
   _onClose(o) {
     super._onClose?.(o);
+    window.removeEventListener("pointerdown", this.onCanvas, true);
     V.clearPreview();
   }
+  /** Pulsar la silueta tenue sobre el lienzo cambia el lado de la curva. */
+  onCanvas = (e) => {
+    if (!this.other || e.button || e.target !== (canvas.app.view ?? canvas.app.canvas)) return;
+    const p = canvas.canvasCoordinatesFromClient({ x: e.clientX, y: e.clientY }),
+      k = V.pxmm();
+    if (!G.inside([p.x / k, p.y / k], this.other)) return;
+    e.preventDefault();
+    e.stopImmediatePropagation();
+    this.s.mirror = !this.s.mirror;
+    this.render();
+  };
+  /** Teclas del panel: flechas para el lado, cifras para los dados e Intro para seguir. */
+  onKey = (e) => {
+    if (e.target.closest("input, select, textarea") || e.ctrlKey || e.metaKey || e.altKey) return;
+    const click = (q) => {
+      const b = this.element.querySelector(`${q}:not(:disabled)`);
+      if (!b) return;
+      e.preventDefault();
+      e.stopPropagation();
+      b.click();
+    };
+    if (e.key === "ArrowLeft") click("[data-dir=left]");
+    else if (e.key === "ArrowRight") click("[data-dir=right]");
+    else if (/^\d$/.test(e.key)) click(`[data-action=count][data-n="${e.key}"]`);
+    else if (e.key === "Enter" && !e.target.closest("button")) click(".dock .big");
+  };
   /** Pose base: marcha atrás con remolque empuja con la trasera del remolque como si fuera el morro (p. 119). */
   base() {
     const tr = V.trailerOf(this.doc),
@@ -127,8 +167,10 @@ export class ManeuverApp extends Panel(HandlebarsApplicationMixin(ApplicationV2)
   async _prepareContext() {
     const a = this.actor,
       s = a.system,
+      at = STEPS.findIndex(([k]) => k === this.stage),
       c = {
         stage: this.stage,
+        steps: STEPS.map(([, label], i) => ({ label, now: i === at, past: i < at })),
         name: this.doc.name,
         color: a.team?.system.color,
         gear: GEARS[s.gear.value],
@@ -144,19 +186,25 @@ export class ManeuverApp extends Panel(HandlebarsApplicationMixin(ApplicationV2)
           .join(", "),
       };
     if (this.stage === "pick") {
-      c.moves = MOVES.map((id) => {
+      const all = MOVES.map((id) => {
         const k = this.kind(id),
-          t = TEMPLATES[id];
+          t = TEMPLATES[id],
+          hz = k ? templateHazard(id, k, this.has) : 0;
         return {
           id,
           name: t.name,
           kind: k,
           legal: !!k,
-          label: k ? KIND[k] : "No disponible en esta marcha",
+          label: k === "t" ? "Cambio gratis" : hz ? `+${hz} peligro` : "Sin efecto",
+          when: Object.keys(t.gears)
+            .map((g) => `${g}ª`)
+            .join(", "),
           ...thumb(id),
           gears: [1, 2, 3, 4, 5, 6].map((g) => ({ g, k: t.gears[g] ?? "x", now: g === s.gear.value })),
         };
       });
+      c.moves = all.filter((m) => m.legal);
+      c.others = all.filter((m) => !m.legal);
       c.pre = this.preOptions();
       c.crewless = this.crewless();
       c.opponent = this.opponentPicks();
@@ -165,7 +213,19 @@ export class ManeuverApp extends Panel(HandlebarsApplicationMixin(ApplicationV2)
     }
     if (this.stage === "place") {
       const t = TEMPLATES[this.s.id];
-      c.t = { ...t, kindLabel: KIND[this.s.kind], kind: this.s.kind, ...thumb(this.s.id, this.s.mirror) };
+      c.t = { ...t, free: this.s.kind === "t", kind: this.s.kind };
+      c.dirs = t.straight
+        ? null
+        : [false, true]
+            .map((mirror) => ({
+              mirror,
+              on: mirror === this.s.mirror,
+              ...this.towards(mirror),
+              ...thumb(this.s.id, mirror, this.s.reverse),
+            }))
+            .sort((x, y) => (x.dir < y.dir ? -1 : 1));
+      c.reverse = this.s.reverse;
+      c.canCancel = !setting("touchUse") || game.user.isGM;
       c.lock = setting("touchUse");
       c.maxDice = this.maxDice();
       c.dice = this.s.n ?? c.maxDice;
@@ -176,7 +236,13 @@ export class ManeuverApp extends Panel(HandlebarsApplicationMixin(ApplicationV2)
     if (this.stage === "dice") {
       const w = this.w;
       c.w = w;
-      c.dice = this.dice.map((d, i) => ({ ...d, i, icon: `systems/${ID}/icons/${FACE_ICON[d.f]}.svg`, bad: d.f !== "cambio" }));
+      c.dice = this.dice.map((d, i) => ({
+        ...d,
+        i,
+        icon: `systems/${ID}/icons/${FACE_ICON[d.f]}.svg`,
+        bad: d.f !== "cambio",
+        can: this.canCancel(d) && this.shifts() > 0,
+      }));
       c.shifts = this.shifts();
       c.gearNow = GEARS[w.gear];
       c.willLose = this.projected() >= a.controlLimit;
@@ -184,6 +250,9 @@ export class ManeuverApp extends Panel(HandlebarsApplicationMixin(ApplicationV2)
       c.canUp = !!spendShift(w, "up", this.has);
       c.canDown = !!spendShift(w, "down", this.has);
       c.canHaz = !this.eyed && !!spendShift(w, "hazard", this.has);
+      c.clean = this.toClean().length;
+      c.canClean = c.clean > 0 && c.shifts >= c.clean;
+      c.special = !!this.mode;
       c.canPush = this.canPush();
       c.selected = this.dice.some((d) => d.sel);
       c.straight = TEMPLATES[this.s.id].straight;
@@ -203,7 +272,29 @@ export class ManeuverApp extends Panel(HandlebarsApplicationMixin(ApplicationV2)
   }
   _onRender(ctx, o) {
     super._onRender?.(ctx, o);
-    if (["place", "dice"].includes(this.stage)) this.draw();
+    this.other = null;
+    window.addEventListener("pointerdown", this.onCanvas, true);
+    this.element.addEventListener("keydown", this.onKey);
+    // el botón pulsado desaparece al cambiar de paso: el foco se queda en el panel para seguir con el teclado
+    if (this.shown !== this.stage && document.activeElement === document.body) {
+      this.element.tabIndex = -1;
+      this.element.focus({ preventScroll: true });
+    }
+    this.shown = this.stage;
+    if (["place", "dice"].includes(this.stage)) !this.running && this.draw();
+    else if (this.stage === "pick") V.clearPreview();
+    if (this.stage !== "pick" || setting("touchUse")) return; // medir antes de elegir solo si la mesa lo acepta (p. 38)
+    for (const b of this.element.querySelectorAll(".tpl")) {
+      const peek = () => {
+        const s = this.s;
+        this.s = { ...s, id: b.dataset.id, mirror: false, reverse: false };
+        this.draw();
+        this.s = s;
+      };
+      b.addEventListener("pointerenter", peek);
+      b.addEventListener("focus", peek);
+      b.addEventListener("pointerleave", V.clearPreview);
+    }
   }
   /* ── Inicio de la activación ── */
   preOptions() {
@@ -366,8 +457,13 @@ export class ManeuverApp extends Panel(HandlebarsApplicationMixin(ApplicationV2)
     if (k === "p") await S.event("peligrosa");
     this.render();
   }
-  _mirror() {
-    this.s.mirror = !this.s.mirror;
+  /** Hacia dónde dobla la plantilla vista desde el sentido de la marcha. */
+  towards(mirror) {
+    const left = G.variant(this.s.id, { mirror, reverse: this.s.reverse }).end[1] < 0;
+    return { dir: left ? "left" : "right", label: left ? "Izquierda" : "Derecha" };
+  }
+  _dir(t) {
+    this.s.mirror = this.towards(false).dir !== t.dataset.dir;
     this.render();
   }
   _flip() {
@@ -392,24 +488,60 @@ export class ManeuverApp extends Panel(HandlebarsApplicationMixin(ApplicationV2)
     return this.stage === "dice" && this.count("patinazo") > 0 && !this.has("ponderoso");
   }
   /** Dibuja plantilla, patinazo y posición final prevista. */
+  /** Plantillas tal como quedan sobre la mesa. */
+  pieces(sp, r) {
+    const v = G.variant(sp.id, { mirror: sp.mirror, reverse: sp.reverse }),
+      tp = G.templatePose(sp.pose, sp.l, sp.back),
+      [x, y, a] = G.centerline(v, 0.3),
+      color = { t: "#2e7d3a", p: "#c4161c" }[this.kind(sp.id)] ?? "#e9e4d6",
+      piece = { line: "#16181a", shadow: true };
+    return [
+      ...(r.slidePoly ? [{ ...piece, poly: r.slidePoly, color: "#2f8fc4", alpha: 0.55, width: 4 }] : []),
+      { ...piece, poly: r.templatePoly, color, alpha: 0.82, width: 6 },
+      ...(r.interrupted
+        ? []
+        : [
+            {
+              text: v.name.toUpperCase(),
+              at: G.toWorld([[x, y]], tp)[0],
+              a: tp.a + a,
+              size: 9,
+              color: color === "#e9e4d6" ? "#16181a" : "#ffffff",
+            },
+          ]),
+    ];
+  }
   draw() {
     const sp = this.spec(),
       sliding = this.sliding(),
       obs = this.obstacles(),
       r = G.resolveMove({ ...sp, obstacles: obs, sliding, side: this.side, slideOver: this.over?.make(sp) ?? null });
-    const danger = r.interrupted;
+    const danger = r.interrupted,
+      opts = { mirror: sp.mirror, reverse: sp.reverse },
+      v = G.variant(sp.id, opts),
+      tp = G.templatePose(sp.pose, sp.l, sp.back),
+      hit = r.hits.map((id) => obs.find((o) => o.id === id)).filter(Boolean),
+      art = (this.base().push ?? this.doc).texture.src,
+      head = [r.final.x, r.final.y],
+      nose = G.move(head, r.final.a + (sp.back ? 180 : 0), sp.l * 0.72);
+    this.other = this.stage === "place" && !v.straight ? G.toWorld(G.variant(sp.id, { ...opts, mirror: !sp.mirror }).poly, tp) : null;
     V.preview([
-      ...(r.slidePoly ? [{ poly: r.slidePoly, color: "#2c9ad1", alpha: 0.3 }] : []),
-      { poly: r.templatePoly, color: "#f2b705", alpha: 0.35, line: "#0d0c0b", width: 4 },
-      { poly: r.path.map((p) => [p.x, p.y]), open: true, color: "#efe3c8", width: 3 },
-      ...(danger ? [{ poly: G.box(r.target, sp.l, sp.w), color: "#77706a", alpha: 0.15, width: 2 }] : []),
-      { poly: G.box(r.final, sp.l, sp.w), color: danger ? "#c4261d" : "#7ab51d", alpha: 0.45 },
+      ...(this.other ? [{ poly: this.other, color: "#ffffff", alpha: 0.12, line: "#ffffff", lineAlpha: 0.55, width: 3 }] : []),
+      ...this.pieces(sp, r),
+      { poly: r.path.map((p) => [p.x, p.y]), open: true, color: "#ffc22e", width: 5 },
+      ...(danger ? [{ poly: G.box(r.target, sp.l, sp.w), color: "#77706a", alpha: 0.12, width: 2 }] : []),
+      ...hit.map((o) => ({ poly: o.poly, color: "#c4161c", alpha: 0.35, width: 6 })),
+      { sprite: art, pose: r.final, l: sp.l, w: sp.w, alpha: 0.85 },
+      { poly: G.box(r.final, sp.l, sp.w), color: danger ? "#c4161c" : "#2e7d3a", alpha: 0.12, width: 6 },
       {
-        poly: [[r.final.x, r.final.y], G.move([r.final.x, r.final.y], r.final.a + (sp.back ? 180 : 0), sp.l * 0.7)],
+        poly: [head, nose].map((p, i) => (i ? p : G.move(head, r.final.a + (sp.back ? 180 : 0), sp.l * 0.52))),
         open: true,
-        color: "#efe3c8",
-        width: 5,
+        color: "#ffc22e",
+        width: 8,
       },
+      ...(hit.length
+        ? [{ text: `¡Choque con ${hit[0].name}!`, at: G.move(head, -90, sp.l * 0.75), size: 11, color: "#ffffff", stroke: "#c4161c" }]
+        : []),
     ]);
     return r;
   }
@@ -458,6 +590,19 @@ export class ManeuverApp extends Panel(HandlebarsApplicationMixin(ApplicationV2)
       shifted: 0,
       saved: 0,
     };
+  }
+  canCancel(d) {
+    return d.f !== "cambio" && !d.cancelled && !d.locked && !(d.f !== "peligro" && this.has("trastornado"));
+  }
+  toClean() {
+    return this.dice.filter((d) => this.canCancel(d));
+  }
+  /** Gasta un cambio en cada resultado malo que se pueda cancelar. */
+  _clean() {
+    const L = this.toClean();
+    if (!L.length || this.shifts() < L.length) return;
+    for (const d of L) d.cancelled = this.spend();
+    this.render();
   }
   _resetDice() {
     this.snap();
@@ -669,7 +814,7 @@ export class ManeuverApp extends Panel(HandlebarsApplicationMixin(ApplicationV2)
       const sp = this.spec({ sliding, side: this.side, reach: undefined }),
         over = this.over?.make(sp) ?? null,
         r = G.resolveMove({ ...sp, slideOver: over, obstacles: this.obstacles() });
-      V.clearPreview();
+      V.preview(this.pieces(sp, r)); // las plantillas siguen en la pista mientras el vehículo las recorre
       await this.doc
         .setFlag?.(ID, "undo", {
           x: this.doc._source.x,
@@ -696,6 +841,7 @@ export class ManeuverApp extends Panel(HandlebarsApplicationMixin(ApplicationV2)
         await V.placeToken(b.push, { ...r.final, a: G.norm(r.final.a + 180) });
         await V.placeToken(this.doc, { ...q, a: G.norm(q.a + 180) });
       } else await P.applyPath(this.doc, r, b.back);
+      V.clearPreview();
       const faces = this.dice.filter((d) => !d.cancelled && d.f !== "cambio").map((d) => d.f);
       this.log.push(
         `${TEMPLATES[this.s.id].name}${this.s.back ? " (marcha atrás)" : ""}: ${GEARS[before.gear]} → ${GEARS[w.gear]}, peligro ${before.hazards} → ${a.system.hazards.value}.`,

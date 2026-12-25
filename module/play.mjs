@@ -155,9 +155,18 @@ export async function applyPath(doc, r, back = false) {
   if (tr) {
     const z = V.sizeOf(tr),
       s = V.sizeOf(doc);
-    await V.placeToken(tr, back ? G.attachTrailer(r.final, s.l, z.l, V.poseOf(tr).a) : G.tow(V.poseOf(tr), z.l, r.path, s.l));
+    const p0 = V.poseOf(tr),
+      steps = r.path.filter((_, i) => i % 6 === 0 || i === r.path.length - 1);
+    if (back) await V.placeToken(tr, G.attachTrailer(r.final, s.l, z.l, p0.a));
+    else
+      await V.placeToken(
+        tr,
+        G.tow(p0, z.l, r.path, s.l),
+        steps.map((p) => G.tow(p0, z.l, r.path.slice(0, r.path.indexOf(p) + 1), s.l)),
+      );
   }
-  await V.placeToken(doc, r.final);
+  await V.placeToken(doc, r.final, r.path);
+  await new Promise((ok) => setTimeout(ok, V.driveTime(r.path.map((p) => [p.x, p.y])))); // las tarjetas salen al llegar
 }
 
 /* ───── Siniestro (p. 43) ───── */

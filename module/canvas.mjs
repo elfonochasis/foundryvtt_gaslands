@@ -31,7 +31,83 @@ export const boxOf = (d) => {
   const { w, l } = sizeOf(d);
   return G.box(poseOf(d), l, w);
 };
-export const placeToken = (d, p, extra = {}) => upToken(d, { ...docFrom(d, p), ...extra });
+export const placeToken = (d, p, path = null) => upToken(d, docFrom(d, p), path && thin(path));
+/** Recorrido reducido a los puntos que hacen falta para animarlo en todas las pantallas. */
+const thin = (path) => {
+  const n = Math.min(24, path.length - 1);
+  return Array.from({ length: n + 1 }, (_, i) => path[Math.round((i * (path.length - 1)) / n)]).map((p) =>
+    [p.x, p.y, p.a].map((v) => Math.round(v * 10) / 10),
+  );
+};
+const calm = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
+const lengths = (path) => path.reduce((L, p, i) => [...L, i ? L[i - 1] + Math.hypot(p[0] - path[i - 1][0], p[1] - path[i - 1][1]) : 0], []);
+/** Duración del recorrido en ms: lo justo para seguirlo con la vista. */
+export const driveTime = (path) => (calm() || document.hidden ? 0 : Math.max(450, Math.min(1200, lengths(path).at(-1) * 3.5)));
+/** Cada cliente ve al vehículo recorrer la plantilla: una copia de su arte viaja mientras la ficha espera ya en su sitio. */
+export function animatePath(doc, path) {
+  const o = doc.object,
+    tex = o?.mesh?.texture ?? o?.texture,
+    ms = driveTime(path);
+  if (!o || !tex || !ms || o.visible === false) return;
+  const L = lengths(path),
+    total = L.at(-1),
+    k = pxmm(),
+    { w, l } = sizeOf(doc),
+    box = new PIXI.Container(),
+    marks = new PIXI.Graphics(),
+    car = new PIXI.Sprite(tex),
+    t0 = performance.now();
+  if (!total) return;
+  car.anchor.set(0.5);
+  car.width = w * k;
+  car.height = l * k;
+  if (o.mesh?.tint != null) car.tint = o.mesh.tint;
+  marks.lineStyle(2.5 * k, 0x16181a, 0.3);
+  const wheels = [-1, 1].map((side) => [-l * 0.32, side * w * 0.36]);
+  let last = null;
+  const put = (x, y, a) => {
+    car.position.set(x * k, y * k);
+    car.angle = a - 90;
+    const now = G.toWorld(wheels, { x, y, a }).map(([u, v]) => [u * k, v * k]); // rodada de las ruedas traseras
+    if (last) now.forEach((p, i) => marks.moveTo(...last[i]).lineTo(...p));
+    last = now;
+  };
+  box.addChild(marks, car);
+  box.eventMode = "none";
+  parent().addChild(box);
+  const hide = (v) => {
+    if (o.mesh && !o.mesh.destroyed) o.mesh.renderable = v;
+    if (o._gas && !o._gas.destroyed) o._gas.visible = v;
+  };
+  hide(false);
+  const tick = () => {
+    if (box.destroyed) {
+      hide(true); // cambio de escena a mitad de camino
+      return canvas.app.ticker.remove(tick);
+    }
+    const t = (performance.now() - t0) / ms;
+    if (t < 1) {
+      const d = total * (1 - (1 - t) ** 2);
+      let i = 1;
+      while (i < L.length - 1 && L[i] < d) i++;
+      const f = L[i] > L[i - 1] ? (d - L[i - 1]) / (L[i] - L[i - 1]) : 1,
+        [p, q] = [path[i - 1], path[i]];
+      put(p[0] + (q[0] - p[0]) * f, p[1] + (q[1] - p[1]) * f, p[2] + G.norm(q[2] - p[2]) * f);
+      return;
+    }
+    if (car.visible) {
+      put(...path.at(-1));
+      car.visible = false;
+      hide(true);
+    }
+    marks.alpha = Math.max(0, 1 - (t - 1) * 0.5);
+    if (marks.alpha > 0) return;
+    canvas.app.ticker.remove(tick);
+    box.destroy({ children: true });
+  };
+  tick();
+  canvas.app.ticker.add(tick);
+}
 
 /** Rectángulo de la mesa en mm. */
 export const tableRect = () => {
@@ -194,7 +270,7 @@ export function clearPreview() {
   layer?.destroy({ children: true });
   layer = null;
 }
-/** shapes: [{ poly (mm), color, alpha, line, width, dash }] */
+/** shapes: polígonos { poly (mm), color, alpha, line, width, open, shadow }, siluetas { sprite, pose, l, w, alpha } y rótulos { text, at, a, size, color } */
 export function preview(shapes, key) {
   if (!canvas.ready) return null;
   if (!key) {
@@ -203,8 +279,40 @@ export function preview(shapes, key) {
   const g = new PIXI.Graphics(),
     k = pxmm();
   for (const s of shapes) {
+    if (s.sprite) {
+      const c = PIXI.Sprite.from(s.sprite);
+      c.anchor.set(0.5);
+      c.width = s.w * k;
+      c.height = s.l * k;
+      c.position.set(s.pose.x * k, s.pose.y * k);
+      c.angle = s.pose.a - 90;
+      c.alpha = s.alpha ?? 0.75;
+      g.addChild(c);
+      continue;
+    }
+    if (s.text) {
+      const t = new PIXI.Text(s.text, {
+        fontFamily: "Bebas Neue",
+        fontSize: 72,
+        fill: s.color ?? "#16181a",
+        letterSpacing: 3,
+        stroke: s.stroke ?? "#16181a",
+        strokeThickness: s.stroke ? 14 : 0,
+      });
+      t.anchor.set(0.5);
+      t.scale.set(((s.size ?? 9) * k) / 72);
+      t.position.set(s.at[0] * k, s.at[1] * k);
+      t.angle = Math.abs(G.norm(s.a ?? 0)) > 90 ? s.a + 180 : (s.a ?? 0); // siempre legible
+      g.addChild(t);
+      continue;
+    }
     if (!s.poly?.length) continue;
     const P = s.poly.flatMap(([x, y]) => [x * k, y * k]);
+    if (s.shadow) {
+      g.lineStyle(0).beginFill(0x000000, 0.28);
+      g.drawPolygon(P.map((v) => v + 1.6 * k));
+      g.endFill();
+    }
     g.lineStyle(s.width ?? 3, col(s.line ?? s.color), s.lineAlpha ?? 0.95);
     if (s.open) {
       g.moveTo(P[0], P[1]);
@@ -219,6 +327,29 @@ export function preview(shapes, key) {
   parent().addChild(g);
   if (!key) layer = g;
   return g;
+}
+/** Instrucciones fijas mientras se elige algo sobre el lienzo. Sin texto, se retiran. */
+let helpBox = null;
+function help(text, fixed) {
+  helpBox?.remove();
+  helpBox = null;
+  if (!text) return;
+  helpBox = document.createElement("div");
+  helpBox.className = "gas-help";
+  helpBox.setAttribute("role", "status");
+  const p = document.createElement("p");
+  p.textContent = text;
+  helpBox.append(p);
+  const keys = document.createElement("ul");
+  for (const [k, what] of [["Clic", "aceptar"], ...(fixed ? [] : [["Rueda", "girar"]]), ["Esc", "cancelar"]]) {
+    const li = document.createElement("li"),
+      b = document.createElement("kbd");
+    b.textContent = k;
+    li.append(b, ` ${what}`);
+    keys.append(li);
+  }
+  helpBox.append(keys);
+  document.body.append(helpBox);
 }
 export function floatText(tokenDoc, text, color = "#f2b705") {
   const o = tokenDoc?.object;
@@ -244,7 +375,7 @@ export function pickPose({ start = { x: 0, y: 0, a: 0 }, draw, valid = () => tru
     const view = canvas.app.view ?? canvas.app.canvas,
       pose = { ...start };
     let ok = valid(pose);
-    if (hint) ui.notifications.info(hint);
+    help(hint, fixed);
     const show = () => {
       ok = valid(pose);
       preview(draw(pose, ok));
@@ -301,6 +432,7 @@ export function pickPose({ start = { x: 0, y: 0, a: 0 }, draw, valid = () => tru
     const end = (r) => {
       setTimeout(() => L.forEach(([t, h]) => window.removeEventListener(t, h, o)), 50);
       clearPreview();
+      help();
       resolve(r);
     };
     L.forEach(([t, h]) => window.addEventListener(t, h, o));

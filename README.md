@@ -31,6 +31,9 @@ El botón «Tirar dados de derrape» de los controles de fichas (o `/r 3dk` en e
 ## Qué automatiza
 
 - **Movimiento**: las 9 plantillas y la de patinazo con la forma y medidas del apéndice del manual (pp. 189-191), marchas permitidas, triviales y peligrosas, reparto de cambios, forzar la máquina, patinazos, trompos, marcha atrás, movimiento interrumpido y obstáculos destructibles.
+  - El panel guía en cuatro pasos (plantilla, colocar, dados, ataque). Sobre la pista se ven la plantilla, la silueta del vehículo en su posición final y contra qué choca. Con el panel activo: `←` `→` para el lado, cifras para los dados e `Intro` para seguir. También se puede pulsar la silueta blanca para cambiar de lado.
+  - El vehículo recorre la plantilla en todas las pantallas (no con «reducir movimiento» activado en el sistema).
+  - Con «Si la tocas, la usas» desactivada (p. 38), cada plantilla se ve sobre la pista antes de elegirla.
 - **Ataque**: arco, alcance y cobertura medidos sobre la escena, munición, críticos, evasión y reglas especiales de las armas.
 - **Colisiones**: orientación, reacciones, dados de embestida, peso, arietes, martinete, TIP y rebufo.
 - **Pérdida de control, siniestros, explosiones, terreno, descargas, torretas y metas volantes.**

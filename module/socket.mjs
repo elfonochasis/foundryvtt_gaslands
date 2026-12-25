@@ -13,7 +13,7 @@ const HANDLERS = {
     if (!i) return;
     await i.update(Object.fromEntries(Object.entries(foundry.utils.flattenObject(data)).filter(([k]) => k.startsWith("system."))));
   },
-  token: async ({ uuid, data }) => {
+  token: async ({ uuid, data, path }) => {
     const t = await fromUuid(uuid);
     if (!t) return;
     const { x, y, rotation, flags } = data,
@@ -22,7 +22,7 @@ const HANDLERS = {
     if (Number.isFinite(y)) u.y = y;
     if (Number.isFinite(rotation)) u.rotation = rotation;
     if (flags?.[ID]) u.flags = { [ID]: flags[ID] };
-    await t.update(u, { animate: true });
+    await t.update(u, motion(path));
   },
   removeToken: async ({ uuid }) => {
     const t = await fromUuid(uuid);
@@ -96,5 +96,7 @@ export async function asGM(action, payload) {
 }
 export const upActor = (a, data) => (a.isOwner ? a.update(data) : asGM("actor", { uuid: a.uuid, data }));
 export const upItem = (i, data) => (i.isOwner ? i.update(data) : asGM("item", { uuid: i.uuid, data }));
-export const upToken = (t, data) => (t.isOwner ? t.update(data, { animate: true }) : asGM("token", { uuid: t.uuid, data }));
+/** Con recorrido, la ficha salta a su destino y cada cliente anima el trayecto (V.animatePath). */
+const motion = (path) => (path ? { animate: false, [ID]: { path } } : { animate: true });
+export const upToken = (t, data, path = null) => (t.isOwner ? t.update(data, motion(path)) : asGM("token", { uuid: t.uuid, data, path }));
 export const upMessage = (m, data) => (m.isOwner || m.isAuthor ? m.update(data) : asGM("message", { id: m.id, data }));

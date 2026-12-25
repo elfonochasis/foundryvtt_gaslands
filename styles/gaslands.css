@@ -1342,18 +1342,15 @@ label.wide textarea {
   height: 92px;
   width: 100%;
 }
-.tpl path,
-.placed path {
+.tpl path {
   fill: #8d9598;
   stroke: #16181a;
   stroke-width: 2;
 }
-.tpl.k-t path,
-.placed .k-t path {
+.tpl.k-t path {
   fill: var(--go);
 }
-.tpl.k-p path,
-.placed .k-p path {
+.tpl.k-p path {
   fill: var(--blood);
 }
 .tpl b {
@@ -1366,71 +1363,168 @@ label.wide textarea {
   font-size: 14px;
   line-height: 1.1;
 }
-.gaslands .tpl.no > * {
-  opacity: 0.38;
+/* Paso de movimiento */
+.gaslands[tabindex="-1"]:focus {
+  outline: none;
 }
-.shift {
+.steps {
   display: flex;
-}
-.shift i,
-.legend i {
-  font: 700 14px/19px var(--body);
-  font-style: normal;
-  width: 19px;
-  height: 21px;
-  text-align: center;
-  background: #fff;
+  margin: -2px 0 16px !important;
   border: 1px solid var(--line);
-  color: var(--ink);
-  display: inline-block;
-  margin-right: -1px;
+  background: var(--cell);
 }
-.shift .g-t,
-.legend .g-t {
-  background: var(--go);
-  color: #fff;
-}
-.shift .g-p,
-.legend .g-p {
-  background: var(--blood);
-  color: #fff;
-  box-shadow: inset 0 -3px var(--warn); /* no depende solo del color */
-}
-.shift .g-x,
-.legend .g-x {
-  background: #c3c8ca;
+.steps li {
+  flex: 1;
+  text-align: center;
+  font: 400 18px/1 var(--title);
+  letter-spacing: 0.05em;
+  padding: 7px 4px 4px;
   color: var(--ink2);
 }
-.shift .now {
-  outline: 3px solid var(--warn);
-  position: relative;
-  z-index: 1;
+.steps .past {
+  background: rgb(0 0 0 / 0.1);
 }
-.legend {
-  display: flex;
-  gap: 16px;
-  margin-top: 10px;
-  font-size: 15px;
+.steps .now {
+  background: var(--navy);
+  color: #fff;
 }
-.legend span {
+.seg {
   display: flex;
-  align-items: center;
+  margin: 0 0 10px;
+}
+.gaslands .window-content .seg button {
+  flex: 1;
+  margin-inline-end: -1px;
+}
+.gaslands .window-content .seg .on {
+  background: var(--slate);
+  color: #fff;
+}
+.tpl .on,
+.gaslands .window-content button.tpl.on {
+  background: #fff;
+  box-shadow: inset 0 0 0 4px var(--navy);
+}
+.tpl.k-p small {
+  color: var(--blood);
+  font-weight: 700;
+}
+.tpl.k-t small {
+  color: var(--go);
+  font-weight: 700;
+}
+.tothers {
+  display: flex;
+  flex-wrap: wrap;
   gap: 6px;
+  margin-top: 6px;
+}
+.gaslands .window-content .tno {
+  background: none;
+  border-style: dashed;
+  color: var(--ink2);
+}
+.tno small {
+  margin-inline-start: 5px;
+  font-weight: 400;
 }
 .placed {
   display: flex;
-  gap: 18px;
+  flex-wrap: wrap;
+  gap: 6px 10px;
   align-items: center;
+  margin-bottom: 14px;
 }
-.placed svg {
-  height: 200px;
-  width: 170px;
-  flex: none;
+.placed .plain {
+  margin-inline-start: auto;
 }
-.placed .bad {
-  color: var(--blood);
+.gaslands .window-content .placed .plain {
+  color: var(--navy);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.fx {
   font-weight: 700;
-  font-size: 18px;
+  padding: 3px 9px;
+  background: var(--go);
+  color: #fff;
+}
+.fx.bad {
+  background: var(--blood);
+}
+.dirs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+/* La acción principal no se pierde al desplazarse */
+.dock {
+  position: sticky;
+  bottom: -26px;
+  z-index: 3;
+  margin: 16px -16px -26px;
+  padding: 10px 16px 14px;
+  background: #d5d8d9;
+  border-top: 1px solid var(--line);
+}
+.dock .outcome {
+  margin: 0 0 8px;
+}
+.gaslands .dock .big.go {
+  margin-top: 0;
+}
+.sk .act {
+  font: 600 14px/1 var(--body);
+  color: var(--ink2);
+}
+.sk:not(.cambio):not(.out) button:not([tabindex]) .act {
+  color: var(--navy);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.gas-help {
+  position: fixed;
+  top: 76px;
+  left: 50%;
+  translate: -50% 0;
+  z-index: 200;
+  max-width: min(560px, 90vw);
+  padding: 10px 18px 11px;
+  background: #16181a;
+  color: #fff;
+  border-bottom: 5px solid #f2b705;
+  font:
+    600 18px/1.25 "Barlow Condensed",
+    "Arial Narrow",
+    sans-serif;
+  text-align: center;
+  pointer-events: none;
+  box-shadow: 0 8px 24px rgb(0 0 0 / 0.4);
+}
+.gas-help p {
+  margin: 0;
+}
+.gas-help ul {
+  display: flex;
+  justify-content: center;
+  gap: 16px;
+  margin: 6px 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: 15px;
+  font-weight: 400;
+}
+.gas-help kbd {
+  font:
+    700 14px/1 "Barlow Condensed",
+    sans-serif;
+  padding: 2px 7px;
+  background: #fff;
+  color: #16181a;
+  border: 0;
+  border-radius: 2px;
+  box-shadow: none;
 }
 .counts {
   display: flex;
@@ -1459,7 +1553,7 @@ label.wide textarea {
 }
 .gaslands .window-content .sk > button:first-child {
   width: 92px;
-  height: 104px;
+  height: 122px;
   display: flex;
   flex-direction: column;
   align-items: center;

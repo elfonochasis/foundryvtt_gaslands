@@ -75,7 +75,7 @@ Hooks.once("init", () => {
   S(
     "touchUse",
     "«Si la tocas, la usas»",
-    "Al elegir plantilla ya no se puede cambiar por otra (p. 38). El director siempre puede volver atrás.",
+    "Al elegir plantilla ya no se puede cambiar por otra (p. 38). Si la desactivas, además se ve cada plantilla sobre la pista antes de elegirla. El director siempre puede volver atrás.",
     Boolean,
     true,
   );
@@ -282,7 +282,8 @@ Hooks.on("drawToken", V.drawBadge);
 Hooks.on("refreshToken", (t, f) => {
   if (f?.refreshSize && t._gas) V.drawBadge(t);
 });
-Hooks.on("updateToken", (d, c) => {
+Hooks.on("updateToken", (d, c, o) => {
+  if (o?.[ID]?.path && d.parent === canvas.scene) V.animatePath(d, o[ID].path);
   if ("width" in c || "height" in c) d.object && V.drawBadge(d.object);
 });
 Hooks.on("updateActor", (a, c) => {

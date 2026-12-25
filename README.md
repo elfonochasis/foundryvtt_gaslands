@@ -1,4 +1,10 @@
+[![ko-fi](https://ko-fi.com/img/githubbutton_sm.svg)](https://ko-fi.com/B0B83H7BQ)
+
 # Gaslands: Repostado para Foundry VTT
+
+[![Última versión](https://img.shields.io/github/v/release/elfonochasis/foundryvtt_gaslands?label=versi%C3%B3n)](https://github.com/elfonochasis/foundryvtt_gaslands/releases/latest)
+![Foundry v13–v14](https://img.shields.io/badge/Foundry-v13%20%E2%80%93%20v14-orange)
+[![Descargas](https://img.shields.io/github/downloads/elfonochasis/foundryvtt_gaslands/total?label=descargas)](https://github.com/elfonochasis/foundryvtt_gaslands/releases)
 
 Sistema **no oficial** para jugar a *Gaslands: Repostado* (HT Publishers) en Foundry VTT 14, compatible con la 13. Hace falta el manual: aquí solo hay valores de juego y resúmenes breves con su página.
 
@@ -86,6 +92,14 @@ Colocar la escenografía decorativa, decidir si «El escenario lo permite» al s
 | Sin tripulación en 1ª y 2ª (p. 82) | Ninguna plantilla es peligrosa en esas marchas | Elige el jugador de la izquierda y no se tiran dados (p. 38) |
 
 Todos los valores se pueden cambiar en la hoja de cada vehículo u objeto.
+
+## Soporte y otros sistemas
+
+Dentro de Foundry, en **Configurar ajustes → Gaslands: Repostado (no oficial) → Soporte y otros sistemas** o con los botones de la sección **Soporte y comunidad** de la pestaña de ajustes, tienes:
+
+- **Informar de un error:** abre una [incidencia en GitHub](https://github.com/elfonochasis/foundryvtt_gaslands/issues) o un correo a [elfonochasis@gmail.com](mailto:elfonochasis@gmail.com) con el diagnóstico ya rellenado (versiones, módulos activos y últimos errores de la consola). También puedes copiarlo para pegarlo donde quieras.
+- **Más sistemas y módulos:** el catálogo del [recopilatorio](https://github.com/elfonochasis/recopilatorio_foundryvtt), con lo que ya usas marcado, aviso cuando hay una versión nueva y el manifiesto de cada uno listo para copiar.
+- **Apoyar el proyecto** en [Ko-fi](https://ko-fi.com/elfonochasis): todo esto se hace en ratos libres y es gratis.
 
 ## Desarrollo
 

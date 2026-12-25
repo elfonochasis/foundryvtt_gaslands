@@ -10,6 +10,8 @@ import { AttackApp } from "./attack.mjs";
 import { ManeuverApp, undoMove } from "./maneuver.mjs";
 import { VehicleSheet, TeamSheet, PropSheet, GasItemSheet, ShopApp } from "./sheets.mjs";
 import "./collision.mjs";
+import "./ai.mjs";
+import { TurnBar } from "./turnbar.mjs";
 
 /** Dado de derrape: 1 peligro, 2 trompo, 3 patinazo, 4-6 cambio (p. 12). Fórmula de ejemplo: /r 3dk */
 const FACE = ["", "dado-peligro", "dado-trompo", "dado-patinazo", "dado-cambio", "dado-cambio", "dado-cambio"],
@@ -23,6 +25,11 @@ class SkidDie extends foundry.dice.terms.Die {
     return `<img src="${icon(FACE[r.result])}" alt="${NAME[r.result]}" title="${NAME[r.result]}">`;
   }
 }
+/** Algo ha cambiado: repinta la barra de turno y, en el cliente del director, hace avanzar la carrera. */
+const pulse = foundry.utils.debounce(() => {
+  TurnBar.refresh();
+  R.flow().catch((e) => console.error("Gaslands |", e));
+}, 80);
 const selected = () => canvas.tokens?.controlled[0]?.document ?? P.tokenFor(game.user.character ?? {}) ?? null;
 const act = {
   dice: async () => {
@@ -30,15 +37,15 @@ const act = {
     if (n) await skidRoll(n, selected()?.actor);
   },
   move: () => ManeuverApp.open(selected()),
-  attack: () => {
+  attack: async () => {
     const t = selected();
     if (!t || t.actor?.type !== "vehicle") return ui.notifications.warn("Selecciona un vehículo.");
     if (!t.actor.isMine()) return ui.notifications.warn("No controlas ese vehículo.");
-    new AttackApp(t).render(true);
+    if (await R.mayAttack(t.actor)) new AttackApp(t).render(true);
   },
   end: async () => {
     const t = selected();
-    if (t?.actor?.type === "vehicle" && t.actor.isMine()) await R.endActivation(V.cabOf(t));
+    if (t?.actor?.type === "vehicle" && t.actor.isMine()) await R.finishTurn(V.cabOf(t));
   },
   ranges: () => {
     const t = selected();
@@ -61,6 +68,7 @@ Hooks.once("init", () => {
     default: { ...R.EMPTY },
     onChange: () => {
       R.RaceApp.refresh();
+      pulse();
       for (const t of canvas.tokens?.placeables ?? []) V.drawBadge(t);
     },
   });
@@ -116,6 +124,15 @@ Hooks.once("init", () => {
     type: Boolean,
     default: true,
     onChange: () => canvas.tokens?.placeables.forEach(V.drawBadge),
+  });
+  game.settings.register(ID, "turnBar", {
+    name: "Barra de turno",
+    hint: "Muestra arriba a quién le toca, qué falta por resolver y los botones de tu turno.",
+    scope: "client",
+    config: true,
+    type: Boolean,
+    default: true,
+    onChange: () => TurnBar.refresh(),
   });
   game.settings.register(ID, "rotatedShape", {
     name: "Silueta girada",
@@ -299,6 +316,11 @@ Hooks.on("updateActor", (a, c) => {
   R.RaceApp.refresh();
 });
 for (const h of ["createToken", "deleteToken", "canvasReady", "createActor", "deleteActor"]) Hooks.on(h, () => R.RaceApp.refresh());
+for (const h of ["createChatMessage", "updateChatMessage", "deleteChatMessage"])
+  Hooks.on(h, (m) => {
+    if (m.flags?.[ID]) pulse();
+  });
+for (const h of ["updateActor", "createToken", "deleteToken", "canvasReady", "userConnected"]) Hooks.on(h, () => P.race().round && pulse());
 Hooks.on("canvasReady", () => {
   V.clearPreview();
   V.hideRanges();

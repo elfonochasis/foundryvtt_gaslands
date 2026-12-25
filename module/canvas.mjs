@@ -1,5 +1,6 @@
 /** Capa de unión con el lienzo: poses en milímetros, obstáculos, previsualizaciones y colocación interactiva. */
 import { ID, SURFACES, setting, icon } from "./config.mjs";
+import { auto, brain } from "./machine.mjs";
 import * as G from "./geometry.mjs";
 import { upToken, asGM } from "./socket.mjs";
 
@@ -370,7 +371,8 @@ export function floatText(tokenDoc, text, color = "#f2b705") {
  * Coloca algo con el ratón. draw(pose) → formas; valid(pose) → bool. Rueda: gira. Clic: acepta. Clic derecho o Esc: cancela.
  * fixed ancla el centro (solo se elige el rumbo hacia el cursor).
  */
-export function pickPose({ start = { x: 0, y: 0, a: 0 }, draw, valid = () => true, fixed = false, hint = "", step = 15 }) {
+export function pickPose({ start = { x: 0, y: 0, a: 0 }, draw, valid = () => true, fixed = false, hint = "", step = 15, who = null }) {
+  if (auto(who)) return Promise.resolve(firstValid(start, valid));
   return new Promise((resolve) => {
     const view = canvas.app.view ?? canvas.app.canvas,
       pose = { ...start };
@@ -439,6 +441,17 @@ export function pickPose({ start = { x: 0, y: 0, a: 0 }, draw, valid = () => tru
     show();
   });
 }
+/** Sitio válido más cercano al de partida, para cuando coloca la máquina. */
+function firstValid(p, valid) {
+  if (valid(p)) return p;
+  for (let r = 15; r <= 1500; r += r < 150 ? 15 : 60)
+    for (let i = 0; i < 24; i++)
+      for (const a of [p.a, p.a + 90]) {
+        const [x, y] = G.move([p.x, p.y], i * 15, r);
+        if (valid({ x, y, a: G.norm(a) })) return { x, y, a: G.norm(a) };
+      }
+  return null;
+}
 /** Recoloca un vehículo a mano dentro de un alcance de su posición original (martinete, brazo articulado, teleportador…). */
 export async function relocate(doc, { range = null, keepFacing = false, hint = "" } = {}) {
   const p0 = poseOf(doc),
@@ -475,7 +488,8 @@ export function ring(p, l, w, d) {
   return G.toWorld(out, p);
 }
 /** Encara un vehículo (o conjunto articulado, que gira como una pieza, p. 119) hacia el cursor. */
-export async function pivotTool(doc, { limit = 360, hint = "Mueve el ratón para encarar el vehículo y haz clic." } = {}) {
+export async function pivotTool(doc, { limit = 360, hint = "Mueve el ratón para encarar el vehículo y haz clic.", who = doc.actor } = {}) {
+  if (auto(who)) return pivotBy(doc, brain.pivot(doc, limit, who));
   const tr = trailerOf(doc),
     p0 = poseOf(doc),
     s = sizeOf(doc),

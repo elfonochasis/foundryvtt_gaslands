@@ -1,6 +1,7 @@
 /** Tarjetas de chat con estado: cada tipo registra cómo se pinta y qué hacen sus botones. */
 import { ID, icon, esc } from "./config.mjs";
 import { upMessage } from "./socket.mjs";
+import { auto } from "./machine.mjs";
 const TYPES = {};
 /** Juegos de color de Dice So Nice para cada tirada. */
 const DSN = { derrape: "gas-derrape", ataque: "gas-ataque", evasion: "gas-evasion" };
@@ -50,6 +51,9 @@ export async function post(type, state, { actor, whisper } = {}) {
 export async function patch(msg, state) {
   return upMessage(msg, { content: render(msg.flags[ID].type, state), [`flags.${ID}.state`]: state });
 }
+/** Pulsa por código un botón de una tarjeta (rivales automáticos). */
+export const cardAction = (m, act, data = {}) =>
+  TYPES[m.flags[ID].type].actions[act]?.(m, foundry.utils.deepClone(m.flags[ID].state), data);
 registerCard("aviso", { render: (s) => shell(s.title, s.text ? `<p>${s.text}</p>` : "", { ic: s.ic, color: s.color, sub: s.sub }) });
 /** Aviso breve en el chat. text admite HTML ya escapado. */
 export const notice = (title, text = "", o = {}) => post("aviso", { title, text, ...o });
@@ -117,8 +121,9 @@ export function registerChatHooks() {
     }
   });
 }
-/** Diálogo de elección. options: [{ value, label, hint }] */
-export async function choose(title, options, { text = "" } = {}) {
+/** Diálogo de elección. options: [{ value, label, hint }]. who: a quién se pregunta; la máquina toma la primera opción. */
+export async function choose(title, options, { text = "", who = null } = {}) {
+  if (auto(who)) return options[0]?.value ?? null;
   const buttons = options.map((o, i) => ({ action: `o${i}`, label: o.label, callback: () => o.value }));
   const r = await foundry.applications.api.DialogV2.wait({
     classes: ["gaslands", "gdialog"],
@@ -138,7 +143,8 @@ export async function choose(title, options, { text = "" } = {}) {
   const m = typeof r === "string" && /^o(\d+)$/.exec(r);
   return m ? (options[m[1]]?.value ?? null) : r; // DialogV2 devuelve el nombre del botón si el valor es nulo
 }
-export async function askNumber(title, { min = 0, max = 10, value = min, text = "" } = {}) {
+export async function askNumber(title, { min = 0, max = 10, value = min, text = "", who = null } = {}) {
+  if (auto(who)) return min;
   const r = await foundry.applications.api.DialogV2.wait({
     classes: ["gaslands", "gdialog"],
     window: { title },

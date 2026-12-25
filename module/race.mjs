@@ -7,9 +7,12 @@ import { upActor, upItem, asGM } from "./socket.mjs";
 import { d6, notice, choose, askNumber, confirm, docOf, post, patch, registerCard, shell, btn } from "./chat.mjs";
 import * as V from "./canvas.mjs";
 import * as P from "./play.mjs";
-import { postAttack, spawnProp } from "./attack.mjs";
+import { postAttack, spawnProp, mustAsk } from "./attack.mjs";
+import { auto, brain } from "./machine.mjs";
+import { TurnBar } from "./turnbar.mjs";
 import { ManeuverApp } from "./maneuver.mjs";
 import * as S from "./scenario.mjs";
+import { LEVELS, AI_SPONSORS } from "./plan.mjs";
 import { Panel, once } from "./ui.mjs";
 import { sidePole } from "./scenario-rules.mjs";
 const { ApplicationV2, HandlebarsApplicationMixin } = foundry.applications.api;
@@ -23,6 +26,8 @@ export const EMPTY = {
   active: "",
   activated: [],
   passed: [],
+  due: false,
+  since: 0,
   scenario: "carrera-mortal",
   hold: false,
   prize: 0,
@@ -52,7 +57,177 @@ const clearScope = (a, ...scopes) =>
       Object.keys(a.system.used?.[s] ?? {}).map((k) => [`system.used.${s}.${k}`, typeof a.system.used[s][k] === "number" ? 0 : false]),
     ),
   );
-const canSpend = (id) => setting("votes") && !setting("autoPass") && (team(id)?.system.votes ?? 0) > 0 && !P.race().passed.includes(id);
+const canSpend = (id) =>
+  auto(team(id))
+    ? canRevive(team(id)) && !P.race().passed.includes(id)
+    : setting("votes") && !setting("autoPass") && (team(id)?.system.votes ?? 0) > 0 && !P.race().passed.includes(id);
+
+/** ¿Le compensa a una escudería automática gastar votos en volver a la carrera? */
+const canRevive = (t) =>
+  setting("votes") &&
+  !t.system.revealed &&
+  !(scenario()?.noRespawn && !t.sponsorHas("inexorable")) &&
+  t.system.votes >= S.voteActions().reaparicion[1] &&
+  !inPlay().some((v) => v.team === t.id && v.active) &&
+  t.vehicles.some((v) => v.system.status === "siniestro");
+
+/* ───── Control de turnos ───── */
+const driving = () => game.users.activeGM?.id === game.user.id;
+/** Tarjetas del chat que alguien tiene que resolver. must: la carrera espera por ellas; ready: ya se puede contestar. */
+const CARDS = {
+  ataque: (s) => s.stage === "evade" && !s.noEvade && mustAsk(docOf(s.tgt)?.actor ?? {}) && { who: s.tgt, must: true, label: "evasión" },
+  colision: (s) => !s.done && docOf(s.a) && docOf(s.b) && (!s.ra || !s.rb) && { who: s.ra ? s.b : s.a, must: true, label: "colisión" },
+  siniestro: (s) => s.step < 3 && { who: s.t, must: true, ready: s.step === 1 ? !s.self : !!s.wait, late: true, label: "siniestro" },
+  control: (s) => {
+    if (s.step >= 4) return null;
+    const a = docOf(s.t)?.actor,
+      left = (s.step === 3 || (s.rig && s.flip && !s.crunch && s.step === 2)) && P.leftOf(a?.team);
+    return { who: left ? left.uuid : s.t, on: s.t, must: true, late: true, label: "pérdida de control" };
+  },
+  fuera: (s) => !s.done && { who: s.t, must: true, label: "salida de la mesa" },
+  sirena: (s) => !s.done && { who: s.t, must: true, label: "sirena" },
+  pole: (s) => !s.done && { who: s.t, must: true, label: "entrega de la pole" },
+  lleva: (s) => !s.done && { who: s.t, must: true, label: "portador de la bandera" },
+  sigue: (s) => !s.done && { who: s.t },
+  esfuma: (s) => !s.done && { who: s.t },
+  contra: (s) => !s.done && { who: s.t },
+  unete: (s) => !s.done && { who: s.t },
+  pausa: (s) => ({ who: s.t }),
+};
+export function cards() {
+  const r = P.race();
+  if (!r.round) return [];
+  const L = [];
+  for (const m of game.messages) {
+    const f = m.flags?.[ID];
+    if (!CARDS[f?.type] || (m.timestamp ?? Infinity) <= r.since) continue;
+    const c = CARDS[f.type](f.state),
+      who = c && docOf(c.who),
+      on = c && docOf(c.on ?? c.who);
+    if (!who || !on || (f.type !== "siniestro" && on.actor?.type === "vehicle" && !on.actor.alive)) continue;
+    L.push({ ready: true, ...c, m, type: f.type, s: f.state, who, name: on.name });
+  }
+  // un vuelco o un siniestro esperan a que se cierre el choque que los interrumpe
+  const crash = L.some((c) => c.must && !c.late);
+  return L.map((c) => ({ ...c, ready: c.ready && !(c.late && crash) })).sort((a, b) => !!a.late - !!b.late);
+}
+export const pending = () => cards().filter((c) => c.must || (auto(c.who) && c.type !== "pausa" && c.type !== "contra"));
+/** Por qué no se puede activar ahora ese vehículo, o "" si se puede (p. 20). */
+export function blocked(a, { free = false } = {}) {
+  const r = P.race();
+  if (!r.round || r.winner) return "";
+  if (auto(a)) return `A ${a.name} lo conduce la máquina.`;
+  if (r.active === a.id) return "";
+  if (r.active) return `${game.actors.get(r.active)?.name ?? "Otro vehículo"} todavía no ha terminado su activación.`;
+  const p = pending();
+  if (p.length) return `Falta resolver en el chat: ${p.map((c) => `${c.label ?? "decisión"} de ${c.name}`).join(", ")}.`;
+  if (free || r.beast?.id === a.id) return "";
+  if (r.turn && r.turn !== a.system.teamId) return `Le toca a ${team(r.turn)?.name ?? "otra escudería"}.`;
+  if (r.activated.includes(a.id)) return `${a.name} ya se ha activado en esta fase.`;
+  if (a.system.gear.value < r.phase) return `${a.name} va en ${GEARS[a.system.gear.value]} y esta es la fase de ${GEARS[r.phase]}.`;
+  return "";
+}
+/** El director puede saltarse el orden, pero solo a sabiendas. */
+async function override(why) {
+  if (!why) return true;
+  if (game.user.isGM) return !!(await confirm("Fuera de orden", `${esc(why)} ¿Seguir de todos modos?`));
+  ui.notifications.warn(why);
+  return false;
+}
+export const allowed = (a, o) => override(blocked(a, o));
+const live = () => !!P.race().round && !P.race().winner;
+export async function mayAttack(a) {
+  if (!live()) return true;
+  return override(
+    !P.isActive(a) ? `${a.name} no se está activando.` : P.used(a, "moved") ? "" : `${a.name} tiene que moverse antes de atacar.`,
+  );
+}
+/** Fin de activación pedido por una persona. Devuelve true si se ha cerrado. */
+export async function finishTurn(doc) {
+  const a = doc.actor;
+  if (live()) {
+    if (!P.isActive(a)) return (ui.notifications.warn(`${a.name} no se está activando.`), false);
+    if (a.running && !P.used(a, "moved") && !(await override(`${a.name} todavía no se ha movido.`))) return false;
+  }
+  await endActivation(doc);
+  return true;
+}
+/** El director da por resueltas las tarjetas que bloquean la carrera. */
+export async function skipPending() {
+  await save({ since: Math.max(P.race().since, ...game.messages.map((m) => m.timestamp ?? 0)) });
+  await flow();
+}
+/** Todo lo que hace avanzar la carrera pasa por aquí, de uno en uno y solo en el cliente del director activo. */
+let busy = false,
+  again = false,
+  halt = false;
+export const halted = () => halt || !live();
+export async function flow() {
+  if (!driving() || halt) return;
+  if (busy) {
+    again = true;
+    return;
+  }
+  busy = true;
+  try {
+    do again = false;
+    while ((await next()) || again);
+  } finally {
+    busy = false;
+    TurnBar.refresh();
+  }
+}
+/** Interrumpe la jugada automática en curso para hacer algo sin interferencias. */
+export async function exclusive(fn) {
+  halt = true;
+  while (busy) await new Promise((ok) => setTimeout(ok, 40));
+  busy = true;
+  halt = false;
+  try {
+    return await fn();
+  } finally {
+    busy = false;
+    flow();
+  }
+}
+/** Un paso de la carrera. Devuelve true si ha cambiado algo. */
+async function next() {
+  if (halted() || !canvas.ready || P.race().sc?.waiting) return false;
+  if (!inPlay().some((v) => v.active && team(v.team))) return false;
+  if (await brain.answer()) return true;
+  if (pending().length) return false;
+  const r = P.race(),
+    a = r.active && game.actors.get(r.active);
+  if (r.active) {
+    const doc = a && P.tokenFor(a);
+    if (a && doc && auto(a)) await brain.play(doc, { free: !!a.system.used?.act?.free });
+    else if (a?.running && doc)
+      return false; // lo está moviendo una persona
+    else if (doc) await endActivation(doc);
+    else if (a) await closeActivation({ actor: a });
+    else await save({ active: "", due: true });
+    return P.race().active !== r.active;
+  }
+  if (r.due) {
+    await advance();
+    return true;
+  }
+  const t = team(r.turn),
+    L = eligible(r, inPlay(), r.turn);
+  if (t && auto(t)) {
+    if (L.length) await brain.turn(t, L);
+    else {
+      if (canSpend(t.id)) await brain.revive(t);
+      if (eligible(P.race(), inPlay(), t.id).length) return true;
+      await save({ passed: [...new Set([...r.passed, t.id])] });
+      await advance();
+    }
+    return true;
+  }
+  if (L.length || canSpend(r.turn)) return false;
+  await advance();
+  return true;
+}
 
 /* ───── Activación ───── */
 export async function startActivation(doc, { free = false } = {}) {
@@ -140,9 +315,13 @@ export async function endActivation(doc) {
     }
   await S.onEnd(doc);
   if (!r.round) return save({ active: "" });
-  if (freeAct) return save({ active: "" }); // una activación gratuita no cuenta como la de la fase
-  await save({ active: "", activated: [...new Set([...r.activated, a.id])] });
-  if (!r.turn || r.turn === a.system.teamId) await advance();
+  // una activación gratuita no cuenta como la de la fase
+  await save(
+    freeAct
+      ? { active: "" }
+      : { active: "", activated: [...new Set([...P.race().activated, a.id])], due: !r.turn || r.turn === a.system.teamId },
+  );
+  await flow();
 }
 /** El vehículo sale de la mesa por el borde de salida: su activación acaba sin paso de ataque ni de control. */
 export async function closeActivation(doc) {
@@ -150,8 +329,8 @@ export async function closeActivation(doc) {
     a = doc.actor;
   await upActor(a, clearScope(a, "act"));
   if (!r.round || r.winner || r.sc?.waiting) return save({ active: "" });
-  await save({ active: "", activated: [...new Set([...r.activated, a.id])] });
-  await settle();
+  await save({ active: "", activated: [...new Set([...r.activated, a.id])], due: true });
+  await flow();
 }
 registerCard("esfuma", {
   render: (s) =>
@@ -167,6 +346,10 @@ registerCard("esfuma", {
       s.done = true;
       await patch(m, s);
       await ManeuverApp.open(docOf(s.t), { free: true });
+    },
+    lista: async (m, s) => {
+      s.done = true;
+      await patch(m, s);
     },
   },
 });
@@ -196,18 +379,15 @@ export async function advance() {
   const r = P.race(),
     n = nextTurn(r, inPlay(), r.turn || r.pole, { canSpend });
   if (n) {
-    await save({ turn: n });
-    ping(n);
+    await save({ turn: n, due: false });
   } else await endPhase();
-}
-function ping(id) {
-  const t = team(id);
-  ui.notifications.info(`Turno de ${t?.name ?? "?"}`);
 }
 export async function pass() {
   const r = P.race();
-  await save({ passed: [...new Set([...r.passed, r.turn])] });
-  await advance();
+  if (r.active || eligible(r, inPlay(), r.turn).length)
+    return ui.notifications.warn("Con vehículos por activar no se puede pasar el turno (p. 20)."); // está obligado
+  await save({ passed: [...new Set([...r.passed, r.turn])], due: true });
+  await flow();
 }
 /** Fin de fase: efectos, pole y siguiente fase (pp. 19-20). */
 export async function endPhase() {
@@ -243,7 +423,7 @@ export async function endPhase() {
   let phase = r.phase,
     round = r.round,
     next = null;
-  const data = { pole, activated: [], passed: [] };
+  const data = { pole, activated: [], passed: [], active: "", due: false };
   while (!next) {
     phase++;
     if (phase > 6) {
@@ -298,6 +478,9 @@ export async function startRace() {
     ),
   ];
   if (!ids.length) return ui.notifications.warn("Coloca en la escena vehículos asignados a una escudería.");
+  return exclusive(() => start(ids));
+}
+async function start(ids) {
   const prev = P.race().sc,
     old = P.race().order.filter((id) => ids.includes(id)),
     order = [...old, ...ids.filter((id) => !old.includes(id))],
@@ -366,7 +549,17 @@ export async function startRace() {
     }
   }
   for (const id of order) await team(id).update({ "system.vp": 0, "system.toys": [], "system.shifts": 0, "system.revealed": false });
-  const st = { ...EMPTY, scenario: P.race().scenario, order, pole, turn: pole, round: 1, phase: 1, ...(await S.begin(order, prev)) };
+  const st = {
+    ...EMPTY,
+    scenario: P.race().scenario,
+    order,
+    pole,
+    turn: pole,
+    round: 1,
+    phase: 1,
+    ...(await S.begin(order, prev)),
+    since: Math.max(0, ...game.messages.map((m) => m.timestamp ?? 0)),
+  };
   await save(st);
   if (setting("showIntro"))
     await notice(
@@ -387,20 +580,14 @@ export async function startRace() {
   }
   await S.afterStart();
   await S.phaseStart(1, 1);
-  await settle();
-}
-/** Si a quien le toca no tiene nada que activar, busca al siguiente. */
-export async function settle() {
-  const r = P.race();
-  if (!r.round || r.winner) return;
-  if (!eligible(r, inPlay(), r.turn).length && !canSpend(r.turn)) await advance();
 }
 /* ───── Votos (p. 89) ───── */
-export async function spendVotes(t, key, { free = false } = {}) {
+export async function spendVotes(t, key, { free = false, pick = null } = {}) {
   const [name, base, , ic] = S.voteActions()[key] ?? C.VOTE_ACTIONS[key];
   let cost = base;
   const mine = inPlay().filter((v) => v.team === t.id && v.active),
     pickV = async (L, title) => {
+      if (pick) return pick;
       if (!L.length) {
         ui.notifications.warn("No hay vehículos válidos.");
         return null;
@@ -441,6 +628,7 @@ export async function spendVotes(t, key, { free = false } = {}) {
               await choose(
                 "¿Qué vehículo reaparece?",
                 L.map((v) => ({ value: v.id, label: v.name })),
+                { who: t },
               ),
             )
           : null;
@@ -528,9 +716,24 @@ async function respawnSpot(a, t) {
     c = canvas.stage.pivot,
     q = S.respawnZone(a, t);
   return V.pickPose({
-    start: q.start ?? { x: c.x / k, y: c.y / k, a: 90 },
+    start:
+      q.start ??
+      (auto(t)
+        ? { x: (V.tableRect().x0 + V.tableRect().x1) / 2, y: (V.tableRect().y0 + V.tableRect().y1) / 2, a: 0 }
+        : { x: c.x / k, y: c.y / k, a: 90 }),
     hint: q.hint,
-    valid: q.valid,
+    valid: auto(t)
+      ? (p) => {
+          const b = G.box(p, z.l, z.w),
+            T = V.tableRect();
+          return (
+            q.valid(p) &&
+            b.every(([x, y]) => x > T.x0 && y > T.y0 && x < T.x1 && y < T.y1) &&
+            !canvas.scene.tokens.some((k) => k.actor && k.actor.system.solid !== false && G.overlap(b, V.boxOf(k)))
+          );
+        }
+      : q.valid,
+    who: t,
     draw: (p, ok) => [{ poly: G.box(p, z.l, z.w), color: ok ? "#7ab51d" : "#c4261d", alpha: 0.5 }],
   });
 }
@@ -719,6 +922,33 @@ export async function placeSurface(kind) {
   if (q) await V.drawSurface(kind, G.toWorld(shape, q));
 }
 
+/** Pide los datos de un rival automático y lo pone en la pista. */
+async function rivalDialog() {
+  const opt = (L) => L.map(([v, n, on]) => `<option value="${v}" ${on ? "selected" : ""}>${esc(n)}</option>`).join(""),
+    r = await foundry.applications.api.DialogV2.wait({
+      classes: ["gaslands", "gdialog"],
+      window: { title: "Añadir rival automático" },
+      rejectClose: false,
+      position: { width: 460 },
+      content: `<div class="form-group"><label>Dificultad</label><select name="level">${opt(Object.entries(LEVELS).map(([k, l]) => [k, l.name, k === "normal"]))}</select></div><div class="form-group"><label>Bidones</label><input type="number" name="cans" value="50" min="10" max="200"></div><div class="form-group"><label>Patrocinador</label><select name="sponsor"><option value="azar">Al azar</option><option value="">Sin patrocinador</option>${opt(C.SPONSORS.filter((s) => AI_SPONSORS.includes(s.slug)).map((s) => [s.slug, s.name]))}</select></div><p>Compra vehículos y equipo del manual y los despliega en la pista. La dificultad cambia lo bien que conduce y dispara: tira los mismos dados y cumple las mismas reglas.</p>`,
+      buttons: [
+        {
+          action: "ok",
+          label: "Añadir a la pista",
+          default: true,
+          callback: (e, b) => ({
+            level: b.form.elements.level.value,
+            budget: Math.max(10, Math.min(200, Number(b.form.elements.cans.value) || 50)),
+            sponsor: b.form.elements.sponsor.value === "azar" ? null : b.form.elements.sponsor.value,
+          }),
+        },
+      ],
+    });
+  if (!r?.level) return;
+  const t = await brain.addRival(r);
+  if (P.race().round && !P.race().winner) await save({ order: [...P.race().order, t.id] });
+  await flow();
+}
 export class RaceApp extends Panel(HandlebarsApplicationMixin(ApplicationV2)) {
   static DEFAULT_OPTIONS = {
     id: "gas-race",
@@ -736,14 +966,15 @@ export class RaceApp extends Panel(HandlebarsApplicationMixin(ApplicationV2)) {
       }),
       stop: once(async () => {
         if (await confirm("Terminar la carrera", "Se detiene el control de rondas. ¿Seguir?"))
-          await save({ ...EMPTY, order: P.race().order, scenario: P.race().scenario });
+          await exclusive(() => save({ ...EMPTY, order: P.race().order, scenario: P.race().scenario }));
       }),
       pass: once(() => pass()),
       endPhase: once(async () => {
-        if (await confirm("Terminar la fase", "¿Pasar ya a la siguiente fase de marcha?")) await endPhase();
+        if (await confirm("Terminar la fase", "¿Pasar ya a la siguiente fase de marcha?")) await exclusive(endPhase);
       }),
       pole: async (e, t) => save({ pole: t.dataset.id }),
-      turn: async (e, t) => save({ turn: t.dataset.id }),
+      turn: async (e, t) => exclusive(() => save({ turn: t.dataset.id, active: "", due: false })),
+      rival: once(() => rivalDialog()),
       up: async (e, t) => {
         const o = [...P.race().order],
           i = o.indexOf(t.dataset.id);
@@ -831,7 +1062,7 @@ export class RaceApp extends Panel(HandlebarsApplicationMixin(ApplicationV2)) {
       prize: r.scenario === "directo" ? (C.PRIZES.find((p) => p[0] === r.prize)?.[1] ?? "Sin premio en juego") : null,
       turn: team(r.turn)?.name,
       canPass: !!r.round && (game.user.isGM || team(r.turn)?.isMine()),
-      stuck: !!r.round && !eligible(r, V0, r.turn).length,
+      stuck: !!r.round && !r.active && !auto(team(r.turn)) && !eligible(r, V0, r.turn).length,
       ...S.panel(),
       setup: !!sc,
       actions: Object.entries(S.voteActions()).map(([key, [name, cost, tip, ic]]) => ({ key, name, cost, tip, img: icon(ic) })),
@@ -847,8 +1078,10 @@ export class RaceApp extends Panel(HandlebarsApplicationMixin(ApplicationV2)) {
           ...S.teamPanel(t),
           pole: r.pole === t.id,
           now: r.turn === t.id && !!r.round,
-          mine: t.isMine(),
+          mine: t.isMine() && !auto(t),
           sponsor: t.sponsor?.name,
+          levels: Object.entries(LEVELS).map(([id, l]) => ({ id, name: l.name, sel: auto(t) === id })),
+          level: LEVELS[auto(t)]?.name,
           vehicles: [
             ...V0.filter((v) => v.team === t.id).map((v) => v.a),
             ...wrecks.filter((a) => a.system.teamId === t.id && !V0.some((v) => v.id === a.id)),
@@ -867,7 +1100,7 @@ export class RaceApp extends Panel(HandlebarsApplicationMixin(ApplicationV2)) {
             dead: a.system.status !== "activo",
             done: r.activated.includes(a.id),
             active: r.active === a.id,
-            can: !!r.round && a.alive && a.system.gear.value >= r.phase && !r.activated.includes(a.id),
+            can: !!r.round && !r.active && r.turn === t.id && a.alive && a.system.gear.value >= r.phase && !r.activated.includes(a.id),
           })),
         })),
       props: Object.entries(PROPS)
@@ -878,6 +1111,8 @@ export class RaceApp extends Panel(HandlebarsApplicationMixin(ApplicationV2)) {
   }
   _onRender(c, o) {
     super._onRender?.(c, o);
+    for (const e of this.element.querySelectorAll("[data-ai]"))
+      e.addEventListener("change", () => upActor(team(e.dataset.ai), { "system.ai": e.value }));
     this.element
       .querySelector("[name=scenario]")
       ?.addEventListener("change", (e) => save({ scenario: e.target.value, ...(P.race().round ? {} : { sc: {}, winner: null }) }));

@@ -537,6 +537,7 @@ export async function pickSecret(t) {
   const L = canvas.scene.tokens.filter((k) => k.actor?.type === "prop" && k.actor.system.solid),
     at = (p) => L.find((k) => G.inside([p.x, p.y], V.boxOf(k)));
   const q = await V.pickPose({
+    who: t,
     start: { x: center()[0], y: center()[1], a: 0 },
     hint: "Haz clic en la pieza de escenografía que anotas en secreto.",
     valid: (p) => !!at(p),
@@ -1135,9 +1136,10 @@ async function newTable() {
     active: "",
     turn: r.pole,
     sc: { ...s, entering, exits: [], scored: [], lead: 0, waiting: false },
+    due: false,
   });
   await phaseStart(1);
-  await R.settle();
+  await R.flow();
 }
 async function enter(e) {
   const a = actor(e.id);

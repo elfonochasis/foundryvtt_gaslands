@@ -11,6 +11,7 @@ import { Panel, once } from "./ui.mjs";
 import * as P from "./play.mjs";
 import { postCollision } from "./collision.mjs";
 import { AttackApp } from "./attack.mjs";
+import { auto } from "./machine.mjs";
 import * as R from "./race.mjs";
 const { ApplicationV2, HandlebarsApplicationMixin } = foundry.applications.api;
 export const FACE_ICON = { cambio: "dado-cambio", patinazo: "dado-patinazo", trompo: "dado-trompo", peligro: "dado-peligro" };
@@ -91,16 +92,12 @@ export class ManeuverApp extends Panel(HandlebarsApplicationMixin(ApplicationV2)
     if (a?.type !== "vehicle") return ui.notifications.warn("Selecciona un vehículo.");
     if (!a.isMine()) return ui.notifications.warn("No controlas ese vehículo.");
     if (!a.running) return ui.notifications.warn("Ese vehículo está fuera de combate.");
-    const r = P.race();
-    if (r.round && !free) {
-      if (a.system.gear.value < r.phase)
-        ui.notifications.warn(`${a.name} va en ${GEARS[a.system.gear.value]}: no cumple los requisitos en la fase de ${GEARS[r.phase]}.`);
-      else if (r.activated.includes(a.id)) ui.notifications.warn(`${a.name} ya se ha activado en esta fase.`);
-    }
+    if (!(await R.allowed(a, { free }))) return;
     foundry.applications.instances.get("gas-maneuver")?.close();
     const app = new ManeuverApp(doc);
     await R.startActivation(doc, { free });
     if (a.running) app.render(true);
+    else if (P.isActive(a)) await R.endActivation(doc); // el fuego puede acabar con él antes de moverse
     return app;
   }
   get actor() {
@@ -384,6 +381,7 @@ export class ManeuverApp extends Panel(HandlebarsApplicationMixin(ApplicationV2)
         ])
       )
         await P.setGear(a, a.system.gear.value + 1);
+      await P.markUsed(a, "moved");
       this.log.push("Ancla la cisterna: se salta el movimiento.");
       this.stage = "done";
       this.res = null;
@@ -874,6 +872,7 @@ export class ManeuverApp extends Panel(HandlebarsApplicationMixin(ApplicationV2)
         let hits;
         if (
           this.has("traccion-trasera") &&
+          !auto(a) &&
           (await choose("Tracción trasera", [
             { value: true, label: "Pivotar sobre el morro" },
             { value: false, label: "Pivotar sobre el centro" },
@@ -951,10 +950,14 @@ export class ManeuverApp extends Panel(HandlebarsApplicationMixin(ApplicationV2)
     if (foes.length) await upActor(a, { "system.souls": a.system.souls + foes.length });
     if (pals.length && a.system.souls) {
       const n = a.system.souls,
-        v = await choose("Cosecha de almas", [
-          { value: "votes", label: `${n} votos` },
-          { value: "fix", label: `Reparar ${2 * n} PC a ${pals[0].name}` },
-        ]);
+        v = await choose(
+          "Cosecha de almas",
+          [
+            { value: "votes", label: `${n} votos` },
+            { value: "fix", label: `Reparar ${2 * n} PC a ${pals[0].name}` },
+          ],
+          { who: a },
+        );
       if (!v) return;
       await upActor(a, { "system.souls": 0 });
       if (v === "votes") await P.addVotes(a.team, n, "Cosecha de almas");
@@ -1059,12 +1062,12 @@ export class ManeuverApp extends Panel(HandlebarsApplicationMixin(ApplicationV2)
     }
     this.render();
   }
-  _attack() {
+  async _attack() {
+    if (!(await R.mayAttack(this.actor))) return;
     new AttackApp(this.doc).render(true);
   }
   async _finish() {
-    await R.endActivation(this.doc);
-    this.close();
+    if (await R.finishTurn(this.doc)) this.close();
   }
   async _undo() {
     await undoMove(this.doc);
@@ -1081,7 +1084,7 @@ export async function undoMove(doc) {
   await doc.update({ x: u.x, y: u.y, rotation: u.rotation });
   const tr = V.trailerOf(doc);
   if (tr && u.tr) await tr.update(u.tr);
-  await upActor(doc.actor, { "system.gear.value": u.gear, "system.hazards.value": u.hazards });
+  await upActor(doc.actor, { "system.gear.value": u.gear, "system.hazards.value": u.hazards, "system.used.act.moved": false });
   await notice(
     `${doc.name}: movimiento deshecho`,
     "Vuelve a su posición, marcha y peligro anteriores. Las colisiones ya resueltas no se revierten.",

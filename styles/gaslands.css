@@ -1485,7 +1485,7 @@ label.wide textarea {
 }
 .gas-help {
   position: fixed;
-  top: 76px;
+  top: 128px;
   left: 50%;
   translate: -50% 0;
   z-index: 200;
@@ -2560,4 +2560,165 @@ label.wide textarea {
   .onair.on {
     animation: none;
   }
+}
+
+/* Barra de turno */
+#gas-turn {
+  position: fixed;
+  top: 10px;
+  left: 50%;
+  translate: -50% 0;
+  z-index: 70;
+  display: flex;
+  align-items: stretch;
+  max-width: min(860px, calc(100vw - 24px));
+  background: #16181a;
+  color: #fff;
+  border-bottom: 5px solid var(--team);
+  box-shadow: 0 6px 20px rgb(0 0 0 / 0.45);
+  font:
+    400 16px/1.2 "Barlow Condensed",
+    "Arial Narrow",
+    sans-serif;
+}
+#gas-turn.mine {
+  border-color: #f2b705;
+}
+#gas-turn b {
+  font-weight: 400;
+}
+#gas-turn .tb-when {
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  padding: 6px 14px;
+  background: var(--team);
+  text-shadow: 0 1px 2px rgb(0 0 0 / 0.6);
+}
+#gas-turn .tb-when b {
+  font:
+    400 34px/0.95 "Bebas Neue",
+    sans-serif;
+}
+#gas-turn .tb-when span {
+  font-size: 14px;
+  white-space: nowrap;
+}
+#gas-turn .tb-main {
+  min-width: 0;
+  padding: 7px 14px 6px;
+}
+#gas-turn .tb-main > div {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 10px;
+}
+#gas-turn .tb-main > div b {
+  font:
+    400 25px/1 "Bebas Neue",
+    sans-serif;
+  letter-spacing: 0.04em;
+}
+#gas-turn.mine .tb-main > div b {
+  color: #f2b705;
+}
+#gas-turn .tb-main > div span {
+  color: #d5d8d9;
+}
+#gas-turn ol {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 6px;
+  margin: 5px 0 0;
+  padding: 0;
+  list-style: none;
+}
+#gas-turn li {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  margin: 0;
+  padding: 2px 8px;
+  background: #2b2f32;
+  border-left: 6px solid var(--c);
+  font-size: 15px;
+}
+#gas-turn li b {
+  font-variant-numeric: tabular-nums;
+  color: #f2b705;
+}
+#gas-turn li.now {
+  background: #fff;
+  color: #16181a;
+}
+#gas-turn li.now b {
+  color: #16181a;
+  font-weight: 700;
+}
+#gas-turn li.out:not(.now) {
+  color: #b3b8ba;
+}
+#gas-turn li .pole {
+  width: 14px;
+  height: 14px;
+  background: currentcolor;
+  mask: url("../icons/flag-objective.svg") center / contain no-repeat;
+}
+#gas-turn .tb-do {
+  display: flex;
+  flex-wrap: wrap;
+  align-content: center;
+  gap: 6px;
+  max-width: 300px;
+  padding: 7px 10px;
+}
+#gas-turn button {
+  flex: 1 0 auto;
+  width: auto;
+  height: auto;
+  min-height: 34px;
+  margin: 0;
+  padding: 5px 12px;
+  border: 1px solid #8d9396;
+  border-radius: 0;
+  background: #2b2f32;
+  color: #fff;
+  font:
+    600 17px/1.1 "Barlow Condensed",
+    sans-serif;
+  cursor: pointer;
+}
+#gas-turn button.hot {
+  border-color: #f2b705;
+  background: #f2b705;
+  color: #16181a;
+}
+#gas-turn button:focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: 2px;
+}
+#gas-turn button:active {
+  transform: translateY(1px);
+}
+@media (hover: hover) {
+  #gas-turn button:hover {
+    filter: brightness(1.12);
+  }
+}
+@media (max-width: 760px) {
+  #gas-turn {
+    flex-wrap: wrap;
+  }
+  #gas-turn .tb-main {
+    flex: 1;
+  }
+  #gas-turn .tb-do {
+    max-width: none;
+    width: 100%;
+  }
+}
+.gmrow select {
+  flex: 1 1 130px;
+  min-width: 0;
 }

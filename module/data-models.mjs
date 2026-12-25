@@ -101,6 +101,7 @@ export class TeamData extends foundry.abstract.TypeDataModel {
       toys: list(),
       revealed: bool(),
       secret: str(),
+      ai: str(),
       motto: str(),
       notes: new f.HTMLField(),
     };

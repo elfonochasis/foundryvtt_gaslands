@@ -8,6 +8,7 @@ import * as V from "./canvas.mjs";
 import { postAttack, spawnProp } from "./attack.mjs";
 import { postCollision } from "./collision.mjs";
 import * as S from "./scenario.mjs";
+import { crossed } from "./plan.mjs";
 
 export const race = () => setting("race");
 export const tokenFor = (a) => (canvas.ready ? (canvas.scene.tokens.find((t) => t.actor?.id === a.id && !V.isTrailer(t)) ?? null) : null);
@@ -171,9 +172,9 @@ export async function applyPath(doc, r, back = false) {
 
 /* ───── Siniestro (p. 43) ───── */
 export async function startWreck(doc, { collision = false, by = null, auto = false, weight = null } = {}) {
-  const st = { t: doc.uuid, collision, by, auto, weight, step: 1, log: [] },
+  const st = { t: doc.uuid, collision, by, auto, weight, step: 1, log: [], self: setting("autoWreck") && doc.actor.isMine() },
     m = await post("siniestro", st, { actor: doc.actor });
-  if (setting("autoWreck") && doc.actor.isMine()) await wreckActions.derrapa(m, st);
+  if (st.self) await wreckActions.derrapa(m, st);
 }
 const wreckActions = {
   derrapa: async (m, s) => {
@@ -181,6 +182,7 @@ const wreckActions = {
     if (!doc) return;
     const r = await forcedMove(doc, "corta");
     s.step = 2;
+    s.wait = r.hits.length > 0 || !setting("autoWreck"); // le toca a alguien pulsar
     s.log.push(r.hits.length ? "Derrapa y choca: resuelve antes esa colisión." : "Derrapa hasta frenar.");
     s.collision ||= r.hits.length > 0;
     await patch(m, s);
@@ -321,7 +323,7 @@ const controlActions = {
         (await choose(
           "Martillo de matadero",
           Array.from({ length: a.system.gear.max }, (_, i) => ({ value: i + 1, label: GEARS[i + 1] })),
-          { text: "¿Qué marcha cuenta en este paso?" },
+          { text: "¿Qué marcha cuenta en este paso?", who: a },
         )) ?? gear;
     const [r] = await d6(1),
       flip = r < gear,
@@ -357,7 +359,7 @@ const controlActions = {
   pivota: async (m, s) => {
     const doc = docOf(s.t);
     if (!doc) return;
-    const hits = await V.pivotTool(doc, { hint: `Encara ${doc.name} hacia donde quieras.` });
+    const hits = await V.pivotTool(doc, { hint: `Encara ${doc.name} hacia donde quieras.`, who: leftOf(doc.actor.team) ?? doc.actor });
     if (!hits) return;
     s.step = 4;
     s.log.push("Cambio de dirección.");
@@ -391,7 +393,7 @@ const controlActions = {
   tijera: async (m, s) => {
     const doc = docOf(s.t);
     if (!doc) return;
-    const hits = await V.pivotTool(doc, { hint: "Encara todo el conjunto." });
+    const hits = await V.pivotTool(doc, { hint: "Encara todo el conjunto.", who: leftOf(doc.actor.team) ?? doc.actor });
     if (!hits) return;
     s.crunch = true;
     s.log.push("El conjunto gira.");
@@ -422,12 +424,16 @@ async function doFlip(m, s, doc) {
     from = null;
   if (a.has("cohetes-propulsores"))
     id =
-      (await choose("Cohetes propulsores", [
-        { value: "media", label: "Recta Media" },
-        { value: "larga", label: "Recta Larga" },
-        { value: "suave", label: "Suave" },
-        { value: "viraje", label: "Viraje" },
-      ])) ?? id;
+      (await choose(
+        "Cohetes propulsores",
+        [
+          { value: "media", label: "Recta Media" },
+          { value: "larga", label: "Recta Larga" },
+          { value: "suave", label: "Suave" },
+          { value: "viraje", label: "Viraje" },
+        ],
+        { who: a },
+      )) ?? id;
   if (!["media", "larga"].includes(id))
     mirror =
       (await choose("¿Hacia qué lado?", [
@@ -436,12 +442,16 @@ async function doFlip(m, s, doc) {
       ])) ?? false;
   if (a.has("barrena")) {
     const side =
-      (await choose("Barrena", [
-        { value: 0, label: "De frente" },
-        { value: 90, label: "Lateral derecho" },
-        { value: -90, label: "Lateral izquierdo" },
-        { value: 180, label: "Hacia atrás" },
-      ])) ?? 0;
+      (await choose(
+        "Barrena",
+        [
+          { value: 0, label: "De frente" },
+          { value: 90, label: "Lateral derecho" },
+          { value: -90, label: "Lateral izquierdo" },
+          { value: 180, label: "Hacia atrás" },
+        ],
+        { who: a },
+      )) ?? 0;
     if (side) from = side;
   }
   // 3.1: primero los 2 impactos (sin evasión) y después el movimiento forzado (pp. 34-35)
@@ -735,20 +745,13 @@ export async function gates(doc, path) {
     G0 = V.surfaces().filter((s) => s.def.gate),
     { w, l } = V.sizeOf(doc);
   if (!G0.length) return;
-  let n = a.system.gates;
-  for (let i = 1; i < path.length; i++) {
-    const g = G0.find((g) => g.flags.gate === n + 1);
-    if (!g) break;
-    const { a: A, b: B, dir } = g.flags,
-      A1 = [A[0], A[1]],
-      B1 = [B[0], B[1]],
-      p = [path[i - 1].x, path[i - 1].y],
-      q = path[i],
-      nose = G.box(q, l, w);
-    const crosses = G.segHit(p, [q.x, q.y], A1, B1) || nose.some((c, j) => G.segHit(c, nose[(j + 1) % 4], A1, B1));
-    const heading = G.angleTo(p, [q.x, q.y]);
-    if (crosses && Math.abs(G.norm(heading - dir)) < 90) n++;
-  }
+  const n = crossed(
+    G0.map((g) => g.flags),
+    a.system.gates,
+    path,
+    l,
+    w,
+  );
   if (n === a.system.gates) return;
   const first = !game.actors.some((x) => x.type === "vehicle" && x.id !== a.id && x.system.gates >= n);
   await upActor(a, { "system.gates": n });

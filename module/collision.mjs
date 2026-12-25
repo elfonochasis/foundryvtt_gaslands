@@ -193,10 +193,14 @@ const side = (doc, s, k) => {
 async function deflect(s, a, b) {
   if (!s.prop || !s.active || !a.has("deflector-delantero") || P.used(a, "deflect", "round")) return false;
   if (
-    !(await choose("Deflector delantero", [
-      { value: true, label: `Tratar ${b.name} como destructible` },
-      { value: false, label: "Reservarlo" },
-    ]))
+    !(await choose(
+      "Deflector delantero",
+      [
+        { value: true, label: `Tratar ${b.name} como destructible` },
+        { value: false, label: "Reservarlo" },
+      ],
+      { who: a },
+    ))
   )
     return false;
   await P.markUsed(a, "deflect", "round");

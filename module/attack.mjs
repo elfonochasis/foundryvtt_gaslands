@@ -60,12 +60,13 @@ export async function postAttack({
     };
   const m = await post("ataque", st, { actor: attacker?.actor });
   if (!total) return { total, m };
-  const a = target.actor,
-    manual = a.type === "vehicle" && ["escurridizo", "simpatia-por-el-diablo"].some((s) => a.has(s));
   if (noEvade) await applyHits(m, st, 0);
-  else if (setting("autoEvade") && !manual) await evade(m, st);
+  else if (!mustAsk(target.actor)) await evade(m, st);
   return { total, m };
 }
+/** ¿Hay que preguntar antes de evadir? */
+export const mustAsk = (a) =>
+  !setting("autoEvade") || (a.type === "vehicle" && ["escurridizo", "simpatia-por-el-diablo"].some((s) => a.has(s)));
 /** Tirada de evasión con todos los modificadores (pp. 33, 99, 103, 105, 106). Vale para disparos y embestidas. */
 export async function evadeRoll(doc, { rear = false } = {}) {
   const a = doc.actor;
@@ -79,6 +80,7 @@ export async function evadeRoll(doc, { rear = false } = {}) {
       const k = await askNumber("Escurridizo", {
         max: 6,
         text: "¿Cuántos marcadores de peligro ganas? Cada uno suma +1 a tus dados de evasión.",
+        who: a,
       });
       if (k) {
         bonus += k;
@@ -88,10 +90,14 @@ export async function evadeRoll(doc, { rear = false } = {}) {
     if (a.has("simpatia-por-el-diablo")) {
       const L = V.within(doc, "medio", (x) => x.system.teamId === a.system.teamId);
       if (L.length) {
-        const id = await choose("Simpatía por el diablo", [
-          { value: null, label: "No usarla" },
-          ...L.map((t) => ({ value: t.uuid, label: `${t.name} (${GEARS[t.actor.system.gear.value]})` })),
-        ]);
+        const id = await choose(
+          "Simpatía por el diablo",
+          [
+            { value: null, label: "No usarla" },
+            ...L.map((t) => ({ value: t.uuid, label: `${t.name} (${GEARS[t.actor.system.gear.value]})` })),
+          ],
+          { who: a },
+        );
         if (id) {
           ally = id;
           n += docOf(id).actor.system.gear.value;
@@ -880,6 +886,7 @@ export class AttackApp extends Panel(HandlebarsApplicationMixin(ApplicationV2)) 
         q = await V.pickPose({
           start: { x: start[0], y: start[1], a: 0 },
           hint: "Mueve el ratón para elegir el punto del borde y haz clic.",
+          who: a,
           draw: (x) => [{ poly: near(x), color: "#f2b705", alpha: 0.45 }],
         });
       if (!q) return false;

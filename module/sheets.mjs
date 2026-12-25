@@ -2,6 +2,8 @@ import { ID, GEARS, esc, icon, token, portrait, itemData, vehicleData, CATALOG a
 import { wreckResult, handicapVotes } from "./rules.mjs";
 import { upActor, asGM } from "./socket.mjs";
 import { d6, notice, confirm } from "./chat.mjs";
+import { auto, brain } from "./machine.mjs";
+import { LEVELS } from "./plan.mjs";
 import * as V from "./canvas.mjs";
 import * as P from "./play.mjs";
 import * as R from "./race.mjs";
@@ -426,6 +428,7 @@ export class TeamSheet extends GasSheet {
       editable: this.isEditable,
       build: b,
       left: s.limit - b.cost,
+      levels: Object.entries(LEVELS).map(([id, l]) => ({ id, name: l.name, sel: s.ai === id })),
       over: b.cost > s.limit,
       sponsor: sp,
       img: sp ? icon(sp.img) : a.img,
@@ -611,6 +614,7 @@ export async function deploy(team) {
   if (!canvas.ready) return ui.notifications.warn("Abre una escena.");
   const L = team.vehicles.filter((v) => v.system.status === "activo" && !P.tokenFor(v));
   if (!L.length) return ui.notifications.info("Todos sus vehículos están ya desplegados.");
+  if (auto(team)) return brain.deploy(team);
   const { box, toWorld } = await import("./geometry.mjs");
   for (const v of L) {
     const z = v.system.size,

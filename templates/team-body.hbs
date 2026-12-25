@@ -10,6 +10,8 @@
   {{else}}<li class="gempty">El garaje está vacío. Compra un vehículo o arrastra aquí uno del compendio.</li>{{/each}}
   </ul>
   <div class="slotbar {{#if over}}over{{/if}}"><span>Bidones libres</span><b>{{left}}</b></div>
+  <h3 class="gh">Quién la lleva</h3>
+  <div class="gform"><label class="wide">Al volante<select name="system.ai"><option value="">Una persona</option>{{#each levels}}<option value="{{id}}" {{gsel sel}}>La máquina: {{name}}</option>{{/each}}</select></label></div>
   <h3 class="gh">Color de equipo</h3>
   <div class="swatches">{{#each colors}}<button type="button" data-action="color" data-c="{{c}}" class="{{#if on}}on{{/if}}" style="--c:{{c}}" aria-label="{{c}}"></button>{{/each}}<input type="color" name="system.color" value="{{s.color}}" aria-label="Otro color"><button type="button" data-action="tint" class="txt">Pintar los vehículos</button></div>
   <h3 class="gh">Compartir</h3><div class="gbtns"><button type="button" data-action="export">Exportar a archivo</button><button type="button" data-action="import">Importar de archivo</button></div>

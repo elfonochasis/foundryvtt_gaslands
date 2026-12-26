@@ -3,6 +3,7 @@ import { ID, SURFACES, setting, icon } from "./config.mjs";
 import { auto, brain } from "./machine.mjs";
 import * as G from "./geometry.mjs";
 import { upToken, asGM } from "./socket.mjs";
+import { fx } from "./fx.mjs";
 
 /** Píxeles por milímetro de la escena vista. */
 export const pxmm = () => (canvas.scene.grid.units === "mm" ? canvas.dimensions.distancePixels : canvas.dimensions.size / 10);
@@ -32,7 +33,8 @@ export const boxOf = (d) => {
   const { w, l } = sizeOf(d);
   return G.box(poseOf(d), l, w);
 };
-export const placeToken = (d, p, path = null) => upToken(d, docFrom(d, p), path && thin(path));
+/** Una ficha retirada mientras tanto (explosión, salida de la mesa) ya no se mueve. */
+export const placeToken = async (d, p, path = null) => d.parent?.tokens.get(d.id) && upToken(d, docFrom(d, p), path && thin(path));
 /** Recorrido reducido a los puntos que hacen falta para animarlo en todas las pantallas. */
 const thin = (path) => {
   const n = Math.min(24, path.length - 1);
@@ -223,18 +225,44 @@ export const surfaces = () =>
       def: SURFACES[d.flags[ID].surface],
       flags: d.flags[ID],
       poly: drawingPoly(d),
-    }));
-/** Crea un dibujo a partir de un polígono en mm. */
-export async function drawSurface(kind, poly, extra = {}) {
+    }))
+    .map((s) => (s.def.gate ? { ...s, flags: { ...s.flags, ...lineEnds(s) } } : s));
+/** Extremos y sentido de una línea según dónde está ahora su dibujo: el director puede arrastrarlo o girarlo. */
+const lineEnds = ({ id, poly: p, flags }) => {
+  const mid = (a, b) => [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
+  return { a: mid(p[0], p[3]), b: mid(p[1], p[2]), dir: G.norm(flags.dir + (canvas.scene.drawings.get(id)?.rotation ?? 0)) };
+};
+/** Líneas del circuito en orden. En un circuito en bucle, la de salida cuenta otra vez al final como meta. */
+export const circuit = () => {
+  const L = surfaces()
+      .filter((s) => s.def.gate)
+      .map((s) => ({ id: s.id, gate: s.flags.gate, a: s.flags.a, b: s.flags.b, dir: s.flags.dir, loop: s.flags.loop }))
+      .sort((a, b) => a.gate - b.gate),
+    s = L[0];
+  return s?.loop && L.length > 1 ? [...L, { ...s, gate: L.at(-1).gate + 1, dir: G.norm(s.dir + (s.loop < 0 ? 180 : 0)) }] : L;
+};
+/** Posición y forma de un dibujo a partir de un polígono en mm. */
+export const shapeData = (poly) => {
   const k = pxmm(),
-    def = SURFACES[kind],
     px = poly.map(([x, y]) => [x * k, y * k]),
     [x0, y0, x1, y1] = G.bounds(px);
-  const pts = [...px, px[0]].flatMap(([x, y]) => [Math.round(x - x0), Math.round(y - y0)]);
-  const data = {
+  return {
     x: Math.round(x0),
     y: Math.round(y0),
-    shape: { type: "p", width: Math.max(1, Math.round(x1 - x0)), height: Math.max(1, Math.round(y1 - y0)), points: pts },
+    shape: {
+      type: "p",
+      width: Math.max(1, Math.round(x1 - x0)),
+      height: Math.max(1, Math.round(y1 - y0)),
+      points: [...px, px[0]].flatMap(([x, y]) => [Math.round(x - x0), Math.round(y - y0)]),
+    },
+  };
+};
+/** Crea un dibujo a partir de un polígono en mm. */
+export async function drawSurface(kind, poly, extra = {}) {
+  const def = SURFACES[kind],
+    k = pxmm();
+  const data = {
+    ...shapeData(poly),
     fillType: 1,
     fillColor: def.color,
     fillAlpha: def.gate ? 0.15 : 0.55,
@@ -263,6 +291,60 @@ export const convertSelected = (kind) =>
       fillColor: SURFACES[kind].color,
     })),
   );
+
+/** Pinta la línea sobre su dibujo: cuadros en salida y meta, franjas en las volantes, nombre y flechas de sentido. */
+export function paintLine(o) {
+  const id = o.document?.id,
+    all = o.document?.flags?.[ID]?.surface === "meta" && !o.isPreview ? circuit() : [],
+    g = all.find((x) => x.id === id);
+  if (!g) return;
+  const last = all.at(-1).gate,
+    flag = !g.gate || g.gate === last,
+    name = !g.gate ? (g.loop && last ? "Salida y meta" : "Salida") : g.gate === last ? "Meta" : `Meta volante ${g.gate}`,
+    { x, y } = o.document,
+    key = [x, y, g.dir, name, ...g.a, ...g.b].join();
+  if (o._gasLine?.key === key && !o._gasLine.destroyed) return;
+  o._gasLine?.destroy({ children: true });
+  if (o.text) o.text.renderable = false; // rótulo de las versiones anteriores
+  const k = pxmm(),
+    box = new PIXI.Container(),
+    p = new PIXI.Graphics(),
+    len = G.dist(g.a, g.b),
+    n = Math.max(2, 2 * Math.round(len / 8 / 2)),
+    c = len / n;
+  // en local: x a lo ancho de la línea, y en contra de la marcha
+  p.beginFill(0x16181a)
+    .drawRect((-len / 2 - 1) * k, -5 * k, (len + 2) * k, 10 * k)
+    .endFill();
+  for (let i = 0; i < n; i++)
+    for (const row of flag ? [0, 1] : [0]) {
+      if ((i + row) % 2) continue;
+      p.beginFill(flag ? 0xffffff : 0xf2b705);
+      p.drawRect((-len / 2 + i * c) * k, (flag ? row * 4 - 4 : -4) * k, c * k, (flag ? 4 : 8) * k).endFill();
+    }
+  for (const s of [-1, 0, 1]) {
+    const u = (s * len * k) / 3;
+    p.beginFill(0xf2b705, 0.9).drawPolygon([u - 7 * k, -8 * k, u, -15 * k, u + 7 * k, -8 * k, u + 7 * k, -11 * k, u, -18 * k, u - 7 * k, -11 * k]).endFill(); // prettier-ignore
+  }
+  const t = new PIXI.Text(name.toUpperCase(), {
+    fontFamily: "Bebas Neue",
+    fontSize: 72,
+    fill: "#ffffff",
+    letterSpacing: 4,
+    stroke: "#16181a",
+    strokeThickness: 12,
+  });
+  t.anchor.set(0.5);
+  t.scale.set((13 * k) / 72);
+  t.position.set(0, -27 * k);
+  if (Math.abs(G.norm(g.dir + 90)) > 90) t.angle = 180; // siempre legible
+  box.addChild(p, t);
+  box.position.set(((g.a[0] + g.b[0]) / 2) * k - x, ((g.a[1] + g.b[1]) / 2) * k - y);
+  box.angle = g.dir + 90;
+  box.eventMode = "none";
+  box.key = key;
+  o._gasLine = o.addChild(box);
+}
 
 /* ───── Previsualización ───── */
 let layer = null;
@@ -352,7 +434,9 @@ function help(text, fixed) {
   helpBox.append(keys);
   document.body.append(helpBox);
 }
-export function floatText(tokenDoc, text, color = "#f2b705") {
+export const floatText = (d, text, color) => d && fx("text", { id: d.id, text, color });
+/** Texto que sube desde una ficha; fx("text") lo enseña en todas las pantallas. */
+export function drawText(tokenDoc, text, color = "#f2b705") {
   const o = tokenDoc?.object;
   if (!o) return;
   try {

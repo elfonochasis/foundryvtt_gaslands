@@ -1,5 +1,5 @@
 /** Rivales automáticos: el cliente del director activo juega por ellos con las mismas herramientas que una persona. */
-import { ID, setting, SURFACES, CATALOG as C, VEHICLE, WEAPON, UPGRADE, SPONSOR, TEAM_COLORS, itemData, vehicleData } from "./config.mjs";
+import { ID, setting, VEHICLE, WEAPON, UPGRADE, SPONSOR, TEAM_COLORS, itemData, vehicleData } from "./config.mjs";
 import * as G from "./geometry.mjs";
 import * as V from "./canvas.mjs";
 import * as P from "./play.mjs";
@@ -40,9 +40,7 @@ function world(doc, obstacles = V.obstacles(doc)) {
     { w, l } = V.sizeOf(doc),
     r = P.race(),
     table = V.tableRect(),
-    gates = V.surfaces()
-      .filter((x) => x.def.gate)
-      .map((x) => ({ gate: x.flags.gate, a: x.flags.a, b: x.flags.b, dir: x.flags.dir })),
+    gates = V.circuit(),
     foe = (t) => V.enemyOf(t.actor, a),
     foes = V.vehicleTokens()
       .filter((t) => t.id !== doc.id && foe(t) && !t.actor.system.ghost)
@@ -172,6 +170,8 @@ async function drive(doc) {
   for (const i of b?.cancel ?? []) app._die({ dataset: { i } });
   for (const use of b?.uses ?? []) app._use({ dataset: { use } });
   app.side = b?.side ?? 1;
+  await clear();
+  if (!a.running || !P.tokenFor(a)) return false; // ha caído mientras decidía
   await app._go();
   return !!app.gone;
 }
@@ -376,14 +376,14 @@ async function addRival({ level = "normal", budget = 50, sponsor = null } = {}) 
   return team;
 }
 /** Coloca sus vehículos: junto a su punto de reaparición, en la parrilla de salida o lejos de los demás. */
-async function deploy(team) {
+async function deploy(team, only = null) {
   if (!canvas.ready) return;
   const T = V.tableRect(),
     gate = V.surfaces().find((s) => s.def.gate && s.flags.gate === 0),
     point = S.pointOf(team.id),
     c = [(T.x0 + T.x1) / 2, (T.y0 + T.y1) / 2],
     solid = () => canvas.scene.tokens.filter((t) => t.actor && !(t.actor.type === "prop" && !t.actor.system.solid)).map(V.boxOf);
-  for (const v of team.vehicles.filter((v) => v.alive && !P.tokenFor(v))) {
+  for (const v of team.vehicles.filter((v) => v.alive && !P.tokenFor(v) && (!only || only.has(v.id)))) {
     const { w, l } = v.system.size,
       busy = solid(),
       spots = [];

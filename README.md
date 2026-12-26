@@ -18,10 +18,10 @@ https://github.com/elfonochasis/foundryvtt_gaslands/releases/latest/download/sys
 
 ## Primera partida
 
-1. Abre la **dirección de carrera** (`Mayús + G`) → pestaña *Pista* → *Crear una pista nueva*. La escena queda a escala real: 1 casilla = 1 cm.
-2. Crea un actor **Escudería** por jugador y dale permiso de propietario. Elige patrocinador y compra vehículos desde la propia hoja.
-3. En cada vehículo, pestaña *Taller*: armas, mejoras y ventajas. Coste, casillas y restricciones se comprueban solos.
-4. *Desplegar en pista* en la hoja de escudería, elige escenario y pulsa **¡Arrancar motores!**
+1. Abre la **dirección de carrera** (`Mayús + G`). La pestaña *Preparar* lleva los pasos en orden.
+2. **La pista**: *Nueva pista* crea la escena a escala (1 casilla = 1 cm) vacía, con tu propio mapa o con uno de los dos circuitos de ejemplo del manual (p. 125) ya montado. Las líneas de salida, metas volantes y meta se añaden, mueven, reordenan y quitan desde la lista; también puedes arrastrarlas con la herramienta de dibujo. *Cambiar el mapa* pone otra imagen en la escena abierta.
+3. **Quién corre**: crea una **Escudería** por jugador, elige quién la lleva (jugador, director o máquina) y marca los vehículos que compiten. Cada jugador puede apuntar los suyos desde este panel o desde su hoja. Los vehículos se compran en la hoja de escudería y se equipan en su pestaña *Taller*.
+4. **Parrilla de salida**: *Colocar en la pista* los ordena por turnos desde la pole, en filas tan anchas como el número de jugadores (p. 126). Después, **¡Arrancar motores!**
 
 | Atajo | Acción |
 |---|---|

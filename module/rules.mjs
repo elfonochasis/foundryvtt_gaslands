@@ -225,3 +225,11 @@ export function nextTurn(state, vehicles, from = state.turn, { canSpend = () => 
   return null;
 }
 export const clockwise = (order, id) => order[(order.indexOf(id) + 1) % order.length];
+
+/** Reparte por turnos: el primero de cada escudería, luego el segundo… en el orden dado. */
+export function arrange(order, cars) {
+  const out = [],
+    crews = order.map((id) => cars.filter((c) => c.team === id));
+  for (let i = 0; crews.some((c) => c[i]); i++) for (const c of crews) if (c[i]) out.push(c[i]);
+  return out;
+}

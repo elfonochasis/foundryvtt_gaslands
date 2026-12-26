@@ -5,6 +5,8 @@ import { registerSocket } from "./socket.mjs";
 import { registerChatHooks, skidRoll, askNumber } from "./chat.mjs";
 import * as V from "./canvas.mjs";
 import * as P from "./play.mjs";
+import * as T from "./track.mjs";
+import { registerFx } from "./fx.mjs";
 import * as R from "./race.mjs";
 import { AttackApp } from "./attack.mjs";
 import { ManeuverApp, undoMove } from "./maneuver.mjs";
@@ -14,7 +16,12 @@ import "./ai.mjs";
 import { TurnBar } from "./turnbar.mjs";
 import { registrarSoporte } from "./soporte.mjs";
 
-registrarSoporte({ id: "gaslands", tipo: "system", titulo: "Gaslands: Repostado (no oficial)", repo: "https://github.com/elfonochasis/foundryvtt_gaslands" });
+registrarSoporte({
+  id: "gaslands",
+  tipo: "system",
+  titulo: "Gaslands: Repostado (no oficial)",
+  repo: "https://github.com/elfonochasis/foundryvtt_gaslands",
+});
 
 /** Dado de derrape: 1 peligro, 2 trompo, 3 patinazo, 4-6 cambio (p. 12). Fórmula de ejemplo: /r 3dk */
 const FACE = ["", "dado-peligro", "dado-trompo", "dado-patinazo", "dado-cambio", "dado-cambio", "dado-cambio"],
@@ -207,7 +214,7 @@ Hooks.once("init", () => {
   key("race", "dirección de carrera", "KeyG");
   key("undo", "deshacer movimiento", "KeyZ");
   registerChatHooks();
-  game.gaslands = { ...act, R, P, V, ManeuverApp, AttackApp, RaceApp: R.RaceApp, ShopApp, createTrack: R.createTrack, catalog: C };
+  game.gaslands = { ...act, R, P, V, ManeuverApp, AttackApp, RaceApp: R.RaceApp, ShopApp, createTrack: T.createTrack, catalog: C };
 });
 /** Mundos creados con la 1.0: las fichas .svg pasan a ser retrato + vista cenital .webp. */
 async function migrateImages() {
@@ -227,8 +234,10 @@ async function migrateImages() {
   }
 }
 Hooks.once("ready", () => {
-  if (game.user.isActiveGM ?? game.users.activeGM?.id === game.user.id) migrateImages().catch((e) => console.error("Gaslands |", e));
+  if (game.user.isActiveGM ?? game.users.activeGM?.id === game.user.id)
+    Promise.all([migrateImages(), T.repairMaps()]).catch((e) => console.error("Gaslands |", e));
   registerSocket();
+  registerFx();
   if (game.settings.get(ID, "openRace")) new R.RaceApp().render(true);
   if (game.user.isGM && !game.actors.some((a) => a.type === "team"))
     ui.notifications.info("Gaslands: crea un actor de tipo «Escudería» por jugador y una pista desde la dirección de carrera (Mayús + G).");
@@ -299,6 +308,23 @@ Hooks.on("renderTokenHUD", (hud, html) => {
   }
 });
 Hooks.on("drawToken", V.drawBadge);
+for (const h of ["drawDrawing", "refreshDrawing"]) Hooks.on(h, V.paintLine);
+const firstGM = () => game.users.activeGM?.id === game.user.id;
+Hooks.on("updateDrawing", (d, c) => {
+  if (firstGM() && ("x" in c || "y" in c || "rotation" in c || "shape" in c)) T.followLine(d);
+});
+Hooks.on("deleteDrawing", (d) => firstGM() && T.followLine(d, true));
+for (const h of ["createDrawing", "updateDrawing", "deleteDrawing"])
+  Hooks.on(h, (d) => {
+    if (d.parent !== canvas.scene) return;
+    for (const x of canvas.drawings?.placeables ?? []) V.paintLine(x);
+    R.RaceApp.refresh();
+  });
+// Quien recibe una escudería recibe también sus vehículos
+Hooks.on("updateActor", async (a, c, o, uid) => {
+  if (a.type !== "team" || !c.ownership || uid !== game.user.id) return;
+  for (const v of a.vehicles) await v.update({ ownership: foundry.utils.deepClone(a.ownership) });
+});
 Hooks.on("refreshToken", (t, f) => {
   if (f?.refreshSize && t._gas) V.drawBadge(t);
 });

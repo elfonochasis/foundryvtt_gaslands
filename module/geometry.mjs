@@ -419,3 +419,24 @@ export function contactSide(pose, l, w, other, reversing = false) {
     rear = reversing ? near(B[0], B[1]) : near(B[2], B[3]);
   return front <= rear ? "frontal" : "lateral";
 }
+
+const FINGER = 15; // un dedo de separación (p. 126)
+/** Parrilla de salida: filas tan anchas como jugadores, la primera tocando la línea. cars: [{ w, l, nose }], l con remolque → [{ pose, box }]. */
+export function gridPoses(line, cols, cars) {
+  const col = Math.max(...cars.map((c) => c.w)) + FINGER,
+    out = [];
+  let back = 4; // medio grosor de la línea
+  for (let i = 0; i < cars.length; i += cols) {
+    const row = cars.slice(i, i + cols);
+    row.forEach((c, j) => {
+      const side = move([line.x, line.y], line.a + 90, (j - (cols - 1) / 2) * col),
+        put = (d) => {
+          const [x, y] = move(side, line.a + 180, back + d);
+          return { x, y, a: line.a };
+        };
+      out.push({ pose: put(c.nose / 2), box: box(put(c.l / 2), c.l, c.w) });
+    });
+    back += Math.max(...row.map((c) => c.l)) + FINGER;
+  }
+  return out;
+}

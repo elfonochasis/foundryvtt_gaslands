@@ -3,6 +3,7 @@ import { ID, icon, esc, setting, GEARS, CATALOG as C, propData } from "./config.
 import * as G from "./geometry.mjs";
 import { countHits, countEvades, cancelHits } from "./rules.mjs";
 import { upActor, upItem, asGM } from "./socket.mjs";
+import { fx, impact } from "./fx.mjs";
 import { d6, post, patch, notice, registerCard, shell, btn, docOf, attackDice, evadeDice, choose, askNumber } from "./chat.mjs";
 import * as V from "./canvas.mjs";
 import * as P from "./play.mjs";
@@ -24,6 +25,12 @@ export async function postAttack({
   ranged = false,
 }) {
   target = V.cabOf(target);
+  if (attacker) {
+    const p = V.poseOf(attacker),
+      q = V.poseOf(target);
+    for (const g of groups) fx("shot", { from: [p.x, p.y], to: [q.x, q.y], slug: g.slug, n: g.n });
+    await impact();
+  }
   const gs = [];
   for (const g of groups) {
     const dice = g.hits != null ? [] : await d6(g.n, "ataque"),
@@ -939,7 +946,7 @@ const folder = async () =>
     ? await Folder.implementation.create({ name: "Gaslands: escenografía", type: "Actor", flags: { [ID]: { props: true } } })
     : null);
 /** Coloca una pieza de escenografía creando su actor base la primera vez. */
-export async function spawnProp(kind, pose, { teamId = "", overrides = {} } = {}) {
+export async function spawnProp(kind, pose, { teamId = "", overrides = {}, flags = {} } = {}) {
   const data = propData(kind);
   let base = game.actors.find((a) => a.type === "prop" && a.system.kind === kind);
   if (!base) {
@@ -968,6 +975,7 @@ export async function spawnProp(kind, pose, { teamId = "", overrides = {} } = {}
         displayName: 30,
         disposition: 0,
         delta: { system: { teamId, ...overrides } },
+        flags: { [ID]: flags },
       },
     ],
   });

@@ -2042,33 +2042,6 @@ label.wide textarea {
   background: var(--navy);
   color: #fff;
 }
-.vbtn {
-  display: flex;
-  margin-top: 7px;
-}
-.gaslands .window-content .vbtn button {
-  flex: 1;
-  padding: 3px;
-  position: relative;
-  margin-right: -1px;
-  background: #24282a;
-}
-@media (hover: hover) {
-  .gaslands .window-content .vbtn button:hover {
-    background: var(--navy);
-  }
-}
-.vbtn img {
-  width: 26px;
-  height: 26px;
-}
-.vbtn i {
-  position: absolute;
-  right: 3px;
-  bottom: 1px;
-  font: 700 15px/1 var(--body);
-  color: var(--warn);
-}
 .gmrow {
   display: flex;
   gap: 5px;
@@ -2721,4 +2694,245 @@ label.wide textarea {
 .gmrow select {
   flex: 1 1 130px;
   min-width: 0;
+}
+
+/* Preparar la carrera */
+.prep {
+  margin-bottom: 18px;
+}
+.gaslands .gh .num {
+  display: inline-grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  margin-inline-end: 4px;
+  padding-top: 3px;
+  background: var(--navy);
+  color: #fff;
+  font-style: normal;
+}
+.gaslands .window-content button.hot {
+  background: var(--navy);
+  color: #fff;
+}
+.lines {
+  margin: 8px 0 !important;
+}
+.lines li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 8px;
+  background: var(--cell);
+  border-bottom: 1px solid rgb(22 24 26 / 0.3);
+}
+.lines li > b {
+  min-width: 22px;
+  font: 400 24px/1 var(--title);
+  color: var(--navy);
+}
+.lines li > span {
+  flex: 1;
+  font-weight: 600;
+  font-size: 17px;
+}
+.lines select {
+  flex: 1 0 100%;
+}
+.crewbox header select {
+  width: auto;
+  max-width: 130px;
+}
+.crewbox header button:not(.plain) {
+  flex: none;
+}
+.crewbox .roster li {
+  gap: 6px;
+}
+.gaslands .window-content .roster .tick {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 9px;
+  min-width: 0;
+  min-height: 40px;
+  padding: 2px 4px;
+  background: none;
+  color: var(--ink);
+  border: 0;
+  text-align: start;
+}
+.tick i {
+  flex: none;
+  width: 24px;
+  height: 24px;
+  border: 2px solid var(--ink);
+  background: #fff;
+}
+.on > .tick i {
+  background: conic-gradient(#fff 25%, #16181a 0 50%, #fff 0 75%, #16181a 0) 0 0 / 10px 10px;
+}
+.tick img {
+  width: 20px;
+  height: 36px;
+  object-fit: contain;
+  rotate: -90deg;
+  margin: 0 8px;
+}
+.tick span {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: 600;
+  font-size: 17px;
+}
+.roster li:not(.on) img {
+  opacity: 0.5;
+}
+.tick small {
+  color: var(--ink2);
+}
+.gridview {
+  display: grid;
+  grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
+  gap: 6px 8px;
+  margin: 8px 0 !important;
+  padding: 18px 10px 10px !important;
+  background:
+    conic-gradient(#fff 25%, #16181a 0 50%, #fff 0 75%, #16181a 0) 0 0 / 14px 14px repeat-x,
+    #55595b;
+}
+.gridview li {
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+  padding: 6px 4px 4px;
+  color: #fff;
+  border: 2px solid #ffffff80;
+  border-bottom: 5px solid var(--c);
+  opacity: 0.75;
+}
+.gridview li.here {
+  opacity: 1;
+  background: rgb(0 0 0 / 0.25);
+}
+.gridview img {
+  height: 54px;
+  width: 40px;
+  object-fit: contain;
+  rotate: 180deg;
+}
+.gridview span {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 15px;
+}
+.dock .ghint {
+  margin: 6px 0 0;
+  text-align: center;
+}
+.gmtools summary {
+  width: fit-content;
+  margin-top: 6px;
+  color: var(--navy);
+  font-weight: 600;
+  cursor: pointer;
+}
+.gaslands .gmrow .fans {
+  background: var(--navy);
+  color: #fff;
+  font-size: 17px;
+  min-height: 34px;
+}
+
+/* Los vehículos de quien juega, en la barra de turno */
+#gas-turn .tb-cars {
+  display: grid;
+  grid-template-columns: repeat(var(--n), minmax(0, 176px));
+  gap: 5px;
+  margin-top: 7px;
+}
+#gas-turn .cn {
+  grid-area: n;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 15px;
+}
+#gas-turn .tb-cars button {
+  display: grid;
+  grid-template: "i g n" auto "i b b" auto "i h h" auto / 34px auto minmax(0, 1fr);
+  align-items: center;
+  gap: 1px 7px;
+  padding: 3px 9px 4px 4px;
+  text-align: start;
+}
+#gas-turn .tb-cars img {
+  grid-area: i;
+  justify-self: center;
+  width: 26px;
+  height: 40px;
+  object-fit: contain;
+  border: 0;
+}
+#gas-turn .tb-cars b {
+  font:
+    400 22px/1 "Bebas Neue",
+    sans-serif;
+}
+#gas-turn .tb-cars .now {
+  border-color: #f2b705;
+  box-shadow: inset 0 0 0 2px #f2b705;
+}
+#gas-turn .tb-cars .done > * {
+  opacity: 0.6;
+}
+#gas-turn .bars {
+  grid-area: b;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
+#gas-turn .bars em {
+  font-style: normal;
+  white-space: nowrap;
+}
+#gas-turn .pc {
+  flex: 1;
+  min-width: 34px;
+  height: 7px;
+  background: linear-gradient(#7ab51d 0 0) 0 / calc(var(--v) * 100%) no-repeat #55595b;
+}
+#gas-turn .pc.low {
+  background-image: linear-gradient(#ff5b2e 0 0);
+}
+#gas-turn .hzs {
+  grid-area: h;
+  display: flex;
+  gap: 2px;
+}
+#gas-turn .hzs i {
+  width: 9px;
+  height: 9px;
+  background: #55595b;
+  clip-path: polygon(50% 0, 100% 100%, 0 100%);
+}
+#gas-turn .hzs .on {
+  background: #f2b705;
+}
+.prep .crewbox header {
+  flex-wrap: wrap;
+}
+.prep .crewbox header .plain {
+  flex: 1 0 60%;
+  text-align: start;
+  justify-content: flex-start;
 }

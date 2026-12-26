@@ -231,3 +231,28 @@ test("bordes, salidas, bandos y botín", () => {
   assert.equal(SR.gridPoints(R0, 22).length, 22);
   assert.ok(SR.gridPoints(R0, 22).every(([x, y]) => x > 0 && y > 0 && x < 1200 && y < 1200));
 });
+
+test("parrilla de salida por turnos y con un dedo de separación (p. 126)", () => {
+  const cars = [
+    { id: "a1", team: "a" },
+    { id: "a2", team: "a" },
+    { id: "a3", team: "a" },
+    { id: "b1", team: "b" },
+  ];
+  assert.deepEqual(
+    R.arrange(["b", "a"], cars).map((c) => c.id),
+    ["b1", "a1", "a2", "a3"],
+  );
+  for (const a of [0, 45, 180]) {
+    const line = { x: 500, y: 500, a },
+      L = G.gridPoses(line, 2, [
+        { w: 30, l: 60, nose: 60 },
+        { w: 40, l: 160, nose: 80 },
+        { w: 15, l: 30, nose: 30 },
+      ]);
+    for (let i = 0; i < 3; i++) for (let j = i + 1; j < 3; j++) assert.ok(G.gap(L[i].box, L[j].box) >= 14.9, `${a}: ${i} y ${j}`);
+    const ahead = (p) => (p[0] - 500) * Math.cos(G.rad(a)) + (p[1] - 500) * Math.sin(G.rad(a));
+    assert.ok(L.every((p) => p.pose.a === a && p.box.every((q) => ahead(q) <= -3.9))); // detrás de la línea
+    assert.ok(Math.abs(Math.max(...L[0].box.map(ahead)) + 4) < 0.01 && Math.abs(Math.max(...L[1].box.map(ahead)) + 4) < 0.01); // la primera fila la toca
+  }
+});

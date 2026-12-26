@@ -4,14 +4,15 @@ import * as G from "./geometry.mjs";
 import { eligible, nextTurn, clockwise } from "./rules.mjs";
 import { SCENARIOS, RANDOM } from "./data/scenarios.mjs";
 import { upActor, upItem, asGM } from "./socket.mjs";
-import { d6, notice, choose, askNumber, confirm, docOf, post, patch, registerCard, shell, btn } from "./chat.mjs";
+import { d6, notice, choose, confirm, docOf, post, patch, registerCard, shell, btn } from "./chat.mjs";
 import * as V from "./canvas.mjs";
 import * as P from "./play.mjs";
-import { postAttack, spawnProp, mustAsk } from "./attack.mjs";
+import { postAttack, mustAsk } from "./attack.mjs";
 import { auto, brain } from "./machine.mjs";
 import { TurnBar } from "./turnbar.mjs";
 import { ManeuverApp } from "./maneuver.mjs";
 import * as S from "./scenario.mjs";
+import * as T from "./track.mjs";
 import { LEVELS, AI_SPONSORS } from "./plan.mjs";
 import { Panel, once } from "./ui.mjs";
 import { sidePole } from "./scenario-rules.mjs";
@@ -21,6 +22,7 @@ export const EMPTY = {
   round: 0,
   phase: 0,
   order: [],
+  grid: [],
   pole: "",
   turn: "",
   active: "",
@@ -37,6 +39,8 @@ export const EMPTY = {
   winner: null,
   sc: {},
 };
+/** Fuera de carrera, conservando a los apuntados, el orden y el escenario. */
+export const idle = () => ({ ...EMPTY, order: P.race().order, grid: P.race().grid ?? [], scenario: P.race().scenario });
 export const save = (data) => asGM("race", { data });
 const team = (id) => game.actors.get(id);
 const scenario = () => SCENARIOS.find((s) => s.id === P.race().scenario);
@@ -500,8 +504,12 @@ const starters = () => [
   ),
 ];
 /** Prepara vehículos y arranca la carrera. */
-export async function startRace() {
+export async function startRace(again = false) {
   if (!game.user.isGM) return ui.notifications.warn("Solo el director de juego puede empezar la carrera.");
+  if (again && P.race().round && P.race().grid?.length) {
+    await exclusive(() => save(idle())); // otra salida: todos vuelven a la parrilla
+    if (!(await T.placeGrid())) return;
+  }
   // los rivales automáticos recuperan los vehículos que salieron de la mesa en la carrera anterior
   for (const t of P.race()
     .order.map(team)
@@ -521,10 +529,11 @@ export async function startRace() {
   return exclusive(() => start(ids));
 }
 async function start(ids) {
-  const prev = P.race().sc,
-    old = P.race().order.filter((id) => ids.includes(id)),
+  const r0 = P.race(),
+    prev = r0.sc,
+    old = r0.order.filter((id) => ids.includes(id)),
     order = [...old, ...ids.filter((id) => !old.includes(id))],
-    pole = order[Math.floor(foundry.dice.MersenneTwister.random() * order.length)];
+    pole = !r0.round && order.includes(r0.pole) ? r0.pole : order[Math.floor(foundry.dice.MersenneTwister.random() * order.length)];
   for (const a of starters()) {
     const u = {
       ...clearScope(a, "act", "phase", "round", "game"),
@@ -590,7 +599,8 @@ async function start(ids) {
   for (const id of order) await team(id).update({ "system.vp": 0, "system.toys": [], "system.shifts": 0, "system.revealed": false });
   const st = {
     ...EMPTY,
-    scenario: P.race().scenario,
+    scenario: r0.scenario,
+    grid: r0.grid ?? [],
     order,
     pole,
     turn: pole,
@@ -846,119 +856,31 @@ export async function sabotage(t) {
     { ic: "megaphone", color: t.system.color },
   );
 }
-/* ───── Herramientas de pista ───── */
-export async function createTrack() {
-  if (!game.user.isGM) return;
-  const r = await foundry.applications.api.DialogV2.wait({
-    classes: ["gaslands", "gdialog"],
-    window: { title: "Nueva pista" },
-    rejectClose: false,
-    content: `<div class="form-group"><label>Nombre</label><input name="n" value="Pista de Gaslands"></div><div class="form-group"><label>Ancho (cm)</label><input type="number" name="w" value="120" min="40" max="300"></div><div class="form-group"><label>Alto (cm)</label><input type="number" name="h" value="120" min="40" max="300"></div>`,
-    buttons: [
-      {
-        action: "ok",
-        label: "Crear",
-        default: true,
-        callback: (e, b) => ({ n: b.form.elements.n.value, w: Number(b.form.elements.w.value), h: Number(b.form.elements.h.value) }),
-      },
-    ],
-  });
-  if (!r?.w) return;
-  // 10 mm por casilla de 50 px: 1 cm en la mesa = 1 casilla
-  const s = await Scene.implementation.create({
-    name: r.n,
-    width: r.w * 50,
-    height: r.h * 50,
-    padding: 0,
-    backgroundColor: "#6b5f4e",
-    background: { src: `systems/${ID}/assets/ui/yermo.webp` },
-    grid: { type: 0, size: 50, distance: 10, units: "mm", alpha: 0 },
-    tokenVision: false,
-    fog: { exploration: false, mode: 0 },
-    environment: { globalLight: { enabled: true } },
-  });
-  await s.view();
+/** Escuderías de la mesa en el orden elegido, para preparar la carrera. */
+const crewOrder = () => {
+  const all = game.actors.filter((a) => a.type === "team").map((a) => a.id);
+  return [...P.race().order.filter((id) => all.includes(id)), ...all.filter((id) => !P.race().order.includes(id))];
+};
+/** Personas que pueden llevar una escudería. */
+export const drivers = (t) =>
+  game.users.filter((u) => !u.isGM).map((u) => ({ id: u.id, name: u.name, sel: !auto(t) && (t.ownership?.[u.id] ?? 0) >= 3 }));
+/** Entrega una escudería a una persona, al director («») o a la máquina («ai:nivel»). Los vehículos heredan el permiso. */
+export async function assign(t, who) {
+  const own = Object.fromEntries(game.users.filter((u) => !u.isGM).map((u) => [u.id, u.id === who ? 3 : 0]));
+  await t.update({ ownership: own, "system.ai": who.startsWith("ai:") ? who.slice(3) : "" });
 }
-export async function placeGate() {
-  const L = G.RANGE_MM.largo,
-    n = V.surfaces().filter((s) => s.def.gate).length,
-    num = n
-      ? Math.max(
-          ...V.surfaces()
-            .filter((s) => s.def.gate)
-            .map((s) => s.flags.gate),
-        ) + 1
-      : 0;
-  const q = await V.pickPose({
-    hint: `Meta ${num === 0 ? "de salida" : num}: rueda para girar; la flecha indica el sentido de paso.`,
-    draw: (p) => [
-      { poly: G.box(p, 8, L), color: "#f2b705", alpha: 0.5 },
-      { poly: [[p.x, p.y], G.move([p.x, p.y], p.a, 40)], open: true, color: "#efe3c8", width: 6 },
-    ],
-  });
-  if (!q) return;
-  const a = G.move([q.x, q.y], q.a - 90, L / 2),
-    b = G.move([q.x, q.y], q.a + 90, L / 2);
-  await V.drawSurface("meta", G.box(q, 8, L), {
-    text: num === 0 ? "SALIDA" : `META ${num} ${arrow(q.a)}`,
-    flags: { gate: num, a, b, dir: q.a },
-  });
-  for (const [x, y] of [G.move(a, q.a - 90, 5), G.move(b, q.a + 90, 5)]) await spawnProp("meta", { x, y, a: 90 });
-}
-const arrow = (a) => ["→", "↘", "↓", "↙", "←", "↖", "↑", "↗"][Math.round((((a % 360) + 360) % 360) / 45) % 8];
-export async function placeProp(kind) {
-  const [n, , w, l] = PROPS[kind],
-    q = await V.pickPose({
-      start: { x: 0, y: 0, a: 90 },
-      hint: `${n}: clic para colocar, rueda para girar.`,
-      draw: (p) => [{ poly: G.box(p, l, w), color: "#f2b705", alpha: 0.5 }],
-    });
-  if (!q) return;
-  const own = ["reaparicion", "bandera"].includes(kind)
-      ? [
-          ...new Set(
-            inPlay()
-              .map((v) => v.team)
-              .filter((id) => team(id)),
-          ),
-        ]
-      : [],
-    teamId = own.length
-      ? ((await choose(`${n}: ¿de quién es?`, [
-          { value: "", label: "De nadie" },
-          ...own.map((id) => ({ value: id, label: team(id).name })),
-        ])) ?? "")
-      : "";
-  await spawnProp(kind, q, { teamId });
-  return true;
-}
-export async function placeSurface(kind) {
-  if (canvas.drawings?.controlled?.length) return V.convertSelected(kind);
-  const w = await askNumber(`${SURFACES[kind].name}: ancho (mm)`, {
-      min: 20,
-      max: 3000,
-      value: 150,
-      text: "También puedes seleccionar dibujos ya hechos y pulsar aquí para convertirlos.",
-    }),
-    l = w ? await askNumber("Largo (mm)", { min: 20, max: 3000, value: 150 }) : 0;
-  if (!l) return;
-  const blob = ["accidentada", "traicionera", "toxica"].includes(kind),
-    shape = blob
-      ? Array.from({ length: 18 }, (_, i) => {
-          const k = 1 + Math.sin(i * 2.4) * 0.12;
-          return [((Math.cos((i / 9) * Math.PI) * l) / 2) * k, ((Math.sin((i / 9) * Math.PI) * w) / 2) * k];
-        })
-      : [
-          [-l / 2, -w / 2],
-          [l / 2, -w / 2],
-          [l / 2, w / 2],
-          [-l / 2, w / 2],
-        ];
-  const q = await V.pickPose({
-    hint: "Clic para colocar, rueda para girar.",
-    draw: (p) => [{ poly: G.toWorld(shape, p), color: SURFACES[kind].color, alpha: 0.5 }],
-  });
-  if (q) await V.drawSurface(kind, G.toWorld(shape, q));
+/** Elige en qué gastar los votos de la audiencia. */
+export async function votesMenu(t) {
+  const n = t.system.votes,
+    L = Object.entries(S.voteActions())
+      .map(([k, [name, cost, hint]]) => [k, [name, k === "reaparicion" && t.sponsorHas("encrucijada") ? 1 : cost, hint]])
+      .filter(([k, [, cost]]) => cost <= n && (k !== "reaparicion" || !inPlay().some((v) => v.team === t.id && v.active)));
+  if (!L.length) return ui.notifications.info(`${t.name} tiene ${n} ${n === 1 ? "voto" : "votos"}: aún no alcanza para nada.`);
+  const k = await choose(
+    `${t.name}: ${n} ${n === 1 ? "voto" : "votos"} de la audiencia`,
+    L.map(([value, [name, cost, hint]]) => ({ value, label: `${name} (${cost})`, hint })),
+  );
+  if (k) await spendVotes(t, k);
 }
 
 /** Pide los datos de un rival automático y lo pone en la pista. */
@@ -985,6 +907,10 @@ async function rivalDialog() {
     });
   if (!r?.level) return;
   const t = await brain.addRival(r);
+  await T.enter(
+    t.vehicles.map((v) => v.id),
+    true,
+  );
   if (P.race().round && !P.race().winner) await save({ order: [...P.race().order, t.id] });
   await flow();
 }
@@ -994,18 +920,18 @@ export class RaceApp extends Panel(HandlebarsApplicationMixin(ApplicationV2)) {
     classes: ["gaslands", "gpanel", "grace"],
     tag: "div",
     window: { title: "Gaslands TV: dirección de carrera", icon: "fa-solid fa-flag-checkered", resizable: true },
-    position: { width: 460, height: 720 },
+    position: { width: 480, height: 760 },
     actions: {
       start: once(async () => {
         if (
           !P.race().round ||
           (await confirm("Reiniciar la carrera", "Se restauran PC, munición, marcha y peligro de todos los vehículos en escena. ¿Seguir?"))
         )
-          await startRace();
+          await startRace(true);
       }),
+      newRace: once(() => exclusive(() => save(idle()))),
       stop: once(async () => {
-        if (await confirm("Terminar la carrera", "Se detiene el control de rondas. ¿Seguir?"))
-          await exclusive(() => save({ ...EMPTY, order: P.race().order, scenario: P.race().scenario }));
+        if (await confirm("Terminar la carrera", "Se detiene el control de rondas. ¿Seguir?")) await exclusive(() => save(idle()));
       }),
       pass: once(() => pass()),
       endPhase: once(async () => {
@@ -1015,12 +941,12 @@ export class RaceApp extends Panel(HandlebarsApplicationMixin(ApplicationV2)) {
       turn: async (e, t) => exclusive(() => save({ turn: t.dataset.id, active: "", due: false })),
       rival: once(() => rivalDialog()),
       up: async (e, t) => {
-        const o = [...P.race().order],
+        const o = P.race().round ? [...P.race().order] : crewOrder(),
           i = o.indexOf(t.dataset.id);
         if (i > 0) [o[i - 1], o[i]] = [o[i], o[i - 1]];
         await save({ order: o });
       },
-      votes: once(async (e, t) => spendVotes(team(t.dataset.id), t.dataset.key)),
+      votes: once((e, t) => votesMenu(team(t.dataset.id))),
       addVote: async (e, t) => {
         const a = team(t.dataset.id);
         if (a.isMine()) await upActor(a, { "system.votes": Math.max(0, a.system.votes + Number(t.dataset.v)) });
@@ -1044,10 +970,27 @@ export class RaceApp extends Panel(HandlebarsApplicationMixin(ApplicationV2)) {
         this.tab = t.dataset.tab;
         this.render();
       },
-      track: () => createTrack(),
-      gate: () => placeGate(),
-      prop: (e, t) => placeProp(t.dataset.kind),
-      surface: (e, t) => placeSurface(t.dataset.kind),
+      track: once(() => T.createTrack()),
+      map: () => T.changeMap(),
+      gate: once(() => T.placeGate()),
+      line: once((e, t) => T.lineAction[t.dataset.k](t.dataset.id)),
+      prop: (e, t) => T.placeProp(t.dataset.kind),
+      surface: (e, t) => T.placeSurface(t.dataset.kind),
+      enter: once((e, t) => T.enter([t.dataset.id], t.dataset.on !== "1")),
+      crew: once((e, t) => {
+        const L = team(t.dataset.id).vehicles;
+        return T.enter(
+          L.map((v) => v.id),
+          !L.every((v) => P.race().grid?.includes(v.id)),
+        );
+      }),
+      ahead: once((e, t) => T.advance(t.dataset.id)),
+      drawPole: once(() => T.drawPole()),
+      grid: once(() => T.placeGrid()),
+      newTeam: once(async () => {
+        const t = await Actor.implementation.create({ name: "Escudería nueva", type: "team" });
+        t?.sheet.render(true);
+      }),
       prize: once(() => S.nextPrize()),
       prepare: once(async () => {
         if (await confirm("Preparar la mesa", "Se colocarán sobre la escena los elementos que pide el escenario. ¿Seguir?"))
@@ -1084,12 +1027,30 @@ export class RaceApp extends Panel(HandlebarsApplicationMixin(ApplicationV2)) {
   async _prepareContext() {
     const r = P.race(),
       V0 = canvas.ready ? inPlay() : [],
-      order = r.order.length ? r.order : [...new Set(V0.map((v) => v.team).filter((id) => team(id)))],
+      pre = !r.round,
+      order = pre ? crewOrder() : r.order,
+      slots = pre ? T.entries() : [],
+      cols = new Set(slots.map((e) => e.team)).size,
+      track = pre || this.tab === "pista" ? T.linePanel() : [],
       sc = scenario(),
       wrecks = game.actors.filter((a) => a.type === "vehicle" && a.system.status === "siniestro");
     return {
       r,
       tab: this.tab,
+      pre,
+      track,
+      scene: canvas.ready ? canvas.scene.name : null,
+      slots: slots.map((e, i) => ({
+        name: e.a.name,
+        img: e.a.topImg,
+        color: e.a.team.system.color,
+        row: Math.floor(i / cols) + 1,
+        here: !!P.tokenFor(e.a),
+      })),
+      cols,
+      poleName: team(r.pole)?.name,
+      ready: slots.length > 0 && slots.every((e) => P.tokenFor(e.a)),
+      grouped: r.scenario.startsWith("carrera"),
       gm: game.user.isGM,
       phases: [1, 2, 3, 4, 5, 6].map((n) => ({ n, now: n === r.phase, past: n < r.phase })),
       sc,
@@ -1104,7 +1065,6 @@ export class RaceApp extends Panel(HandlebarsApplicationMixin(ApplicationV2)) {
       stuck: !!r.round && !r.active && !auto(team(r.turn)) && !eligible(r, V0, r.turn).length,
       ...S.panel(),
       setup: !!sc,
-      actions: Object.entries(S.voteActions()).map(([key, [name, cost, tip, ic]]) => ({ key, name, cost, tip, img: icon(ic) })),
       teams: order
         .map((id) => team(id))
         .filter(Boolean)
@@ -1119,6 +1079,22 @@ export class RaceApp extends Panel(HandlebarsApplicationMixin(ApplicationV2)) {
           now: r.turn === t.id && !!r.round,
           mine: t.isMine() && !auto(t),
           sponsor: t.sponsor?.name,
+          drivers: drivers(t),
+          canEnter: t.isMine(),
+          all: pre && t.vehicles.length > 0 && t.vehicles.every((v) => r.grid?.includes(v.id)),
+          garage: pre
+            ? [...t.vehicles]
+                .sort((a, b) => ((r.grid?.indexOf(a.id) ?? -1) + 1 || 99) - ((r.grid?.indexOf(b.id) ?? -1) + 1 || 99))
+                .map((a, i) => ({
+                  id: a.id,
+                  name: a.name,
+                  img: a.topImg,
+                  cat: a.build.total,
+                  on: !!r.grid?.includes(a.id),
+                  up: i > 0 && !!r.grid?.includes(a.id),
+                }))
+            : [],
+          canVote: t.isMine() && !auto(t) && r.turn === t.id && !r.active && t.system.votes > 0,
           levels: Object.entries(LEVELS).map(([id, l]) => ({ id, name: l.name, sel: auto(t) === id })),
           level: LEVELS[auto(t)]?.name,
           vehicles: [
@@ -1150,8 +1126,9 @@ export class RaceApp extends Panel(HandlebarsApplicationMixin(ApplicationV2)) {
   }
   _onRender(c, o) {
     super._onRender?.(c, o);
-    for (const e of this.element.querySelectorAll("[data-ai]"))
-      e.addEventListener("change", () => upActor(team(e.dataset.ai), { "system.ai": e.value }));
+    for (const e of this.element.querySelectorAll("[data-ai]")) e.addEventListener("change", () => assign(team(e.dataset.ai), e.value));
+    for (const e of this.element.querySelectorAll("[data-loop]"))
+      e.addEventListener("change", () => T.lineAction.loop(e.dataset.loop, e.value));
     this.element
       .querySelector("[name=scenario]")
       ?.addEventListener("change", (e) => save({ scenario: e.target.value, ...(P.race().round ? {} : { sc: {}, winner: null }) }));

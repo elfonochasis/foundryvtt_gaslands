@@ -1,5 +1,5 @@
 /** Barra de turno: a quién le toca, qué falta por resolver y el siguiente botón que pulsar. */
-import { ID, GEARS, esc } from "./config.mjs";
+import { ID, GEARS, esc, setting } from "./config.mjs";
 import { eligible } from "./rules.mjs";
 import { auto } from "./machine.mjs";
 import { LEVELS } from "./plan.mjs";
@@ -25,7 +25,33 @@ const ACT = {
   pass: () => R.pass(),
   skip: () => R.skipPending(),
   race: () => R.RaceApp.toggle(),
+  votes: (id) => R.votesMenu(game.actors.get(id)),
+  see: (id) => {
+    const o = P.tokenFor(game.actors.get(id))?.object;
+    if (!o) return;
+    o.control?.({ releaseOthers: true });
+    canvas.animatePan({ x: o.center.x, y: o.center.y, duration: 300 });
+  },
 };
+const canVote = (t) => setting("votes") && t.system.votes > 0;
+/** Los vehículos de quien mira: marcha, resistencia, peligro y si ya se activaron. */
+function garage(r) {
+  const L = r.order
+    .map(team)
+    .filter((t) => t && inCharge(t))
+    .flatMap((t) => t.vehicles.filter((v) => v.alive && P.tokenFor(v)));
+  if (!L.length || L.length > 8) return "";
+  return `<div class="tb-cars" style="--n:${Math.min(4, L.length)}" role="group" aria-label="Tus vehículos">${L.map((a) => {
+    const s = a.system,
+      lim = a.controlLimit,
+      done = r.activated.includes(a.id),
+      now = r.active === a.id;
+    return `<button type="button" data-do="see" data-id="${a.id}" class="${now ? "now" : done ? "done" : ""}" aria-label="${esc(a.name)}: ${GEARS[s.gear.value]}, ${s.hull.value} de ${s.hull.max} PC, ${s.hazards.value} de ${lim} de peligro${done ? ", ya activado" : ""}" data-tooltip="${esc(a.name)}${done ? " · ya activado en esta fase" : ""}${s.onFire ? " · en llamas" : ""}">
+      <img src="${esc(a.topImg)}" alt=""><b>${GEARS[s.gear.value]}</b><span class="cn">${esc(a.name)}</span>
+      <span class="bars"><i class="pc ${s.hull.value <= s.hull.max / 3 ? "low" : ""}" style="--v:${s.hull.max ? s.hull.value / s.hull.max : 0}"></i><em>${s.hull.value}/${s.hull.max} PC</em></span>
+      <span class="hzs">${Array.from({ length: lim }, (_, i) => `<i class="${i < s.hazards.value ? "on" : ""}"></i>`).join("")}</span></button>`;
+  }).join("")}</div>`;
+}
 let el = null,
   told = "";
 export class TurnBar {
@@ -48,11 +74,14 @@ export class TurnBar {
     let head = "",
       sub = "",
       B = [];
-    if (wait.length) {
+    if (r.sc?.waiting) {
+      head = "Mesa nueva";
+      sub = game.user.isGM ? "Recoloca la escenografía y pulsa «Mesa lista» en el chat" : "El director está recolocando la escenografía";
+    } else if (wait.length) {
       const c = wait[0],
         d = c.who.type === "team" ? c.who : c.who.actor?.team;
       head = `Falta resolver: ${c.label ?? "decisión"} de ${c.name}`;
-      sub = auto(c.who) ? `Decide la máquina (${d?.name ?? ""})` : `Decide ${d?.name ?? "la mesa"} en el chat`;
+      sub = auto(c.who) ? `Decide la máquina (${d?.name ?? ""})` : `Decide ${d?.name ?? "el director"} en el chat`;
       if (game.user.isGM && !auto(c.who)) B.push(btn("skip", "Seguir sin resolver"));
     } else if (act) {
       head = mine ? `Estás activando ${act.name}` : `${act.name} se está activando`;
@@ -65,11 +94,14 @@ export class TurnBar {
     else if (ready.length) {
       head = mine ? "¡Te toca!" : `Le toca a ${t.name}`;
       sub = mine ? "Elige qué vehículo activas" : ready.map((v) => v.a.name).join(", ");
-      if (mine) B = ready.map((v) => btn("go", `${v.a.name} · ${GEARS[v.gear]}`, v.id, "hot"));
+      if (mine) {
+        B = ready.map((v) => btn("go", `${v.a.name} · ${GEARS[v.gear]}`, v.id, "hot"));
+        if (canVote(t)) B.push(btn("votes", `Gastar votos (${t.system.votes})`, t.id));
+      }
     } else {
       head = mine ? "No tienes vehículos por activar" : `${t?.name ?? "Nadie"} no tiene vehículos por activar`;
       sub = "Puede gastar votos antes de pasar";
-      if (mine) B = [btn("race", "Gastar votos"), btn("pass", "Pasar", "", "hot")];
+      if (mine) B = [...(canVote(t) ? [btn("votes", `Gastar votos (${t.system.votes})`, t.id)] : []), btn("pass", "Pasar", "", "hot")];
     }
     if (!game.users.activeGM) sub = "Hace falta un director conectado para seguir";
     const order = r.order.map(team).filter(Boolean),
@@ -85,8 +117,9 @@ export class TurnBar {
           const left = eligible(r, R.inPlay(), o.id).length;
           return `<li class="${o.id === r.turn ? "now" : ""} ${left ? "" : "out"}" style="--c:${esc(o.system.color)}" ${o.id === r.turn ? 'aria-current="true"' : ""} data-tooltip="${esc(o.name)}: ${left} por activar${auto(o) ? ` · máquina, ${LEVELS[auto(o)].name.toLowerCase()}` : ""}${o.id === r.pole ? " · tiene la pole" : ""}">${o.id === r.pole ? '<i class="pole"></i>' : ""}${esc(o.name)} <b>${left}</b></li>`;
         })
-        .join("")}</ol></div>${B.length ? `<div class="tb-do">${B.join("")}</div>` : ""}`;
-    const focus = el?.contains(document.activeElement) && document.activeElement.dataset.do;
+        .join("")}</ol>${garage(r)}</div>${B.length ? `<div class="tb-do">${B.join("")}</div>` : ""}`;
+    const at = el?.contains(document.activeElement) && document.activeElement.dataset,
+      focus = at?.do && `[data-do="${at.do}"][data-id="${at.id}"]`;
     for (const b of box.querySelectorAll("button"))
       b.addEventListener("click", async () => {
         if (box.inert) return;
@@ -100,7 +133,7 @@ export class TurnBar {
       });
     el ? el.replaceWith(box) : document.body.append(box);
     el = box;
-    if (focus) box.querySelector(`[data-do="${focus}"]`)?.focus();
+    if (focus) box.querySelector(focus)?.focus();
     const key = `${r.round}.${r.phase}.${r.act}.${r.turn}`;
     if (mine && !act && ready.length && !wait.length && told !== key) {
       told = key;

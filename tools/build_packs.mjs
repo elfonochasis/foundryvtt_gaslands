@@ -17,7 +17,7 @@ const AB = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789",
       .slice(0, 16)
       .map((b) => AB[b % 62])
       .join("");
-const stats = { systemId: "gaslands", systemVersion: "1.5.0", coreVersion: "13.346" },
+const stats = { systemId: "gaslands", systemVersion: "1.6.0", coreVersion: "13.346" },
   P = {};
 const put = (pack, coll, key, d, sort = 0) => {
   const _id = id(`${pack}/${key}`);

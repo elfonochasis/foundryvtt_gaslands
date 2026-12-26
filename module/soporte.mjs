@@ -71,7 +71,7 @@ const TEXTOS = {
     plantilla: "**Describe el error**\n\n\n**Pasos para reproducirlo**\n1. \n2. \n\n**Qué esperabas que pasara**\n\n\n**Diagnóstico**\n",
     modulosActivos: "Módulos activos",
     modulosOmitidos: "(lista omitida por longitud: pega aquí el diagnóstico copiado)",
-    navegador: "Navegador"
+    navegador: "Navegador",
   },
   en: {
     menuNombre: "Support and other systems",
@@ -116,24 +116,23 @@ const TEXTOS = {
     plantilla: "**Describe the bug**\n\n\n**Steps to reproduce**\n1. \n2. \n\n**Expected behaviour**\n\n\n**Diagnostic**\n",
     modulosActivos: "Active modules",
     modulosOmitidos: "(list omitted for length: paste the copied diagnostic here)",
-    navegador: "Browser"
-  }
+    navegador: "Browser",
+  },
 };
 
 const idioma = () => {
   const lang = game.i18n?.lang ?? "es";
-  return TEXTOS[lang] ? lang : (lang === "ca" ? "es" : "en");
+  return TEXTOS[lang] ? lang : lang === "ca" ? "es" : "en";
 };
 
 const t = (clave, datos = {}) => TEXTOS[idioma()][clave].replace(/\{(\w+)\}/g, (_, k) => datos[k] ?? "");
 
-const escapar = texto => String(texto ?? "").replace(/[&<>"']/g, c => (
-  { "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;" }[c]
-));
+const escapar = (texto) =>
+  String(texto ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 
-const urlSegura = url => (typeof url === "string" && url.startsWith("https://") ? url : null);
+const urlSegura = (url) => (typeof url === "string" && url.startsWith("https://") ? url : null);
 
-const abrir = url => window.open(url, "_blank", "noopener");
+const abrir = (url) => window.open(url, "_blank", "noopener");
 
 const esMasNueva = (a, b) => {
   if (!a || !b) return false;
@@ -172,15 +171,15 @@ function registroErrores() {
     lista.push(linea);
     if (lista.length > MAX_ERRORES) lista.shift();
   };
-  const ruta = texto => String(texto ?? "").replace(/^.*?\/(systems|modules)\//, "$1/");
+  const ruta = (texto) => String(texto ?? "").replace(/^.*?\/(systems|modules)\//, "$1/");
   const w = globalThis.window;
   if (!w?.addEventListener) return lista; // fuera del navegador (pruebas)
-  w.addEventListener("error", ev => {
+  w.addEventListener("error", (ev) => {
     guardar(ev.message ?? ev.error?.message, ev.filename ? `${ruta(ev.filename)}:${ev.lineno}` : "");
   });
-  w.addEventListener("unhandledrejection", ev => {
+  w.addEventListener("unhandledrejection", (ev) => {
     const r = ev.reason;
-    const pila = typeof r?.stack === "string" ? r.stack.split("\n").find(l => /\/(systems|modules)\//.test(l)) : "";
+    const pila = typeof r?.stack === "string" ? r.stack.split("\n").find((l) => /\/(systems|modules)\//.test(l)) : "";
     guardar(r?.message ?? r, pila ? ruta(pila.trim()) : "");
   });
   return lista;
@@ -193,11 +192,13 @@ function leerCatalogo() {
     const control = new AbortController();
     const espera = setTimeout(() => control.abort(), 8000);
     catalogoPromesa = fetch(CATALOGO, { signal: control.signal, cache: "no-cache" })
-      .then(res => (res.ok ? res.json() : null))
-      .then(datos => (Array.isArray(datos?.paquetes) ? datos : null))
+      .then((res) => (res.ok ? res.json() : null))
+      .then((datos) => (Array.isArray(datos?.paquetes) ? datos : null))
       .catch(() => null)
       .finally(() => clearTimeout(espera));
-    catalogoPromesa.then(datos => { if (!datos) catalogoPromesa = null; });
+    catalogoPromesa.then((datos) => {
+      if (!datos) catalogoPromesa = null;
+    });
   }
   return catalogoPromesa;
 }
@@ -214,14 +215,13 @@ export function registrarSoporte({ id, tipo, titulo, repo }) {
   const version = () => paquete()?.version ?? "?";
 
   const diagnostico = ({ conModulos = true } = {}) => {
-    const lineas = [
-      `- ${titulo}: ${version()}`,
-      `- Foundry VTT: ${game.version ?? game.release?.version ?? "?"}`
-    ];
+    const lineas = [`- ${titulo}: ${version()}`, `- Foundry VTT: ${game.version ?? game.release?.version ?? "?"}`];
     if (tipo === "module") lineas.push(`- ${game.system?.title ?? game.system?.id}: ${game.system?.version}`);
     lineas.push(`- ${t("navegador")}: ${navigator.userAgent}`);
     if (conModulos) {
-      const activos = Array.from(game.modules?.values?.() ?? []).filter(m => m.active).map(m => `${m.id} ${m.version ?? ""}`.trim());
+      const activos = Array.from(game.modules?.values?.() ?? [])
+        .filter((m) => m.active)
+        .map((m) => `${m.id} ${m.version ?? ""}`.trim());
       lineas.push(`- ${t("modulosActivos")} (${activos.length}): ${activos.join(", ") || "—"}`);
     } else {
       lineas.push(`- ${t("modulosActivos")}: ${t("modulosOmitidos")}`);
@@ -245,7 +245,7 @@ export function registrarSoporte({ id, tipo, titulo, repo }) {
     return `mailto:${CORREO}?subject=${asunto}&body=${cuerpo}`;
   };
 
-  const tarjeta = p => {
+  const tarjeta = (p) => {
     const manifiesto = urlSegura(p.manifiesto);
     const enlace = urlSegura(p.repo);
     const esEste = p.id === id;
@@ -256,7 +256,7 @@ export function registrarSoporte({ id, tipo, titulo, repo }) {
       `<span class="${SECCION}__etiqueta">${escapar(tipoTexto)}</span>`,
       enUso ? `<span class="${SECCION}__etiqueta ${SECCION}__etiqueta--uso">${escapar(t("enUso"))}</span>` : "",
       instalado ? `<span class="${SECCION}__etiqueta ${SECCION}__etiqueta--uso">${escapar(t("instalado"))}</span>` : "",
-      p.version ? `<span class="${SECCION}__etiqueta">${escapar(t("ultima", { v: p.version }))}</span>` : ""
+      p.version ? `<span class="${SECCION}__etiqueta">${escapar(t("ultima", { v: p.version }))}</span>` : "",
     ].join("");
     const resumen = idioma() === "es" ? p.resumen : (p.resumen_en ?? p.resumen);
     const esHerramienta = p.tipo === "herramienta";
@@ -266,7 +266,7 @@ export function registrarSoporte({ id, tipo, titulo, repo }) {
         : "",
       enlace
         ? `<button type="button" data-action="enlace" data-url="${escapar(esHerramienta ? `${enlace}/releases/latest` : enlace)}"><i class="fa-solid ${esHerramienta ? "fa-download" : "fa-arrow-up-right-from-square"}"></i> ${escapar(esHerramienta ? t("descargar") : t("ver"))}</button>`
-        : ""
+        : "",
     ].join("");
     return `
       <li class="${SECCION}__tarjeta${enUso ? ` ${SECCION}__tarjeta--uso` : ""}">
@@ -292,7 +292,9 @@ export function registrarSoporte({ id, tipo, titulo, repo }) {
         verIssues: () => abrir(`${repo}/issues`),
         correo: () => abrir(urlCorreo()),
         copiar: (_ev, boton) => copiar(`${titulo} v${version()}\n${diagnostico()}`, boton),
-        pestana: function (_ev, boton) { this.mostrar(boton.dataset.pestana); },
+        pestana: function (_ev, boton) {
+          this.mostrar(boton.dataset.pestana);
+        },
         recopilatorio: () => abrir(RECOPILATORIO),
         kofi: () => abrir(KOFI),
         enlace: (_ev, boton) => {
@@ -303,8 +305,8 @@ export function registrarSoporte({ id, tipo, titulo, repo }) {
           const url = urlSegura(boton.dataset.url);
           if (!url) return;
           await copiar(url, boton);
-        }
-      }
+        },
+      },
     };
 
     get title() {
@@ -377,19 +379,23 @@ export function registrarSoporte({ id, tipo, titulo, repo }) {
         lista.innerHTML = `<li class="${SECCION}__ayuda">${escapar(t("sinCatalogo"))}</li>`;
         return;
       }
-      const propio = datos.paquetes.find(p => p.id === id);
+      const propio = datos.paquetes.find((p) => p.id === id);
       const aviso = raiz.querySelector("[data-aviso]");
       if (aviso && propio?.version) {
         const nueva = esMasNueva(propio.version, version());
         aviso.textContent = nueva ? t("nueva", { v: propio.version }) : t("alDia");
         aviso.classList.toggle(`${SECCION}__aviso--nueva`, nueva);
       }
-      const orden = p => (p.tipo === "module" ? 1 : 0);
-      lista.innerHTML = datos.paquetes.filter(p => p.id !== id).sort((a, b) => orden(a) - orden(b)).map(tarjeta).join("");
+      const orden = (p) => (p.tipo === "module" ? 1 : 0);
+      lista.innerHTML = datos.paquetes
+        .filter((p) => p.id !== id)
+        .sort((a, b) => orden(a) - orden(b))
+        .map(tarjeta)
+        .join("");
     }
   }
 
-  const abrirVentana = pestana => new SoporteApp({ pestana }).render({ force: true });
+  const abrirVentana = (pestana) => new SoporteApp({ pestana }).render({ force: true });
 
   Hooks.once("init", () => {
     insertarEstilos();
@@ -400,7 +406,7 @@ export function registrarSoporte({ id, tipo, titulo, repo }) {
       hint: t("menuAyuda"),
       icon: "fa-solid fa-life-ring",
       type: SoporteApp,
-      restricted: false
+      restricted: false,
     });
   });
 
@@ -434,27 +440,27 @@ export function registrarSoporte({ id, tipo, titulo, repo }) {
     };
 
     if (!seccion.querySelector(`[data-paquete="${id}"]`)) {
-      const boton = crearBoton("paquete",
-        `<i class="fa-solid fa-bug"></i> ${escapar(t("informar"))}: ${escapar(titulo)}`,
-        () => abrirVentana("error"));
+      const boton = crearBoton("paquete", `<i class="fa-solid fa-bug"></i> ${escapar(t("informar"))}: ${escapar(titulo)}`, () =>
+        abrirVentana("error"),
+      );
       const primerComun = seccion.querySelector("[data-recopilatorio], [data-kofi]");
       if (primerComun) primerComun.before(boton);
       else seccion.append(boton);
     }
 
     if (!seccion.querySelector("[data-recopilatorio]")) {
-      const boton = crearBoton("recopilatorio",
-        `<i class="fa-solid fa-dice-d20"></i> ${escapar(t("otrosTitulo"))}`,
-        () => abrirVentana("otros"));
+      const boton = crearBoton("recopilatorio", `<i class="fa-solid fa-dice-d20"></i> ${escapar(t("otrosTitulo"))}`, () =>
+        abrirVentana("otros"),
+      );
       const kofi = seccion.querySelector("[data-kofi]");
       if (kofi) kofi.before(boton);
       else seccion.append(boton);
     }
 
     if (!seccion.querySelector("[data-kofi]")) {
-      seccion.append(crearBoton("kofi",
-        `<i class="fa-solid fa-mug-hot"></i> ${escapar(t("kofi"))}`,
-        () => abrir(KOFI), `${SECCION}__kofi`));
+      seccion.append(
+        crearBoton("kofi", `<i class="fa-solid fa-mug-hot"></i> ${escapar(t("kofi"))}`, () => abrir(KOFI), `${SECCION}__kofi`),
+      );
     }
   });
 }

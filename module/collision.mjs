@@ -5,6 +5,7 @@ import { smashDice, orientation, countHits } from "./rules.mjs";
 import { MOVES, TEMPLATES } from "./data/templates.mjs";
 import { upActor, upItem, asGM } from "./socket.mjs";
 import { d6, post, patch, notice, registerCard, shell, btn, docOf, attackDice, evadeDice, choose } from "./chat.mjs";
+import { fx } from "./fx.mjs";
 import * as V from "./canvas.mjs";
 import * as P from "./play.mjs";
 import { evadeRoll } from "./attack.mjs";
@@ -69,6 +70,9 @@ export async function postCollision(aDoc, bId, { control = false, ball = false, 
       return;
     }
   }
+  const c = V.poseOf(aDoc),
+    c2 = V.poseOf(hit);
+  fx("crash", { at: [(c.x + c2.x) / 2, (c.y + c2.y) / 2] });
   autoReact(s);
   const m = await post("colision", s, { actor: a });
   if (s.ra && s.rb) await resolve(m, s);

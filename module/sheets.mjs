@@ -7,6 +7,7 @@ import { LEVELS } from "./plan.mjs";
 import * as V from "./canvas.mjs";
 import * as P from "./play.mjs";
 import * as R from "./race.mjs";
+import { enter } from "./track.mjs";
 import { ManeuverApp, undoMove } from "./maneuver.mjs";
 import { AttackApp } from "./attack.mjs";
 import { voteActions } from "./scenario.mjs";
@@ -398,6 +399,15 @@ export class TeamSheet extends GasSheet {
       loot: once(async function () {
         return loot(this.document);
       }),
+      enter: once(async function () {
+        const L = this.document.vehicles;
+        if (!L.length) return ui.notifications.warn("Compra antes algún vehículo.");
+        await enter(
+          L.map((v) => v.id),
+          !L.every((v) => P.race().grid?.includes(v.id)),
+        );
+        this.render();
+      }),
       deploy: once(async function () {
         return deploy(this.document);
       }),
@@ -428,6 +438,9 @@ export class TeamSheet extends GasSheet {
       editable: this.isEditable,
       build: b,
       left: s.limit - b.cost,
+      gm: game.user.isGM,
+      drivers: R.drivers(a),
+      entered: a.vehicles.length > 0 && a.vehicles.every((v) => P.race().grid?.includes(v.id)),
       levels: Object.entries(LEVELS).map(([id, l]) => ({ id, name: l.name, sel: s.ai === id })),
       over: b.cost > s.limit,
       sponsor: sp,
@@ -480,6 +493,10 @@ export class TeamSheet extends GasSheet {
   }
   _onRender(c, o) {
     super._onRender?.(c, o);
+    this.element.querySelector("[data-ai]")?.addEventListener("change", (e) => {
+      e.stopPropagation();
+      R.assign(this.document, e.target.value);
+    });
     this.element.style.setProperty("--team", this.document.system.color);
   }
   async _onDropActor(ev, actor) {

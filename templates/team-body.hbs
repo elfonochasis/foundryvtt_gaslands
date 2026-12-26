@@ -1,7 +1,7 @@
 <div class="gscroll">
 {{#if (eq tab "garaje")}}
   {{#if build.issues.length}}<div class="gwarn"><b>La escudería no cumple</b><ul>{{#each build.issues}}<li>{{this}}</li>{{/each}}</ul></div>{{/if}}
-  <div class="gbtns shopbtns"><button type="button" data-action="buy">Comprar vehículo</button><button type="button" data-action="deploy">Desplegar en pista</button><button type="button" data-action="print">Enseñar en el chat</button></div>
+  <div class="gbtns shopbtns"><button type="button" data-action="buy">Comprar vehículo</button><button type="button" data-action="enter" class="{{#if entered}}on{{/if}}">{{#if entered}}Quitar de la carrera{{else}}Apuntar a la carrera{{/if}}</button><button type="button" data-action="deploy">Desplegar a mano</button><button type="button" data-action="print">Enseñar en el chat</button></div>
   <ul class="garage">
   {{#each vehicles}}
     <li data-id="{{id}}" class="{{#if dead}}dead{{/if}}"><button type="button" data-action="openV" class="plain gcar" aria-label="Abrir {{name}}"><img src="{{img}}" alt=""></button>
@@ -11,7 +11,7 @@
   </ul>
   <div class="slotbar {{#if over}}over{{/if}}"><span>Bidones libres</span><b>{{left}}</b></div>
   <h3 class="gh">Quién la lleva</h3>
-  <div class="gform"><label class="wide">Al volante<select name="system.ai"><option value="">Una persona</option>{{#each levels}}<option value="{{id}}" {{gsel sel}}>La máquina: {{name}}</option>{{/each}}</select></label></div>
+  <div class="gform"><label class="wide">Al volante{{#if gm}}<select data-ai="{{a.id}}" aria-label="Quién la lleva"><option value="">Director</option>{{#if drivers}}<optgroup label="Jugadores">{{#each drivers}}<option value="{{id}}" {{gsel sel}}>{{name}}</option>{{/each}}</optgroup>{{/if}}<optgroup label="Máquina">{{#each levels}}<option value="ai:{{id}}" {{gsel sel}}>{{name}}</option>{{/each}}</optgroup></select>{{else}}<select name="system.ai"><option value="">Una persona</option>{{#each levels}}<option value="{{id}}" {{gsel sel}}>La máquina: {{name}}</option>{{/each}}</select>{{/if}}</label></div>
   <h3 class="gh">Color de equipo</h3>
   <div class="swatches">{{#each colors}}<button type="button" data-action="color" data-c="{{c}}" class="{{#if on}}on{{/if}}" style="--c:{{c}}" aria-label="{{c}}"></button>{{/each}}<input type="color" name="system.color" value="{{s.color}}" aria-label="Otro color"><button type="button" data-action="tint" class="txt">Pintar los vehículos</button></div>
   <h3 class="gh">Compartir</h3><div class="gbtns"><button type="button" data-action="export">Exportar a archivo</button><button type="button" data-action="import">Importar de archivo</button></div>

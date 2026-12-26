@@ -4,6 +4,7 @@ import * as G from "./geometry.mjs";
 import { EXPLOSION, clockwise } from "./rules.mjs";
 import { upActor, upItem, asGM } from "./socket.mjs";
 import { d6, die, post, patch, notice, registerCard, shell, btn, docOf, choose } from "./chat.mjs";
+import { fx } from "./fx.mjs";
 import * as V from "./canvas.mjs";
 import { postAttack, spawnProp } from "./attack.mjs";
 import { postCollision } from "./collision.mjs";
@@ -31,6 +32,8 @@ export async function addVotes(team, n, why, { force = false } = {}) {
   const vp = n > 0 && race().scenario === "directo" && race().round && S.onScreen(team);
   if (vp) u["system.vp"] = team.system.vp + n; // p. 133: cuota de pantalla
   await upActor(team, u);
+  const car = canvas.ready && V.vehicleTokens().find((t) => t.actor.system.teamId === team.id);
+  if (car) V.floatText(car, `${n > 0 ? "+" : ""}${n} ${Math.abs(n) === 1 ? "voto" : "votos"}`, "#5cc8ff");
   await notice(
     `${team.name}: ${n > 0 ? "+" : ""}${n} ${Math.abs(n) === 1 ? "voto" : "votos"}`,
     `${esc(why)}${vp ? ` · también +${n} PV (lleva ${team.system.vp})` : ""}`,
@@ -119,6 +122,8 @@ async function destroyProp(doc, by) {
 }
 /** Explosión: ataque con Onda expansiva contra todo vehículo a alcance medio (pp. 44 y 87). */
 export async function blast(doc, weight, label, { fire = false } = {}) {
+  const c = V.poseOf(doc);
+  fx("boom", { at: [c.x, c.y], size: weight });
   const box = V.boxOf(doc),
     hit = V.vehicleTokens().filter((t) => t.id !== doc.id && G.gap(box, V.boxOf(t)) <= G.RANGE_MM.medio);
   for (const t of hit)
@@ -742,20 +747,14 @@ export async function jump(doc) {
 /** Cruce de metas volantes en orden y dirección (p. 127). */
 export async function gates(doc, path) {
   const a = doc.actor,
-    G0 = V.surfaces().filter((s) => s.def.gate),
+    G0 = V.circuit(),
     { w, l } = V.sizeOf(doc);
   if (!G0.length) return;
-  const n = crossed(
-    G0.map((g) => g.flags),
-    a.system.gates,
-    path,
-    l,
-    w,
-  );
+  const n = crossed(G0, a.system.gates, path, l, w);
   if (n === a.system.gates) return;
   const first = !game.actors.some((x) => x.type === "vehicle" && x.id !== a.id && x.system.gates >= n);
   await upActor(a, { "system.gates": n });
-  const last = Math.max(...G0.map((g) => g.flags.gate)),
+  const last = G0.at(-1).gate,
     win = n >= last && !a.flying;
   await notice(
     win ? `¡${a.name} cruza la línea de meta!` : `${a.name} cruza la meta volante ${n}`,

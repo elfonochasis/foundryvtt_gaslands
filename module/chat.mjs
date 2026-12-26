@@ -15,12 +15,35 @@ export const docOf = (uuid) => {
     return null;
   }
 };
+/* Mientras ruedan dados 3D en alguna pantalla, la carrera espera: nada se resuelve con la tirada a medias. */
+const MAX_ROLL = 8000,
+  ROLLING = new Map();
+const mark = ({ id, on }) => (on ? ROLLING.set(id, Date.now() + MAX_ROLL) : ROLLING.delete(id));
+export const rolling = () => {
+  for (const [id, end] of ROLLING) if (end < Date.now()) ROLLING.delete(id);
+  return ROLLING.size > 0;
+};
+export const registerDice = () => game.socket.on(`system.${ID}`, (m) => m.dice && mark(m.dice));
+/** Enseña la tirada con Dice So Nice y espera a que los dados se paren, salvo que la mesa prefiera verlo todo al momento. */
+async function throwDice(r) {
+  const show = Promise.resolve(game.dice3d.showForRoll(r, game.user, true, null, false)).catch(() => {}),
+    now = "dice-so-nice.immediatelyDisplayChatMessages";
+  if (document.hidden || (game.settings.settings.has(now) && game.settings.get(...now.split(".")))) return;
+  const tell = (d) => {
+    mark(d);
+    game.socket.emit(`system.${ID}`, { dice: d });
+  };
+  const id = foundry.utils.randomID();
+  tell({ id, on: true });
+  await Promise.race([show, new Promise((ok) => setTimeout(ok, MAX_ROLL))]);
+  tell({ id, on: false });
+}
 /** Tira n dados de 6 y devuelve sus caras. */
 export async function d6(n, look = "") {
   if (n <= 0) return [];
   const r = await new Roll(`${Math.min(60, n)}${look === "derrape" ? "dk" : "d6"}`).evaluate();
   if (DSN[look]) for (const t of r.dice) t.options.appearance = { colorset: DSN[look] };
-  if (game.dice3d) game.dice3d.showForRoll(r, game.user, true, null, false).catch?.(() => {});
+  if (game.dice3d) await throwDice(r);
   else foundry.audio?.AudioHelper?.play?.({ src: CONFIG.sounds.dice, volume: 0.6, autoplay: true, loop: false }, true);
   return r.dice[0].results.map((x) => x.result);
 }

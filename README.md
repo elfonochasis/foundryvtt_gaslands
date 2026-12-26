@@ -19,7 +19,7 @@ https://github.com/elfonochasis/foundryvtt_gaslands/releases/latest/download/sys
 ## Primera partida
 
 1. Abre la **dirección de carrera** (`Mayús + G`). La pestaña *Preparar* lleva los pasos en orden.
-2. **La pista**: *Nueva pista* crea la escena a escala (1 casilla = 1 cm) vacía, con tu propio mapa o con uno de los dos circuitos de ejemplo del manual (p. 125) ya montado. Las líneas de salida, metas volantes y meta se añaden, mueven, reordenan y quitan desde la lista; también puedes arrastrarlas con la herramienta de dibujo. *Cambiar el mapa* pone otra imagen en la escena abierta.
+2. **La pista**: *Nueva pista* crea la escena a escala (1 casilla = 1 cm) vacía, con tu propio mapa o con uno de los dos circuitos de ejemplo del manual (p. 125) ya montado. Las líneas de salida, metas volantes y meta se añaden, mueven, reordenan y quitan desde la lista; también puedes arrastrarlas con la herramienta de dibujo. *Cambiar el mapa* pone otra imagen en la escena abierta. *Ajustar la escala* pone cualquier mapa a la medida de las plantillas (1 casilla = 1 cm).
 3. **Quién corre**: crea una **Escudería** por jugador, elige quién la lleva (jugador, director o máquina) y marca los vehículos que compiten. Cada jugador puede apuntar los suyos desde este panel o desde su hoja. Los vehículos se compran en la hoja de escudería y se equipan en su pestaña *Taller*.
 4. **Parrilla de salida**: *Colocar en la pista* los ordena por turnos desde la pole, en filas tan anchas como el número de jugadores (p. 126). Después, **¡Arrancar motores!**
 
@@ -32,7 +32,7 @@ https://github.com/elfonochasis/foundryvtt_gaslands/releases/latest/download/sys
 | `Mayús + Z` | Deshacer el movimiento |
 | `Mayús + G` | Dirección de carrera |
 
-El botón «Tirar dados de derrape» de los controles de fichas (o `/r 3dk` en el chat) usa las caras del manual: peligro, trompo, patinazo y cambio. Con Dice So Nice los dados de derrape son negros, los de ataque rojos y los de evasión azules.
+El botón «Tirar dados de derrape» de los controles de fichas (o `/r 3dk` en el chat) usa las caras del manual: peligro, trompo, patinazo y cambio. Con Dice So Nice los dados de derrape son negros, los de ataque rojos y los de evasión azules. El resultado aparece cuando los dados se paran; si prefieres verlo al momento, activa «mostrar los mensajes de inmediato» en Dice So Nice.
 
 ## Qué automatiza
 

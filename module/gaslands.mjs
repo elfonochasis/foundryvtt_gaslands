@@ -2,7 +2,7 @@ import { ID, icon, CATALOG as C, TEAM_COLORS } from "./config.mjs";
 import * as D from "./data-models.mjs";
 import { GasActor, GasItem } from "./documents.mjs";
 import { registerSocket } from "./socket.mjs";
-import { registerChatHooks, skidRoll, askNumber } from "./chat.mjs";
+import { registerChatHooks, skidRoll, askNumber, registerDice } from "./chat.mjs";
 import * as V from "./canvas.mjs";
 import * as P from "./play.mjs";
 import * as T from "./track.mjs";
@@ -238,6 +238,7 @@ Hooks.once("ready", () => {
     Promise.all([migrateImages(), T.repairMaps()]).catch((e) => console.error("Gaslands |", e));
   registerSocket();
   registerFx();
+  registerDice();
   if (game.settings.get(ID, "openRace")) new R.RaceApp().render(true);
   if (game.user.isGM && !game.actors.some((a) => a.type === "team"))
     ui.notifications.info("Gaslands: crea un actor de tipo «Escudería» por jugador y una pista desde la dirección de carrera (Mayús + G).");
@@ -246,7 +247,6 @@ Hooks.once("diceSoNiceReady", (d) => {
   d.addSystem({ id: ID, name: "Gaslands: Repostado" }, "preferred");
   const f = (n) => `systems/${ID}/assets/dados/${n.slice(5)}.png`,
     img = FACE.slice(1).map(f);
-  d.addDicePreset({ type: "dk", labels: img, bumpMaps: img, system: ID }, "d6");
   const set = (name, description, background, edge) =>
     d.addColorset(
       {
@@ -266,6 +266,8 @@ Hooks.once("diceSoNiceReady", (d) => {
   set("gas-derrape", "Dados de derrape", "#17191b", "#17191b");
   set("gas-ataque", "Dados de ataque", "#c4161c", "#c4161c");
   set("gas-evasion", "Dados de evasión", "#004a7c", "#004a7c");
+  // con color propio: los símbolos son blancos y no se verían sobre los dados claros de un jugador
+  d.addDicePreset({ type: "dk", labels: img, bumpMaps: img, colorset: "gas-derrape", system: ID }, "d6");
 });
 Hooks.on("getSceneControlButtons", (c) => {
   const tools = {
@@ -310,8 +312,8 @@ Hooks.on("renderTokenHUD", (hud, html) => {
 Hooks.on("drawToken", V.drawBadge);
 for (const h of ["drawDrawing", "refreshDrawing"]) Hooks.on(h, V.paintLine);
 const firstGM = () => game.users.activeGM?.id === game.user.id;
-Hooks.on("updateDrawing", (d, c) => {
-  if (firstGM() && ("x" in c || "y" in c || "rotation" in c || "shape" in c)) T.followLine(d);
+Hooks.on("updateDrawing", (d, c, o) => {
+  if (firstGM() && !o?.[ID]?.fit && ("x" in c || "y" in c || "rotation" in c || "shape" in c)) T.followLine(d);
 });
 Hooks.on("deleteDrawing", (d) => firstGM() && T.followLine(d, true));
 for (const h of ["createDrawing", "updateDrawing", "deleteDrawing"])

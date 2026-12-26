@@ -62,7 +62,7 @@ const HANDLERS = {
 };
 export function registerSocket() {
   game.socket.on(`system.${ID}`, async (m) => {
-    if (m.fx) return;
+    if (m.fx || m.dice) return;
     if (m.reply) {
       if (m.to === game.user.id) {
         wait.get(m.reply)?.(m.result);

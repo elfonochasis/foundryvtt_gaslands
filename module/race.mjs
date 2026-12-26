@@ -4,7 +4,7 @@ import * as G from "./geometry.mjs";
 import { eligible, nextTurn, clockwise } from "./rules.mjs";
 import { SCENARIOS, RANDOM } from "./data/scenarios.mjs";
 import { upActor, upItem, asGM } from "./socket.mjs";
-import { d6, notice, choose, confirm, docOf, post, patch, registerCard, shell, btn } from "./chat.mjs";
+import { d6, rolling, notice, choose, confirm, docOf, post, patch, registerCard, shell, btn } from "./chat.mjs";
 import * as V from "./canvas.mjs";
 import * as P from "./play.mjs";
 import { postAttack, mustAsk } from "./attack.mjs";
@@ -215,6 +215,7 @@ export async function exclusive(fn) {
 }
 /** Un paso de la carrera. Devuelve true si ha cambiado algo. */
 async function next() {
+  while (rolling()) await new Promise((ok) => setTimeout(ok, 100));
   if (halted() || !canvas.ready || P.race().sc?.waiting) return false;
   const empty = !inPlay().some((v) => v.active && team(v.team));
   if (empty && !wiped()) return false; // se está mirando otra escena
@@ -972,6 +973,7 @@ export class RaceApp extends Panel(HandlebarsApplicationMixin(ApplicationV2)) {
       },
       track: once(() => T.createTrack()),
       map: () => T.changeMap(),
+      fit: once(() => T.fitTable()),
       gate: once(() => T.placeGate()),
       line: once((e, t) => T.lineAction[t.dataset.k](t.dataset.id)),
       prop: (e, t) => T.placeProp(t.dataset.kind),
@@ -1040,6 +1042,7 @@ export class RaceApp extends Panel(HandlebarsApplicationMixin(ApplicationV2)) {
       pre,
       track,
       scene: canvas.ready ? canvas.scene.name : null,
+      table: canvas.ready ? T.tableSize() : null,
       slots: slots.map((e, i) => ({
         name: e.a.name,
         img: e.a.topImg,

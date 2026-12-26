@@ -12,7 +12,11 @@ import { arrange } from "./rules.mjs";
 const team = (id) => game.actors.get(id),
   save = (data) => asGM("race", { data }),
   YERMO = `systems/${ID}/assets/ui/yermo.webp`,
-  EARTH = "#6b5f4e";
+  EARTH = "#6b5f4e",
+  // 10 mm por casilla de 50 px: 1 cm en la mesa = 1 casilla
+  GRID = { type: 0, size: 50, distance: 10, units: "mm" },
+  PX = 5,
+  size = (cm) => Math.max(40, Math.min(300, cm || 120));
 
 /* ───── Mapas ───── */
 /** Foundry 14 guarda el fondo en el nivel de la escena y descarta sin avisar el formato de la 13. */
@@ -126,23 +130,15 @@ export async function createTrack() {
     ],
   });
   if (!r?.w) return;
-  const size = (v) => Math.max(40, Math.min(300, v || 120));
-  let w = size(r.w),
-    h = size(r.h);
-  if (r.c) w = h = 120;
-  else if (r.src) {
-    const t = await foundry.canvas.loadTexture(r.src);
-    if (!t) return ui.notifications.error("No se puede abrir esa imagen.");
-    h = size(Math.round((w * t.height) / t.width));
-  }
-  // 10 mm por casilla de 50 px: 1 cm en la mesa = 1 casilla
+  const w = r.c ? 120 : size(r.w),
+    h = r.c ? 120 : await heightFor(r.src, w, r.h || 120);
   const s = await Scene.implementation.create({
     name: r.n,
     width: w * 50,
     height: h * 50,
     padding: 0,
     ...background(r.src || YERMO),
-    grid: { type: 0, size: 50, distance: 10, units: "mm", alpha: 0 },
+    grid: { ...GRID, alpha: 0 },
     tokenVision: false,
     fog: LEVEL() ? { mode: 0 } : { exploration: false },
     environment: { globalLight: { enabled: true } },
@@ -156,11 +152,76 @@ async function buildCircuit(c) {
   for (const [x, y, a] of c.walls) await spawnProp("barrera", { x, y, a: a + 90 });
   for (const [x, y] of c.rocks) await spawnProp("roca", { x, y, a: 90 });
 }
+/** Medida de la mesa en cm. */
+export const tableSize = () => {
+  const { x0, y0, x1, y1 } = V.tableRect();
+  return { w: Math.round((x1 - x0) / 10), h: Math.round((y1 - y0) / 10) };
+};
+/** Alto de la mesa para un ancho, respetando la proporción del mapa. */
+async function heightFor(src, w, fallback) {
+  const t = src && (await foundry.canvas.loadTexture(src).catch(() => null));
+  return size(Math.round(t ? (w * t.height) / t.width : fallback));
+}
 /** Cambia el mapa de la escena que se está viendo. */
 export function changeMap() {
   if (!canvas.ready) return ui.notifications.warn("Abre una escena.");
   const Picker = foundry.applications.apps.FilePicker.implementation;
-  return new Picker({ type: "imagevideo", current: mapOf(canvas.scene) ?? "", callback: (src) => setMap(canvas.scene, src) }).browse();
+  return new Picker({
+    type: "imagevideo",
+    current: mapOf(canvas.scene) ?? "",
+    callback: async (src) => {
+      await setMap(canvas.scene, src);
+      await rescale(tableSize().w, src);
+    },
+  }).browse();
+}
+/** Pone un mapa cualquiera a la escala de las plantillas: 1 casilla = 1 cm. */
+export async function fitTable() {
+  if (!canvas.ready) return ui.notifications.warn("Abre una escena.");
+  const w = await askNumber("Ajustar la escala", {
+    min: 40,
+    max: 300,
+    value: size(tableSize().w),
+    text: "¿Cuántos centímetros de mesa representa el ancho del mapa? Un coche mide 3 × 6 cm y una Recta Larga, 18. El manual juega «Autopistas salvajes» en 120 × 120 cm. Lo que ya esté colocado conserva su sitio en el mapa.",
+  });
+  if (w) await rescale(size(w), mapOf(canvas.scene));
+}
+/** Cambia las medidas de la mesa; vehículos, escenografía y líneas guardan su tamaño real y su sitio relativo. */
+async function rescale(w, src) {
+  const scene = canvas.scene,
+    T = V.tableRect(),
+    now = tableSize(),
+    h = await heightFor(src, w, (w * now.h) / now.w),
+    go = ([x, y]) => [((x - T.x0) / (T.x1 - T.x0)) * w * 10, ((y - T.y0) / (T.y1 - T.y0)) * h * 10],
+    opt = { animate: false, [ID]: { fit: true } },
+    home = {},
+    draws = V.surfaces().map((s) => {
+      const c = s.poly.slice(0, 4).reduce((o, p) => [o[0] + p[0] / 4, o[1] + p[1] / 4], [0, 0]),
+        q = go(c);
+      if (s.def.gate) home[s.id] = posts({ x: q[0], y: q[1], a: s.flags.dir });
+      return {
+        _id: s.id,
+        ...V.shapeData(
+          s.poly.map(([x, y]) => [x - c[0] + q[0], y - c[1] + q[1]]),
+          PX,
+        ),
+        rotation: 0,
+        ...(s.def.gate ? { [`flags.${ID}.dir`]: s.flags.dir } : {}),
+      };
+    }),
+    toks = scene.tokens
+      .filter((t) => t.actor?.system.size)
+      .map((t) => {
+        const p = V.poseOf(t),
+          z = V.sizeOf(t),
+          [x, y] = go([p.x, p.y]),
+          { x: px, y: py } = home[t.flags?.[ID]?.line]?.[t.flags[ID].end] ?? { x, y },
+          d = { width: Math.round((z.w / 10) * 2) / 2, height: Math.round((z.l / 10) * 2) / 2 };
+        return { _id: t.id, ...d, x: Math.round(px * PX - (d.width * 50) / 2), y: Math.round(py * PX - (d.height * 50) / 2) };
+      });
+  await scene.update({ width: w * 50, height: h * 50, padding: 0, grid: GRID });
+  if (draws.length) await scene.updateEmbeddedDocuments("Drawing", draws, opt);
+  if (toks.length) await scene.updateEmbeddedDocuments("Token", toks, opt);
 }
 
 /* ───── Líneas de salida, metas volantes y meta ───── */

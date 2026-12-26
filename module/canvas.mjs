@@ -242,9 +242,8 @@ export const circuit = () => {
   return s?.loop && L.length > 1 ? [...L, { ...s, gate: L.at(-1).gate + 1, dir: G.norm(s.dir + (s.loop < 0 ? 180 : 0)) }] : L;
 };
 /** Posición y forma de un dibujo a partir de un polígono en mm. */
-export const shapeData = (poly) => {
-  const k = pxmm(),
-    px = poly.map(([x, y]) => [x * k, y * k]),
+export const shapeData = (poly, k = pxmm()) => {
+  const px = poly.map(([x, y]) => [x * k, y * k]),
     [x0, y0, x1, y1] = G.bounds(px);
   return {
     x: Math.round(x0),

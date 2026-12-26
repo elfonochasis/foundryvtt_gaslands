@@ -7,7 +7,7 @@ import * as S from "./scenario.mjs";
 import * as R from "./race.mjs";
 import { ManeuverApp } from "./maneuver.mjs";
 import { AttackApp } from "./attack.mjs";
-import { docOf, cardAction } from "./chat.mjs";
+import { docOf, cardAction, rolling } from "./chat.mjs";
 import { asGM } from "./socket.mjs";
 import { auto, brain } from "./machine.mjs";
 import { goalSides } from "./scenario-rules.mjs";
@@ -98,6 +98,10 @@ class Stop extends Error {}
 async function clear() {
   for (;;) {
     if (R.halted()) throw new Stop();
+    if (rolling()) {
+      await sleep(100);
+      continue;
+    }
     if (await answer()) continue;
     if (!R.pending().length) {
       await sleep(250); // el daño de una tarjeta recién cerrada aún puede abrir otra

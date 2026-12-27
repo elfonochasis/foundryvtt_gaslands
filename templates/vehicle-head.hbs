@@ -1,23 +1,28 @@
 <div class="gfixed">
 <header class="vcard">
-  <div class="vphoto"><button type="button" class="plain" data-action="img" data-tooltip="Cambiar el retrato" aria-label="Cambiar el retrato"><img src="{{a.img}}" alt=""></button><button type="button" class="plain vtop" data-action="img" data-token="1" data-tooltip="Cambiar la imagen de la ficha" aria-label="Cambiar la imagen de la ficha"><img src="{{a.topImg}}" alt=""></button></div>
+  <div class="vname"><input name="name" value="{{a.name}}" aria-label="Nombre" {{gdis editable}}><span class="weight {{#if weightOdd}}odd{{/if}}">Peso {{weight}}</span></div>
+  <div class="plano">
+    <svg viewBox="0 0 200 260" aria-hidden="true">{{#each plan.arcs}}<path class="{{#if on}}on{{/if}}" d="{{d}}"/>{{/each}}</svg>
+    <button type="button" class="plain vtop" data-action="img" data-token="1" data-tooltip="Cambiar la imagen de la ficha" aria-label="Cambiar la imagen de la ficha" style="--w:{{plan.w}}%;--l:{{plan.l}}%"><img src="{{a.topImg}}" alt=""></button>
+    {{#each plan.mounts}}<ul class="pl {{k}}" aria-label="{{label}}">{{#each list}}<li data-tooltip="{{tip}}"><img src="{{img}}" alt="{{name}}"></li>{{/each}}</ul>{{/each}}
+    {{#if dead}}<div class="stamp">{{status}}</div>{{/if}}
+  </div>
   <div class="vid">
-    <div class="vname"><input name="name" value="{{a.name}}" aria-label="Nombre" {{gdis editable}}><span class="weight {{#if weightOdd}}odd{{/if}}">Peso {{weight}}</span></div>
     <div class="vsub">
       <select data-category aria-label="Categoría" {{gdis editable}}>{{#each cats}}<option value="{{slug}}" {{gsel sel}}>{{name}}</option>{{/each}}</select>
-      {{#if team}}<button type="button" class="plain crew" data-action="team">{{team.name}}</button>{{else}}<span class="crew none">Sin escudería</span>{{/if}}
       {{#if now}}<span class="live">En pista</span>{{/if}}
+      {{#if team}}<button type="button" class="plain crew" data-action="team">{{team.name}}</button>{{else}}<span class="crew none">Sin escudería</span>{{/if}}
+      <label class="driver">Piloto <input name="system.driver" value="{{s.driver}}" placeholder="Nombre artístico" {{gdis editable}}></label>
     </div>
-    <label class="driver">Piloto <input name="system.driver" value="{{s.driver}}" placeholder="Nombre artístico" {{gdis editable}}></label>
-    <div class="vstat"><span>Maniobra: <b>{{s.handling}}</b></span><span>Tripulación: <b>{{crew}}{{#unless (eq crew crewMax)}}/{{crewMax}}{{/unless}}</b></span><span class="{{#if build.issues.length}}bad{{/if}}" data-tooltip="Coste total del vehículo">Bidones: <b>{{build.total}}</b></span></div>
+    <div class="vphoto"><button type="button" class="plain" data-action="img" data-tooltip="Cambiar el retrato" aria-label="Cambiar el retrato"><img src="{{a.img}}" alt=""></button></div>
   </div>
-  {{#if dead}}<div class="stamp">{{status}}</div>{{/if}}
+  <section class="gauges">
+    <div class="gbox hullbox"><h4>Carrocería <em>{{s.hull.value}}<small>/{{s.hull.max}}</small></em></h4><div class="hull" style="--cols:{{hullCols}}">{{#each hullDots}}<button type="button" data-action="hull" data-n="{{n}}" class="{{#if on}}on{{/if}}" aria-label="PC {{n}}"></button>{{/each}}</div></div>
+    <div class="gbox hazbox"><h4>Peligro <em>{{s.hazards.value}}<small>/{{lim}}</small></em></h4><div class="haz">{{#each hazDots}}<button type="button" data-action="hazard" data-n="{{n}}" class="{{#if on}}on{{/if}} {{#if last}}last{{/if}}" aria-label="Peligro {{n}}">!</button>{{/each}}</div></div>
+    <div class="gbox gearbox"><h4>Marcha <em>{{s.gear.value}}<small>/{{s.gear.max}}</small></em></h4><div class="gears">{{#each gears}}<button type="button" data-action="gear" data-n="{{n}}" class="{{#if on}}on{{/if}}" {{#if off}}disabled{{/if}}>{{n}}</button>{{/each}}</div></div>
+  </section>
+  <div class="vstat"><span>Maniobra <b>{{s.handling}}</b></span><span>Tripulación <b>{{crew}}{{#unless (eq crew crewMax)}}/{{crewMax}}{{/unless}}</b></span><span class="{{#if build.issues.length}}bad{{/if}}" data-tooltip="Coste total del vehículo">Bidones <b>{{build.total}}</b></span></div>
 </header>
-<section class="gauges">
-  <div class="gbox gearbox"><h4>Marcha <em>máx. {{s.gear.max}}</em></h4><div class="gears">{{#each gears}}<button type="button" data-action="gear" data-n="{{n}}" class="{{#if on}}on{{/if}}" {{#if off}}disabled{{/if}}>{{n}}</button>{{/each}}</div></div>
-  <div class="gbox hazbox"><h4>Peligro <em>{{s.hazards.value}} de {{lim}}</em></h4><div class="haz">{{#each hazDots}}<button type="button" data-action="hazard" data-n="{{n}}" class="{{#if on}}on{{/if}} {{#if last}}last{{/if}}" aria-label="Peligro {{n}}">!</button>{{/each}}</div></div>
-  <div class="gbox hullbox"><h4>Puntos de carrocería <em>{{s.hull.value}} de {{s.hull.max}}</em></h4><div class="hull">{{#each hullDots}}<button type="button" data-action="hull" data-n="{{n}}" class="{{#if on}}on{{/if}}" aria-label="PC {{n}}"></button>{{/each}}</div></div>
-</section>
 <nav class="gtabs">
   <button type="button" data-action="gtab" data-tab="combate" class="{{#if (eq tab 'combate')}}on{{/if}}">Combate</button>
   <button type="button" data-action="gtab" data-tab="taller" class="{{#if (eq tab 'taller')}}on{{/if}}">Taller{{#if build.issues.length}} <em>{{build.issues.length}}</em>{{/if}}</button>

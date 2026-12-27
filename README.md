@@ -32,7 +32,7 @@ https://github.com/elfonochasis/foundryvtt_gaslands/releases/latest/download/sys
 | `Mayús + Z` | Deshacer el movimiento |
 | `Mayús + G` | Dirección de carrera |
 
-El botón «Tirar dados de derrape» de los controles de fichas (o `/r 3dk` en el chat) usa las caras del manual: peligro, trompo, patinazo y cambio. Con Dice So Nice los dados de derrape son negros, los de ataque rojos y los de evasión azules. El resultado aparece cuando los dados se paran; si prefieres verlo al momento, activa «mostrar los mensajes de inmediato» en Dice So Nice.
+El botón «Tirar dados de derrape» de los controles de fichas (o `/r 3dk` en el chat) usa las caras del manual: peligro, trompo, patinazo y cambio. Con Dice So Nice los dados de derrape son negros con símbolos blancos, los de ataque ámbar y los de evasión negros con cifras ámbar. El resultado aparece cuando los dados se paran; si prefieres verlo al momento, activa «mostrar los mensajes de inmediato» en Dice So Nice.
 
 ## Qué automatiza
 
@@ -115,4 +115,4 @@ Los compendios se generan desde `module/data/`. Cada commit en `main` ejecuta la
 
 *Gaslands* es un juego de Mike Hutchinson (Planet Smasher Games), publicado por Osprey Games y en español por HT Publishers. Este proyecto no está afiliado a ellos ni cuenta con su respaldo.
 
-Iconos de [game-icons.net](https://game-icons.net), CC BY 3.0: autores en [`icons/CREDITOS.md`](icons/CREDITOS.md). Tipografías Bebas Neue, Black Ops One, Barlow Condensed y EB Garamond (OFL): licencias en `fonts/`. Vehículos, escenografía, dados y texturas son creaciones propias: modelos 3D generados con `tools/render/`, dados con `tools/build_dice.py`.
+Iconos de [game-icons.net](https://game-icons.net), CC BY 3.0: autores en [`icons/CREDITOS.md`](icons/CREDITOS.md). Tipografía Iosevka (OFL): licencia en `fonts/`. Guía visual en [`DESIGN.md`](DESIGN.md). Vehículos, escenografía, dados y texturas son creaciones propias: modelos 3D generados con `tools/render/`, dados con `tools/build_dice.py`.

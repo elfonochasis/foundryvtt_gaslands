@@ -63,7 +63,7 @@
   <div class="gchips"><button type="button" data-action="toggle" data-path="system.flimsy" class="{{#if s.flimsy}}on{{/if}}">Chasis endeble</button><button type="button" data-action="toggle" data-path="system.favourite" class="{{#if s.favourite}}on{{/if}}">Favorito de los telespectadores</button></div>
   {{#if injuries.length}}<h3 class="gh">Lesiones</h3><ul class="glist">{{#each injuries}}<li data-item-id="{{id}}"><span class="gic"><img src="{{img}}" alt=""></span><div class="gmain"><b>{{name}}</b><span>{{sys.desc}}</span></div><button type="button" data-action="itemDel" class="plain gx" aria-label="Quitar {{name}}"><i class="fa-solid fa-xmark"></i></button></li>{{/each}}</ul>{{/if}}
   <h3 class="gh">Cambiar abolladuras por lesiones</h3>
-  <ul class="glist inj">{{#each shopInj}}<li><div class="gmain"><b>{{name}}</b><span>{{desc}}</span></div><button type="button" data-action="injury" data-slug="{{slug}}" {{gdis ok}}>{{dents}} abolladuras</button></li>{{/each}}</ul>
+  <ul class="glist inj">{{#each shopInj}}<li><div class="gmain"><b>{{name}}</b><span>{{desc}}</span></div><button type="button" data-action="injury" data-slug="{{slug}}" {{gdis ok}}>{{dents}} {{#if (eq dents 1)}}abolladura{{else}}abolladuras{{/if}}</button></li>{{/each}}</ul>
   <h3 class="gh">Notas</h3>
   {{#if editable}}<prose-mirror name="system.notes" value="{{s.notes}}" toggled>{{{notes}}}</prose-mirror>{{else}}{{{notes}}}{{/if}}
 {{/if}}

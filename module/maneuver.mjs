@@ -14,7 +14,6 @@ import { AttackApp } from "./attack.mjs";
 import { auto } from "./machine.mjs";
 import * as R from "./race.mjs";
 const { ApplicationV2, HandlebarsApplicationMixin } = foundry.applications.api;
-export const FACE_ICON = { cambio: "dado-cambio", patinazo: "dado-patinazo", trompo: "dado-trompo", peligro: "dado-peligro" };
 
 /** Miniatura SVG de una plantilla. */
 export function thumb(id, mirror = false, reverse = false) {
@@ -236,7 +235,6 @@ export class ManeuverApp extends Panel(HandlebarsApplicationMixin(ApplicationV2)
       c.dice = this.dice.map((d, i) => ({
         ...d,
         i,
-        icon: `systems/${ID}/icons/${FACE_ICON[d.f]}.svg`,
         bad: d.f !== "cambio",
         can: this.canCancel(d) && this.shifts() > 0,
       }));
@@ -491,8 +489,9 @@ export class ManeuverApp extends Panel(HandlebarsApplicationMixin(ApplicationV2)
     const v = G.variant(sp.id, { mirror: sp.mirror, reverse: sp.reverse }),
       tp = G.templatePose(sp.pose, sp.l, sp.back),
       [x, y, a] = G.centerline(v, 0.3),
-      color = { t: "#2e7d3a", p: "#c4161c" }[this.kind(sp.id)] ?? "#e9e4d6",
-      piece = { line: "#16181a", shadow: true };
+      kind = this.kind(sp.id),
+      color = { t: "#ffc247", p: "#ff5a42" }[kind] ?? "#171007", // los tonos de la tarjeta de plantilla del panel
+      piece = { line: kind === "t" || kind === "p" ? "#0b0703" : "#ffc247", shadow: true };
     return [
       ...(r.slidePoly ? [{ ...piece, poly: r.slidePoly, color: "#2f8fc4", alpha: 0.55, width: 4 }] : []),
       { ...piece, poly: r.templatePoly, color, alpha: 0.82, width: 6 },
@@ -504,7 +503,7 @@ export class ManeuverApp extends Panel(HandlebarsApplicationMixin(ApplicationV2)
               at: G.toWorld([[x, y]], tp)[0],
               a: tp.a + a,
               size: 9,
-              color: color === "#e9e4d6" ? "#16181a" : "#ffffff",
+              color: color === "#171007" ? "#ffc247" : "#000000",
             },
           ]),
     ];
@@ -526,11 +525,11 @@ export class ManeuverApp extends Panel(HandlebarsApplicationMixin(ApplicationV2)
     V.preview([
       ...(this.other ? [{ poly: this.other, color: "#ffffff", alpha: 0.12, line: "#ffffff", lineAlpha: 0.55, width: 3 }] : []),
       ...this.pieces(sp, r),
-      { poly: r.path.map((p) => [p.x, p.y]), open: true, color: "#ffc22e", width: 5 },
+      { poly: r.path.map((p) => [p.x, p.y]), open: true, color: "#fff3d9", width: 5 },
       ...(danger ? [{ poly: G.box(r.target, sp.l, sp.w), color: "#77706a", alpha: 0.12, width: 2 }] : []),
       ...hit.map((o) => ({ poly: o.poly, color: "#c4161c", alpha: 0.35, width: 6 })),
       { sprite: art, pose: r.final, l: sp.l, w: sp.w, alpha: 0.85 },
-      { poly: G.box(r.final, sp.l, sp.w), color: danger ? "#c4161c" : "#2e7d3a", alpha: 0.12, width: 6 },
+      { poly: G.box(r.final, sp.l, sp.w), color: danger ? "#ff5a42" : "#ffc247", alpha: 0.12, width: 6 },
       {
         poly: [head, nose].map((p, i) => (i ? p : G.move(head, r.final.a + (sp.back ? 180 : 0), sp.l * 0.52))),
         open: true,

@@ -269,7 +269,7 @@ export async function drawSurface(kind, poly, extra = {}) {
     strokeWidth: 4,
     strokeAlpha: 0.9,
     text: extra.text ?? def.name.toUpperCase(),
-    fontFamily: "Black Ops One",
+    fontFamily: "Iosevka",
     fontSize: Math.max(14, Math.round(6 * k)),
     textColor: "#efe3c8",
     textAlpha: 0.8,
@@ -326,7 +326,8 @@ export function paintLine(o) {
     p.beginFill(0xf2b705, 0.9).drawPolygon([u - 7 * k, -8 * k, u, -15 * k, u + 7 * k, -8 * k, u + 7 * k, -11 * k, u, -18 * k, u - 7 * k, -11 * k]).endFill(); // prettier-ignore
   }
   const t = new PIXI.Text(name.toUpperCase(), {
-    fontFamily: "Bebas Neue",
+    fontFamily: "Iosevka",
+    fontWeight: "900",
     fontSize: 72,
     fill: "#ffffff",
     letterSpacing: 4,
@@ -334,7 +335,7 @@ export function paintLine(o) {
     strokeThickness: 12,
   });
   t.anchor.set(0.5);
-  t.scale.set((13 * k) / 72);
+  t.scale.set((11 * k) / 72);
   t.position.set(0, -27 * k);
   if (Math.abs(G.norm(g.dir + 90)) > 90) t.angle = 180; // siempre legible
   box.addChild(p, t);
@@ -374,7 +375,8 @@ export function preview(shapes, key) {
     }
     if (s.text) {
       const t = new PIXI.Text(s.text, {
-        fontFamily: "Bebas Neue",
+        fontFamily: "Iosevka",
+        fontWeight: "900",
         fontSize: 72,
         fill: s.color ?? "#16181a",
         letterSpacing: 3,
@@ -382,7 +384,7 @@ export function preview(shapes, key) {
         strokeThickness: s.stroke ? 14 : 0,
       });
       t.anchor.set(0.5);
-      t.scale.set(((s.size ?? 9) * k) / 72);
+      t.scale.set(((s.size ?? 9) * 0.85 * k) / 72);
       t.position.set(s.at[0] * k, s.at[1] * k);
       t.angle = Math.abs(G.norm(s.a ?? 0)) > 90 ? s.a + 180 : (s.a ?? 0); // siempre legible
       g.addChild(t);
@@ -764,7 +766,8 @@ export function drawBadge(tk) {
       g.lineStyle(4 * u, em ? 0xf2b705 : col(a.team.system.color), 1).drawRect(-2, -2, W + 4, H + 4);
       if (em) {
         const t = new PIXI.Text("EMISOR", {
-          fontFamily: "Bebas Neue",
+          fontFamily: "Iosevka",
+          fontWeight: "900",
           fontSize: 54,
           fill: "#f2b705",
           stroke: "#16181a",
@@ -790,7 +793,7 @@ export function drawBadge(tk) {
     W = 104,
     K = 0x16181a;
   const text = (t, x, y, size, fill) => {
-    const m = new PIXI.Text(t, { fontFamily: "Bebas Neue", fontSize: size * 3, fill });
+    const m = new PIXI.Text(t, { fontFamily: "Iosevka", fontWeight: "900", fontSize: size * 3, fill });
     m.scale.set(1 / 3);
     m.anchor.set(0.5);
     m.position.set(x, y + size * 0.05);
@@ -798,8 +801,8 @@ export function drawBadge(tk) {
   };
   c.addChild(g);
   if (a.type === "vehicle" && s.status === "siniestro") {
-    g.lineStyle(1.5, 0xffffff).beginFill(0xc4161c).drawRect(-42, -11, 84, 22).endFill();
-    text("SINIESTRADO", 0, 0, 18, "#ffffff");
+    g.lineStyle(1.5, 0x000000).beginFill(0xff5a42).drawRect(-52, -11, 104, 22).endFill();
+    text("SINIESTRADO", 0, 0, 17, "#000000");
   } else {
     // Como la tarjeta del manual: marcha, casillas de PC y triángulo de peligro
     const f = s.hull.max ? Math.max(0, Math.min(1, s.hull.value / s.hull.max)) : 0,
@@ -810,18 +813,18 @@ export function drawBadge(tk) {
       .beginFill(K, 0.35)
       .drawRect(x0 - 1, -9, x1 - x0 + 4, 24)
       .endFill();
-    g.lineStyle(2, K)
-      .beginFill(0xffffff)
+    g.lineStyle(2, 0xbd8638)
+      .beginFill(0x0b0703)
       .drawRect(x0, -12, x1 - x0, 24)
       .endFill();
     g.lineStyle(0)
-      .beginFill(0xc9cdcf)
+      .beginFill(0x61400f)
       .drawRect(x0 + 4, 6, x1 - x0 - 8, 3)
       .endFill()
-      .beginFill(f > 0.5 ? 0x2e7d3a : f > 0.25 ? 0xe2571e : 0xc4161c)
+      .beginFill(f > 0.34 ? 0xffc247 : 0xff5a42)
       .drawRect(x0 + 4, 6, (x1 - x0 - 8) * f, 3)
       .endFill();
-    text(String(s.hull.value), (x0 + x1) / 2, -3, 19, "#16181a");
+    text(String(s.hull.value), (x0 + x1) / 2, -3, 19, "#ffc247");
     if (V0) {
       g.lineStyle(2, K)
         .beginFill(col(a.team?.system.color ?? "#5f6668"))
@@ -830,10 +833,10 @@ export function drawBadge(tk) {
       text(String(s.gear.value), -W / 2 + 13.5, 0, 25, "#ffffff");
       const danger = s.hazards.value >= a.controlLimit;
       g.lineStyle({ width: 2, color: K, join: "round" })
-        .beginFill(danger ? 0xc4161c : 0xf2b705)
+        .beginFill(danger ? 0xff5a42 : 0xffc247)
         .drawPolygon([W / 2 - 13, -17, W / 2 + 6, 14, W / 2 - 32, 14])
         .endFill();
-      text(String(s.hazards.value), W / 2 - 13, 5, 19, danger ? "#ffffff" : "#16181a");
+      text(String(s.hazards.value), W / 2 - 13, 5, 18, "#000000");
       if (s.onFire) {
         g.lineStyle(2, K).beginFill(0xe2571e).drawCircle(0, -24, 10).endFill();
         const f2 = PIXI.Sprite.from(icon("small-fire"));

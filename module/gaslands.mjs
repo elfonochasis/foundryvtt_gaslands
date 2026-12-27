@@ -168,15 +168,8 @@ Hooks.once("init", () => {
   CONFIG.Item.dataModels = { weapon: D.WeaponData, upgrade: D.UpgradeData, perk: D.PerkData, injury: D.InjuryData, sponsor: D.SponsorData };
   CONFIG.Actor.trackableAttributes = { vehicle: { bar: ["hull", "hazards", "gear"], value: [] }, prop: { bar: ["hull"], value: [] } };
   CONFIG.Dice.terms.k = SkidDie;
-  CONFIG.fontDefinitions["Black Ops One"] = {
-    editor: true,
-    fonts: [{ urls: [`systems/${ID}/fonts/black-ops-one-latin-400-normal.woff2`] }],
-  };
-  CONFIG.fontDefinitions["Bebas Neue"] = { editor: true, fonts: [{ urls: [`systems/${ID}/fonts/bebas-neue-latin-400-normal.woff2`] }] };
-  CONFIG.fontDefinitions["Barlow Condensed"] ??= {
-    editor: true,
-    fonts: [{ urls: [`systems/${ID}/fonts/barlow-condensed-latin-700-normal.woff2`] }],
-  };
+  const font = (w, weight) => ({ urls: [`systems/${ID}/fonts/iosevka-latin-${w}-normal.woff2`], weight });
+  CONFIG.fontDefinitions["Iosevka"] = { editor: true, fonts: [font(500, 400), font(700, 700), font(900, 900)] };
   const { DocumentSheetConfig } = foundry.applications.apps,
     reg = (T, cls, types, label) =>
       DocumentSheetConfig.registerSheet(T, ID, cls, { ...(types ? { types } : {}), makeDefault: true, label });
@@ -247,25 +240,25 @@ Hooks.once("diceSoNiceReady", (d) => {
   d.addSystem({ id: ID, name: "Gaslands: Repostado" }, "preferred");
   const f = (n) => `systems/${ID}/assets/dados/${n.slice(5)}.png`,
     img = FACE.slice(1).map(f);
-  const set = (name, description, background, edge) =>
+  const set = (name, description, background, foreground) =>
     d.addColorset(
       {
         name,
         description,
         category: "Gaslands",
-        foreground: "#ffffff",
+        foreground,
         background,
-        edge,
+        edge: background,
         outline: "none",
         texture: "none",
         material: "plastic",
-        font: "Bebas Neue",
+        font: "Iosevka",
       },
       "default",
     );
-  set("gas-derrape", "Dados de derrape", "#17191b", "#17191b");
-  set("gas-ataque", "Dados de ataque", "#c4161c", "#c4161c");
-  set("gas-evasion", "Dados de evasión", "#004a7c", "#004a7c");
+  set("gas-derrape", "Dados de derrape", "#17191b", "#ffffff");
+  set("gas-ataque", "Dados de ataque", "#ffc247", "#000000");
+  set("gas-evasion", "Dados de evasión", "#171007", "#ffc247");
   // con color propio: los símbolos son blancos y no se verían sobre los dados claros de un jugador
   d.addDicePreset({ type: "dk", labels: img, bumpMaps: img, colorset: "gas-derrape", system: ID }, "d6");
 });

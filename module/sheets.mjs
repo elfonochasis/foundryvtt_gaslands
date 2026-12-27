@@ -67,10 +67,35 @@ class GasSheet extends Panel(HandlebarsApplicationMixin(ActorSheetV2)) {
     }).render(true);
   }
 }
+/** Vehículo en planta con sus plantillas de disparo apoyadas en cada borde (pp. 28-30) y el armamento donde va montado. Caja de 200 × 260. */
+function planOf({ w, l }, items) {
+  const k = Math.min(96 / w, 150 / l),
+    x = (w * k) / 2,
+    y = (l * k) / 2,
+    at = (f) => items.filter((i) => i.sys.facing === f),
+    strip = (f, d) => ({ d, on: at(f).length > 0 }),
+    X = x + 5,
+    h = Math.min(22, y);
+  return {
+    w: x,
+    l: (y * 2) / 2.6,
+    arcs: [
+      strip("frontal", `M${100 - X} ${130 - y}V8L100 20L${100 + X} 8V${130 - y}`),
+      strip("trasero", `M${100 - X} ${130 + y}V252L100 240L${100 + X} 252V${130 + y}`),
+      strip(
+        "lateral",
+        `M${100 - x} ${130 - h}H8L18 130L8 ${130 + h}H${100 - x}M${100 + x} ${130 - h}H192L182 130L192 ${130 + h}H${100 + x}`,
+      ),
+    ],
+    mounts: ["frontal", "trasero", "lateral", "torreta"]
+      .filter((f) => at(f).length)
+      .map((f) => ({ k: f, label: C.FACINGS[f], list: at(f) })),
+  };
+}
 export class VehicleSheet extends GasSheet {
   static DEFAULT_OPTIONS = {
     classes: ["vehicle"],
-    position: { width: 640, height: 780 },
+    position: { width: 720, height: 800 },
     actions: {
       gear: function (e, t) {
         return P.setGear(this.document, Number(t.dataset.n));
@@ -217,7 +242,9 @@ export class VehicleSheet extends GasSheet {
       };
     };
     const I = (t) => a.items.filter((i) => i.type === t).map(row),
-      spon = a.sponsor;
+      spon = a.sponsor,
+      weapons = I("weapon"),
+      upgrades = I("upgrade");
     return Object.assign(c, {
       a,
       s,
@@ -234,6 +261,7 @@ export class VehicleSheet extends GasSheet {
       status: { siniestro: "SINIESTRO", fuera: "FUERA DE JUEGO" }[s.status],
       now: r.active === a.id,
       trailerOk: a.hasTrailer,
+      hullCols: s.hull.max > 14 ? Math.ceil(s.hull.max / 2) : Math.max(10, s.hull.max), // dos filas, como en las tarjetas del manual
       hullDots: dots(s.hull.value, s.hull.max),
       gears: [1, 2, 3, 4, 5, 6].map((n) => ({ n, on: n === s.gear.value, off: n > s.gear.max })),
       hazDots: Array.from({ length: Math.max(lim, s.hazards.value) }, (_, i) => ({
@@ -244,8 +272,9 @@ export class VehicleSheet extends GasSheet {
       lim,
       crew: s.crew,
       crewMax: s.crewMax,
-      weapons: I("weapon"),
-      upgrades: I("upgrade"),
+      weapons,
+      upgrades,
+      plan: planOf(s.size, [...weapons.filter((i) => i.sys.kind !== "personal"), ...upgrades]),
       perks: I("perk"),
       injuries: I("injury"),
       build: b,

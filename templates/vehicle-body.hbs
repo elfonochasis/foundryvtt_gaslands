@@ -15,7 +15,7 @@
     <li data-item-id="{{id}}"><button type="button" class="plain gic" data-action="itemChat" aria-label="Enseñar {{name}} en el chat" data-tooltip="{{tip}}"><img src="{{img}}" alt=""></button>
       <div class="gmain"><b>{{name}}</b>{{#if trailer}}<small class="tag">Remolque</small>{{/if}}<span>{{rangeName}} · {{facingName}}{{#if traits}} · {{traits}}{{/if}}</span>
       {{#if infinite}}<span class="ammo inf">Munición infinita</span>{{else if ammo}}<span class="ammo">{{#each ammo}}<button type="button" data-action="ammo" data-n="{{n}}" class="{{#if on}}on{{/if}}" aria-label="Munición {{n}}"></button>{{/each}}</span>{{/if}}</div>
-      <strong class="gdmg">{{dice}}</strong></li>
+      <i class="encara {{sys.facing}}" data-tooltip="{{facingName}}"></i><strong class="gdmg">{{dice}}</strong></li>
   {{/each}}
   </ul>
   {{#if upgrades.length}}<h3 class="gh">Mejoras</h3>
@@ -43,6 +43,8 @@
     {{#each perks}}<li data-item-id="{{id}}"><span class="gic"><img src="{{img}}" alt=""></span><div class="gmain"><b>{{name}}</b><span>{{cls}}</span></div><span class="cost">{{sys.cost}}</span><button type="button" data-action="itemEdit" class="plain gx" aria-label="Editar {{name}}"><i class="fa-solid fa-wrench"></i></button><button type="button" data-action="itemDel" class="plain gx" aria-label="Quitar {{name}}"><i class="fa-solid fa-xmark"></i></button></li>{{/each}}
   </ul>
   <p class="ghint">El total de arriba ya aplica torretas (×3), descuentos de patrocinador y casillas especiales.</p>
+  <h3 class="gh">Ficha en la pista</h3>
+  <button type="button" class="vtop" data-action="img" data-token="1"><img src="{{a.topImg}}" alt="">Cambiar la imagen de la ficha</button>
   <h3 class="gh">Datos de serie</h3>
   <div class="gform">
     <label>Escudería<select name="system.teamId"><option value="">—</option>{{#each teams}}<option value="{{id}}" {{gsel sel}}>{{name}}</option>{{/each}}</select></label>

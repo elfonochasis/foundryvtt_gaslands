@@ -168,8 +168,10 @@ Hooks.once("init", () => {
   CONFIG.Item.dataModels = { weapon: D.WeaponData, upgrade: D.UpgradeData, perk: D.PerkData, injury: D.InjuryData, sponsor: D.SponsorData };
   CONFIG.Actor.trackableAttributes = { vehicle: { bar: ["hull", "hazards", "gear"], value: [] }, prop: { bar: ["hull"], value: [] } };
   CONFIG.Dice.terms.k = SkidDie;
-  const font = (w, weight) => ({ urls: [`systems/${ID}/fonts/iosevka-latin-${w}-normal.woff2`], weight });
-  CONFIG.fontDefinitions["Iosevka"] = { editor: true, fonts: [font(500, 400), font(700, 700), font(900, 900)] };
+  const font = (file, weight) => ({ urls: [`systems/${ID}/fonts/${file}-latin-${weight}-normal.woff2`], weight });
+  CONFIG.fontDefinitions["Saira Condensed"] = { editor: true, fonts: [500, 600, 800].map((w) => font("saira-condensed", w)) };
+  for (const w of ["Display", "Stencil"])
+    CONFIG.fontDefinitions[`Big Shoulders ${w}`] = { editor: true, fonts: [font(`big-shoulders-${w.toLowerCase()}`, 900)] };
   const { DocumentSheetConfig } = foundry.applications.apps,
     reg = (T, cls, types, label) =>
       DocumentSheetConfig.registerSheet(T, ID, cls, { ...(types ? { types } : {}), makeDefault: true, label });
@@ -252,13 +254,13 @@ Hooks.once("diceSoNiceReady", (d) => {
         outline: "none",
         texture: "none",
         material: "plastic",
-        font: "Iosevka",
+        font: "Saira Condensed",
       },
       "default",
     );
   set("gas-derrape", "Dados de derrape", "#17191b", "#ffffff");
-  set("gas-ataque", "Dados de ataque", "#ffc247", "#000000");
-  set("gas-evasion", "Dados de evasión", "#171007", "#ffc247");
+  set("gas-ataque", "Dados de ataque", "#c62f16", "#ffffff");
+  set("gas-evasion", "Dados de evasión", "#efe3c8", "#1a130d");
   // con color propio: los símbolos son blancos y no se verían sobre los dados claros de un jugador
   d.addDicePreset({ type: "dk", labels: img, bumpMaps: img, colorset: "gas-derrape", system: ID }, "d6");
 });

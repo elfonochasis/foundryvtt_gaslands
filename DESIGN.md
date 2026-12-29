@@ -1,67 +1,73 @@
 # Diseño de Gaslands: Repostado
 
-- **Objeto y frase guía:** el terminal de boxes de Gaslands TV, una pantalla de fósforo ámbar donde cada vehículo se ve en planta, con sus armas donde van montadas.
-- **Receta principal:** terminal. **Recurso prestado:** la forma propia para cada dato, sacada de las plantillas y tarjetas del manual (pp. 28-30 y 186-191).
+- **Objeto y frase guía:** el salpicadero del coche visto desde el asiento, con el yermo al otro lado de la luna. Chapa pintada del color de la escudería, cromo, cuero cosido y esferas.
+- **Receta principal:** pieza protagonista. **Recurso prestado:** la forma propia para cada dato.
+- **Referencias de tono:** la carretera del cine posapocalíptico y los cuadros de mandos de los juegos de combate sobre ruedas. Solo se toma la idea; el arte es propio.
 
 ## Paleta
 
 | Variable | Hex | Función |
 |---|---|---|
-| `--fondo` | `#0b0703` | Pantalla |
-| `--celda` | `#171007` | Campos y zonas hundidas |
-| `--linea` | `#61400f` | Rejilla y bordes en reposo |
-| `--tenue` | `#bd8638` | Texto secundario, borde de botón |
-| `--medio` | `#eeb04e` | Texto |
-| `--viva` | `#ffc247` | Lo activo, los títulos y la cifra que importa. En vídeo inverso lleva texto negro |
-| `--alarma` | `#ff5a42` | Solo peligro: último marcador, pérdida de control, siniestro, reglas incumplidas, plantilla peligrosa y daño |
-| `--team` | variable | Color de la escudería. Solo como franja o cuadrado: es un dato, no decoración |
-
-El ámbar viene del rótulo «Repostado» y el rojo, de «¡Ventana de colisión!».
+| `--cuero` | `#1d140f` | Fondo, con la textura de cuero |
+| `--negro` | `#0c0806` | Campos y huecos |
+| `--medio` / `--blanco` | `#efe3c8` / `#fff6e0` | Texto y títulos, crema de esfera antigua |
+| `--tenue` | `#c4ab84` | Texto secundario |
+| `--viva` | `#ffb347` | Luz de cuadro: lo encendido, lo elegido y la cifra que importa |
+| `--rojo` / `--roja` | `#cf351a` / `#ff8261` | Disparar y peligro. El segundo es para texto sobre oscuro |
+| `--team` | variable | Pintura de la escudería. En placas se oscurece al 62 % para que el crema siempre se lea |
 
 ## Tipografía
 
-Iosevka, una sola fuente (OFL, en `fonts/`). La jerarquía sale del tamaño, del peso (500, 700 y 900), de las mayúsculas y del vídeo inverso. Cuerpo de 14 px, secundario de 13 px y mínimo de 12,5 px. Cifras de turno de 25 a 34 px.
+- **Big Shoulders Stencil** (`--pintado`): solo nombres pintados en grande (parasol, escudería, «Siniestro», Gaslands TV). Parte las L, así que no sirve para textos.
+- **Big Shoulders Display** (`--rotulo`): títulos y botones, en mayúsculas.
+- **Saira Condensed** (`--letra`): datos y lectura. Cuerpo de 16 px, secundario de 15 px y mínimo de 13 px fuera de las esferas.
 
-## Bordes, luz y materiales
+## Luz y materiales
 
-- Esquinas rectas y filete de 1 px compartido entre celdas pegadas. Nada de tarjetas sueltas ni sombras interiores.
-- Títulos de sección con filete discontinuo, como el de las tarjetas de vehículo.
-- Resplandor solo en el rótulo con el nombre. Barrido de líneas casi invisible y sin parpadeo.
-- Lo desactivado lleva rayado diagonal, para no depender solo del color.
+- Una luz cálida arriba a la izquierda, la misma del render. Los cantos claros van arriba; las sombras, abajo.
+- Resplandor solo en lo encendido: tecla activa, pilotos, testigos y luz de fase.
+- Separadores: costura en títulos de sección y surco fino entre filas. Nada de cajas por fila.
 
 ## Forma de cada tipo de dato
 
 | Dato | Forma |
 |---|---|
-| Nombre | Barra en vídeo inverso a todo el ancho, con el peso a la derecha |
-| Armas y arcos | Vehículo en planta con plantillas de disparo apoyadas en cada borde. Encendida si hay algo montado |
-| Marcha y fase | Escalera que se ensancha de 1 a 6, la de las plantillas de movimiento |
-| Peligro | Triángulos. El último, en rojo, es el que hace perder el control |
-| Carrocería | Casillas, en dos filas a partir de 15. Perdidas, tachadas |
-| Munición | Cartuchos |
-| Plantillas | Trivial rellena, normal a línea, peligrosa en rojo. En la pista usan los mismos tonos |
-| Dados de ataque | Impacto relleno, crítico relleno con doble marco, fallo apagado |
+| Carrocería, marcha y peligro | Esferas. El número se pulsa, los pomos suman y restan, y la aguja barre desde el valor anterior |
+| Nombre del vehículo | Parasol de la luna |
+| Categoría, escudería y piloto | Pegatinas en el cristal |
+| Retrato | Espejo retrovisor |
+| En plena activación, en llamas | Testigos del cuadro |
+| Otra cifra que cambia | Ventanilla de cuentakilómetros |
+| Hacia dónde dispara | Coche en planta con su lado encendido |
+| Munición y casillas marcadas | Pilotos |
+| Fase de marcha | Luces de cambio |
+| Dirección de carrera | Autorradio |
+| Plantillas | Cartón crema; ámbar si es trivial, roja si es peligrosa. En la pista usan los mismos tonos |
+| Botones | Cromo para avanzar, rojo para disparar, goma para lo demás |
 
-## Piezas de arte
+## Piezas de arte (`assets/ui`)
 
-- `assets/ui/rodada.webp`: rodada del rótulo de Gaslands TV, como máscara.
-- `assets/ui/yermo.webp`: mapa por defecto. No forma parte de la interfaz.
-- Fotos y fichas de vehículos pasan por `--mono` y las siluetas blancas por `--tinte`. Los archivos siguen a color y en la pista se ven así.
-- Todo lo demás es CSS o SVG.
+| Archivo | Qué es |
+|---|---|
+| `salpicadero.webp` | 1440 × 800. Render propio, `tools/render/salpicadero.py`. Esferas y espejo vacíos |
+| `pintura.webp` | Máscara de la chapa, para teñirla con `--team` |
+| `radio.webp` | 1040 × 200, corte horizontal de 225 px por lado |
+| `tornillo.webp` | Esquinas de las placas |
+| `chapa.webp`, `cuero.webp` | Texturas `green_metal_rust` y `brown_leather` de Poly Haven (CC0), retocadas |
+
+El cuadro se coloca en píxeles de diseño sobre 720 × 400 con `--e`; escala hasta 800 px de ancho y la ventana no baja de 620.
 
 ## Iconos
 
-game-icons.net (CC BY 3.0, autores en `icons/CREDITOS.md`), siempre un solo set.
+game-icons.net (CC BY 3.0, autores en `icons/CREDITOS.md`), un solo set, en crema o ámbar.
 
 ## Prohibido
 
-- Otra fuente, un tercer color de interfaz o esquinas redondeadas (salvo el aro de la torreta).
-- Rojo para acciones normales: «Atacar» y «¡Fuego!» son ámbar.
-- Texturas de papel u hormigón, brochazos y letra gastada: eran la dirección anterior.
-- Animaciones de parpadeo y ruido de pantalla.
+- Meter valores o textos en las imágenes.
+- Rojo en acciones normales y resplandor en lo que no está encendido.
+- Usar `--team` a plena intensidad bajo un texto.
 
 ## Decisiones descartadas
 
-- **Expediente en hormigón** (versiones 1.x hasta la 1.6): era la maqueta del manual llevada a la ventana, y resultaba clara y plana junto al mapa.
-- **Carcasa de monitor alrededor de la ficha:** quita sitio útil y no aguanta el cambio de tamaño.
-- **Fósforo verde:** más tópico y sin relación con el manual.
+- **Terminal de fósforo ámbar** (1.7) y **hormigón del manual** (hasta la 1.6).
+- **Cartel de cine** y **señales de carretera**: propuestas de diciembre de 2026; se eligió el salpicadero.

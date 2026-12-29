@@ -67,35 +67,36 @@ class GasSheet extends Panel(HandlebarsApplicationMixin(ActorSheetV2)) {
     }).render(true);
   }
 }
-/** Vehículo en planta con sus plantillas de disparo apoyadas en cada borde (pp. 28-30) y el armamento donde va montado. Caja de 200 × 260. */
-function planOf({ w, l }, items) {
-  const k = Math.min(96 / w, 150 / l),
-    x = (w * k) / 2,
-    y = (l * k) / 2,
-    at = (f) => items.filter((i) => i.sys.facing === f),
-    strip = (f, d) => ({ d, on: at(f).length > 0 }),
-    X = x + 5,
-    h = Math.min(22, y);
+/** Cuerpo de letra para que un nombre pintado quepa en `room` px, entre 22 y `max`. */
+const fitName = (name, room, max) => Math.round(Math.max(22, Math.min(max, room / (0.47 * name.length))));
+/** Esfera del salpicadero: 250º de recorrido, números pulsables y zona roja desde `red[0]` hasta `red[1]`. */
+function dialOf(value, min, max, { step = 1, minor = 0, top = max, red, from = value } = {}) {
+  const at = (v) => Math.round((Math.max(min, Math.min(max, v)) - min) * (2500 / (max - min || 1)) - 1250) / 10,
+    range = (k) => Array.from({ length: Math.floor((max - min) / k + 1e-6) + 1 }, (_, i) => min + i * k),
+    // el último número siempre sale; los que quedarían pegados a él, no
+    big = [...range(step).filter((n) => max - n >= step * 0.6), max];
   return {
-    w: x,
-    l: (y * 2) / 2.6,
-    arcs: [
-      strip("frontal", `M${100 - X} ${130 - y}V8L100 20L${100 + X} 8V${130 - y}`),
-      strip("trasero", `M${100 - X} ${130 + y}V252L100 240L${100 + X} 252V${130 + y}`),
-      strip(
-        "lateral",
-        `M${100 - x} ${130 - h}H8L18 130L8 ${130 + h}H${100 - x}M${100 + x} ${130 - h}H192L182 130L192 ${130 + h}H${100 + x}`,
-      ),
+    value,
+    at: at(value),
+    from: at(from),
+    r0: at(red[0]),
+    r1: Math.round(at(red[1]) - at(red[0])),
+    hot: value >= red[0] && value <= red[1],
+    marks: [
+      ...(minor ? range(minor).filter((n) => !big.includes(n)) : []).map((n) => ({ a: at(n) })),
+      ...big.map((n) => ({ a: at(n), big: true })),
     ],
-    mounts: ["frontal", "trasero", "lateral", "torreta"]
-      .filter((f) => at(f).length)
-      .map((f) => ({ k: f, label: C.FACINGS[f], list: at(f) })),
+    nums: big.map((n) => ({ n, a: at(n), on: n === value, off: n > top || n === 0 })),
+    less: min ? value - 1 : value, // PC y peligro bajan al volver a pulsar su valor
+    more: value + 1,
+    canLess: value > Math.min(min, 1),
+    canMore: value < top,
   };
 }
 export class VehicleSheet extends GasSheet {
   static DEFAULT_OPTIONS = {
     classes: ["vehicle"],
-    position: { width: 720, height: 800 },
+    position: { width: 720, height: 840 },
     actions: {
       gear: function (e, t) {
         return P.setGear(this.document, Number(t.dataset.n));
@@ -244,7 +245,9 @@ export class VehicleSheet extends GasSheet {
     const I = (t) => a.items.filter((i) => i.type === t).map(row),
       spon = a.sponsor,
       weapons = I("weapon"),
-      upgrades = I("upgrade");
+      upgrades = I("upgrade"),
+      old = this.needles ?? {}; // las agujas barren desde el valor que enseñaban
+    this.needles = { hull: s.hull.value, gear: s.gear.value, haz: s.hazards.value };
     return Object.assign(c, {
       a,
       s,
@@ -253,6 +256,7 @@ export class VehicleSheet extends GasSheet {
       gm: game.user.isGM,
       cat: VEHICLE(s.category)?.name ?? "Vehículo",
       weight: C.WEIGHTS[a.weight],
+      nameSize: fitName(a.name, 560, 38),
       weightOdd: a.weight !== s.weight,
       color: a.team?.system.color ?? "#77706a",
       team: a.team,
@@ -261,20 +265,18 @@ export class VehicleSheet extends GasSheet {
       status: { siniestro: "SINIESTRO", fuera: "FUERA DE JUEGO" }[s.status],
       now: r.active === a.id,
       trailerOk: a.hasTrailer,
-      hullCols: s.hull.max > 14 ? Math.ceil(s.hull.max / 2) : Math.max(10, s.hull.max), // dos filas, como en las tarjetas del manual
-      hullDots: dots(s.hull.value, s.hull.max),
-      gears: [1, 2, 3, 4, 5, 6].map((n) => ({ n, on: n === s.gear.value, off: n > s.gear.max })),
-      hazDots: Array.from({ length: Math.max(lim, s.hazards.value) }, (_, i) => ({
-        n: i + 1,
-        on: i < s.hazards.value,
-        last: i + 1 >= lim,
-      })),
-      lim,
+      hull: dialOf(s.hull.value, 0, s.hull.max, {
+        step: s.hull.max > 16 ? 5 : s.hull.max > 8 ? 2 : 1,
+        minor: 1,
+        red: [0, s.hull.max / 4],
+        from: old.hull,
+      }),
+      gear: dialOf(s.gear.value, 1, 6, { minor: 0.25, top: s.gear.max, red: [s.gear.max + 0.35, 6.2], from: old.gear }),
+      haz: dialOf(s.hazards.value, 0, lim, { minor: 0.5, red: [lim - 0.35, lim], from: old.haz }),
       crew: s.crew,
       crewMax: s.crewMax,
       weapons,
       upgrades,
-      plan: planOf(s.size, [...weapons.filter((i) => i.sys.kind !== "personal"), ...upgrades]),
       perks: I("perk"),
       injuries: I("injury"),
       build: b,
@@ -461,6 +463,7 @@ export class TeamSheet extends GasSheet {
       sp = a.sponsor,
       vs = a.vehicles;
     return Object.assign(c, {
+      nameSize: fitName(this.document.name, 330, 37),
       a,
       s,
       tab: this.tab,

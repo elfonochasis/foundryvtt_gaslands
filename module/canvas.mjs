@@ -269,7 +269,7 @@ export async function drawSurface(kind, poly, extra = {}) {
     strokeWidth: 4,
     strokeAlpha: 0.9,
     text: extra.text ?? def.name.toUpperCase(),
-    fontFamily: "Iosevka",
+    fontFamily: "Saira Condensed",
     fontSize: Math.max(14, Math.round(6 * k)),
     textColor: "#efe3c8",
     textAlpha: 0.8,
@@ -326,8 +326,8 @@ export function paintLine(o) {
     p.beginFill(0xf2b705, 0.9).drawPolygon([u - 7 * k, -8 * k, u, -15 * k, u + 7 * k, -8 * k, u + 7 * k, -11 * k, u, -18 * k, u - 7 * k, -11 * k]).endFill(); // prettier-ignore
   }
   const t = new PIXI.Text(name.toUpperCase(), {
-    fontFamily: "Iosevka",
-    fontWeight: "900",
+    fontFamily: "Saira Condensed",
+    fontWeight: "800",
     fontSize: 72,
     fill: "#ffffff",
     letterSpacing: 4,
@@ -375,8 +375,8 @@ export function preview(shapes, key) {
     }
     if (s.text) {
       const t = new PIXI.Text(s.text, {
-        fontFamily: "Iosevka",
-        fontWeight: "900",
+        fontFamily: "Saira Condensed",
+        fontWeight: "800",
         fontSize: 72,
         fill: s.color ?? "#16181a",
         letterSpacing: 3,
@@ -766,8 +766,8 @@ export function drawBadge(tk) {
       g.lineStyle(4 * u, em ? 0xf2b705 : col(a.team.system.color), 1).drawRect(-2, -2, W + 4, H + 4);
       if (em) {
         const t = new PIXI.Text("EMISOR", {
-          fontFamily: "Iosevka",
-          fontWeight: "900",
+          fontFamily: "Saira Condensed",
+          fontWeight: "800",
           fontSize: 54,
           fill: "#f2b705",
           stroke: "#16181a",
@@ -793,7 +793,7 @@ export function drawBadge(tk) {
     W = 104,
     K = 0x16181a;
   const text = (t, x, y, size, fill) => {
-    const m = new PIXI.Text(t, { fontFamily: "Iosevka", fontWeight: "900", fontSize: size * 3, fill });
+    const m = new PIXI.Text(t, { fontFamily: "Saira Condensed", fontWeight: "800", fontSize: size * 3, fill });
     m.scale.set(1 / 3);
     m.anchor.set(0.5);
     m.position.set(x, y + size * 0.05);
@@ -801,8 +801,8 @@ export function drawBadge(tk) {
   };
   c.addChild(g);
   if (a.type === "vehicle" && s.status === "siniestro") {
-    g.lineStyle(1.5, 0x000000).beginFill(0xff5a42).drawRect(-52, -11, 104, 22).endFill();
-    text("SINIESTRADO", 0, 0, 17, "#000000");
+    g.lineStyle(1.5, 0x000000).beginFill(0xd63f20).drawRect(-52, -11, 104, 22).endFill();
+    text("SINIESTRADO", 0, 0, 18, "#ffffff");
   } else {
     // Como la tarjeta del manual: marcha, casillas de PC y triángulo de peligro
     const f = s.hull.max ? Math.max(0, Math.min(1, s.hull.value / s.hull.max)) : 0,
@@ -813,18 +813,18 @@ export function drawBadge(tk) {
       .beginFill(K, 0.35)
       .drawRect(x0 - 1, -9, x1 - x0 + 4, 24)
       .endFill();
-    g.lineStyle(2, 0xbd8638)
-      .beginFill(0x0b0703)
+    g.lineStyle(2, 0x8d7b5f)
+      .beginFill(0x140e0a)
       .drawRect(x0, -12, x1 - x0, 24)
       .endFill();
     g.lineStyle(0)
-      .beginFill(0x61400f)
+      .beginFill(0x4d3927)
       .drawRect(x0 + 4, 6, x1 - x0 - 8, 3)
       .endFill()
-      .beginFill(f > 0.34 ? 0xffc247 : 0xff5a42)
+      .beginFill(f > 0.34 ? 0xffb347 : 0xd63f20)
       .drawRect(x0 + 4, 6, (x1 - x0 - 8) * f, 3)
       .endFill();
-    text(String(s.hull.value), (x0 + x1) / 2, -3, 19, "#ffc247");
+    text(String(s.hull.value), (x0 + x1) / 2, -3, 19, "#ffcf7d");
     if (V0) {
       g.lineStyle(2, K)
         .beginFill(col(a.team?.system.color ?? "#5f6668"))
@@ -833,7 +833,7 @@ export function drawBadge(tk) {
       text(String(s.gear.value), -W / 2 + 13.5, 0, 25, "#ffffff");
       const danger = s.hazards.value >= a.controlLimit;
       g.lineStyle({ width: 2, color: K, join: "round" })
-        .beginFill(danger ? 0xff5a42 : 0xffc247)
+        .beginFill(danger ? 0xd63f20 : 0xffb347)
         .drawPolygon([W / 2 - 13, -17, W / 2 + 6, 14, W / 2 - 32, 14])
         .endFill();
       text(String(s.hazards.value), W / 2 - 13, 5, 18, "#000000");

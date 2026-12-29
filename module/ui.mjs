@@ -5,7 +5,7 @@ const key = (e) =>
     .filter((a) => a.name.startsWith("data-") && a.name !== "data-tooltip")
     .map((a) => `[${a.name}="${CSS.escape(a.value)}"]`)
     .join("");
-const PRESSABLE = ".gtabs, .gchips, .gears, .hull, .haz, .ammo, .counts, .swatches, .sponsors, .arms, .skid";
+const PRESSABLE = ".gtabs, .gchips, .ammo, .counts, .swatches, .sponsors, .arms, .skid";
 
 export const Panel = (Base) =>
   class extends Base {

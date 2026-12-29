@@ -8,6 +8,10 @@
 
 Sistema **no oficial** para jugar a *Gaslands: Repostado* (HT Publishers) en Foundry VTT 14, compatible con la 13. Hace falta el manual: aquí solo hay valores de juego y resúmenes breves con su página.
 
+## Capturas
+
+<p align="center"><img src="docs/capturas/vehiculo.webp" alt="Salpicadero del vehículo con carrocería, marcha y peligro" width="440"> <img src="docs/capturas/tanque.webp" alt="Hoja de un tanque" width="440"> <img src="docs/capturas/escuderia.webp" alt="Hoja de escudería: garaje, votos, patrocinio y campaña" width="440"> <img src="docs/capturas/patrocinador-y-arma.webp" alt="Fichas de patrocinador y de arma" width="440"></p>
+
 ## Instalar
 
 En Foundry: **Sistemas de juego → Instalar sistema → URL del manifiesto**
@@ -122,6 +126,8 @@ npm run build:packs
 ```
 
 Los compendios se generan desde `module/data/`. Cada commit en `main` ejecuta las pruebas y publica una release instalable (`.github/workflows/release.yml`).
+
+Las capturas de `docs/capturas` se generan sin Foundry, con las plantillas reales y los datos de los compendios: `npm install --no-save handlebars jsdom playwright` y `node tools/capturas/capturar.mjs` (Chrome o Chromium; ruta en `CHROME` si no se encuentra). Qué se captura está en `tools/capturas/capturas.config.mjs`.
 
 ## Créditos
 

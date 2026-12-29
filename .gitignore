@@ -2,3 +2,5 @@ node_modules/
 packs/
 *.zip
 .DS_Store
+tools/render/out/
+__pycache__/

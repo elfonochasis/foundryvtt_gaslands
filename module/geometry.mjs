@@ -440,3 +440,12 @@ export function gridPoses(line, cols, cars) {
   }
   return out;
 }
+
+/** Centros de los dos postes de una puerta: entre uno y otro queda exactamente una Recta Larga (p. 124), midan lo que midan. */
+export function gatePosts({ x, y, a }, w) {
+  const at = (d) => {
+    const [px, py] = move([x, y], a + d, (RANGE_MM.largo + w) / 2);
+    return { x: px, y: py, a: 90 };
+  };
+  return { a: at(-90), b: at(90) };
+}

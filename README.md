@@ -19,7 +19,7 @@ https://github.com/elfonochasis/foundryvtt_gaslands/releases/latest/download/sys
 ## Primera partida
 
 1. Abre la **dirección de carrera** (`Mayús + G`). La pestaña *Preparar* lleva los pasos en orden.
-2. **La pista**: *Nueva pista* crea la escena a escala (1 casilla = 1 cm) vacía, con tu propio mapa o con uno de los dos circuitos de ejemplo del manual (p. 125) ya montado. Las líneas de salida, metas volantes y meta se añaden, mueven, reordenan y quitan desde la lista; también puedes arrastrarlas con la herramienta de dibujo. *Cambiar el mapa* pone otra imagen en la escena abierta. *Ajustar la escala* pone cualquier mapa a la medida de las plantillas (1 casilla = 1 cm).
+2. **La pista**: *Nueva pista* crea la escena a escala (1 casilla = 1 cm) sobre uno de los mapas incluidos (yermo, autopista abandonada o arena de hormigón), con tu propio mapa o con uno de los dos circuitos de ejemplo del manual (p. 125) ya montado sobre su asfalto. Las líneas de salida, metas volantes y meta se añaden, mueven, reordenan y quitan desde la lista; también puedes arrastrarlas con la herramienta de dibujo. *Cambiar el mapa* pone otra imagen en la escena abierta. *Ajustar la escala* pone cualquier mapa a la medida de las plantillas (1 casilla = 1 cm).
 3. **Quién corre**: crea una **Escudería** por jugador, elige quién la lleva (jugador, director o máquina) y marca los vehículos que compiten. Cada jugador puede apuntar los suyos desde este panel o desde su hoja. Los vehículos se compran en la hoja de escudería y se equipan en su pestaña *Taller*.
 4. **Parrilla de salida**: *Colocar en la pista* los ordena por turnos desde la pole, en filas tan anchas como el número de jugadores (p. 126). Después, **¡Arrancar motores!**
 
@@ -89,6 +89,9 @@ Colocar la escenografía decorativa, decidir si «El escenario lo permite» al s
 | Autobús, tanque y otras fichas del apéndice | Algunas no coinciden con las tablas | Valen las tablas |
 | Nuevo emisor en Revolución en directo (p. 141) | Lo revela quien tiene la pole y, a la vez, quien puntúa | Lo revela quien tiene la pole |
 | Autopistas salvajes 3: vehículos que salen antes que el camión | No se indica su número | Borde de la mesa normal (p. 86) |
+| Escala de los circuitos de ejemplo (p. 125) | El dibujo no la indica | El hueco de cada meta volante es una Recta Larga (p. 124): el tablero mide 95 × 95 cm y los coches dibujados salen de 3 × 6 cm. Va centrado en la mesa de 120 × 120 cm |
+| Tamaño de barreras, escombros y postes | No se indica | El del dibujo de la p. 125: barreras de 9,5 × 2 cm, escombros de 9,5 a 13 cm y postes de 3 cm |
+| Peso de los escombros (p. 56) | No se cita | Pesado, como las rocas |
 | Sin tripulación en 1ª y 2ª (p. 82) | Ninguna plantilla es peligrosa en esas marchas | Elige el jugador de la izquierda y no se tiran dados (p. 38) |
 
 Todos los valores se pueden cambiar en la hoja de cada vehículo u objeto.
@@ -115,4 +118,4 @@ Los compendios se generan desde `module/data/`. Cada commit en `main` ejecuta la
 
 *Gaslands* es un juego de Mike Hutchinson (Planet Smasher Games), publicado por Osprey Games y en español por HT Publishers. Este proyecto no está afiliado a ellos ni cuenta con su respaldo.
 
-Iconos de [game-icons.net](https://game-icons.net), CC BY 3.0: autores en [`icons/CREDITOS.md`](icons/CREDITOS.md). Tipografías Big Shoulders y Saira Condensed (OFL): licencias en `fonts/`. Texturas de chapa y cuero de [Poly Haven](https://polyhaven.com) (CC0). Guía visual en [`DESIGN.md`](DESIGN.md). Vehículos, escenografía, dados y texturas son creaciones propias: modelos 3D generados con `tools/render/`, dados con `tools/build_dice.py`.
+Iconos de [game-icons.net](https://game-icons.net), CC BY 3.0: autores en [`icons/CREDITOS.md`](icons/CREDITOS.md). Tipografías Big Shoulders y Saira Condensed (OFL): licencias en `fonts/`. Texturas, cielo y modelos escaneados (bidones, garrafas, neumáticos, cajas, rocas y fruta) de [Poly Haven](https://polyhaven.com) (CC0). Guía visual en [`DESIGN.md`](DESIGN.md). Vehículos, escenografía, mapas y dados son creaciones propias: modelos 3D y mapas generados con `tools/render/`, dados con `tools/build_dice.py`.

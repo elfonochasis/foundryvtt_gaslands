@@ -87,12 +87,13 @@ export function vehicleData(v, extra = {}) {
 /** Piezas de escenografía y marcadores (pp. 87, 124-152). [nombre, imagen, w, l, sistema] */
 export const PROPS = {
   roca: ["Roca", "roca", 40, 40, { weight: 3, high: false }],
+  escombros: ["Escombros", "escombros", 120, 80, { weight: 3, high: false }],
   muro: ["Muro", "muro", 80, 20, { weight: 3, high: true }],
   bidones: ["Bidones de aceite", "bidones", 30, 30, { weight: 2, destructible: true }],
-  barrera: ["Barrera de protección", "barrera", 60, 15, { weight: 2 }],
+  barrera: ["Barrera de protección", "barrera", 95, 20, { weight: 2 }],
   puesto: ["Puesto de fruta", "puesto", 30, 30, { weight: 1, destructible: true }],
   volatil: ["Bidones volátiles", "volatil", 30, 30, { weight: 2, destructible: true, volatile: true }],
-  meta: ["Poste de meta volante", "meta", 10, 10, { weight: 2 }],
+  meta: ["Poste de meta volante", "meta", 30, 30, { weight: 2 }],
   torreta: [
     "Torreta de la arena",
     "torreta",

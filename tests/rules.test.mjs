@@ -256,3 +256,23 @@ test("parrilla de salida por turnos y con un dedo de separación (p. 126)", () =
     assert.ok(Math.abs(Math.max(...L[0].box.map(ahead)) + 4) < 0.01 && Math.abs(Math.max(...L[1].box.map(ahead)) + 4) < 0.01); // la primera fila la toca
   }
 });
+
+import { CIRCUITS, OFF } from "../module/data/circuits.mjs";
+import { PROPS } from "../module/config.mjs";
+test("los circuitos de la p. 125 están a la escala de las plantillas", () => {
+  const w = PROPS.meta[2],
+    [, , bw, bl] = PROPS.barrera;
+  for (const c of Object.values(CIRCUITS)) {
+    const lines = c.lines.map(([x, y, a]) => ({ x: x + OFF, y: y + OFF, a })),
+      posts = lines.map((q) => G.gatePosts(q, w)),
+      solid = [
+        ...c.walls.map(([x, y, a]) => G.box({ x: x + OFF, y: y + OFF, a: a + 90 }, bl, bw)),
+        ...c.rocks.map(([x, y, a, rw, rl]) => G.box({ x: x + OFF, y: y + OFF, a: a + 90 }, rl, rw)),
+      ];
+    for (const { a, b } of posts) assert.ok(Math.abs(Math.hypot(a.x - b.x, a.y - b.y) - w - G.RANGE_MM.largo) < 0.01);
+    for (const b of solid) {
+      assert.ok(b.every(([x, y]) => x > 0 && y > 0 && x < 1200 && y < 1200));
+      for (const q of lines) assert.ok(!G.overlap(b, G.box(q, 8, G.RANGE_MM.largo)), "un obstáculo tapa una puerta");
+    }
+  }
+});

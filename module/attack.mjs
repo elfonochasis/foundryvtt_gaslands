@@ -958,7 +958,7 @@ export async function spawnProp(kind, pose, { teamId = "", overrides = {}, flags
   if (!base) return null;
   const s = canvas.dimensions.size,
     u = V.pxmm() / s,
-    z = data.system.size,
+    z = overrides.size ?? data.system.size,
     d = { width: Math.max(0.5, Math.round(z.w * u * 2) / 2), height: Math.max(0.5, Math.round(z.l * u * 2) / 2) };
   return asGM("spawn", {
     sceneId: canvas.scene.id,

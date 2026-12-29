@@ -8,6 +8,7 @@ import { asGM, upActor } from "./socket.mjs";
 import { spawnProp } from "./attack.mjs";
 import { brain } from "./machine.mjs";
 import { arrange } from "./rules.mjs";
+import { CIRCUITS, OFF } from "./data/circuits.mjs";
 
 const team = (id) => game.actors.get(id),
   save = (data) => asGM("race", { data }),
@@ -39,60 +40,9 @@ export async function repairMaps() {
   for (const s of game.scenes)
     if (s.grid.units === "mm" && s.grid.distance === 10 && s.grid.size === 50 && !mapOf(s)) await setMap(s, YERMO);
 }
-/** Circuitos de ejemplo del manual (p. 125), en milímetros sobre una mesa de 120 × 120 cm: líneas [x, y, rumbo], barreras y escombros. */
-const CIRCUITS = {
-  ocho: {
-    name: "Figura de ocho (p. 125)",
-    lines: [
-      [290, 275, 45],
-      [885, 870, 45],
-      [855, 285, 135],
-      [270, 870, 135],
-    ],
-    walls: [
-      [820, 95, -20],
-      [950, 55, -3],
-      [1080, 95, 40],
-      [975, 670, 90],
-      [135, 685, 70],
-      [480, 980, 0],
-      [810, 1080, 50],
-      [915, 1150, 5],
-      [1040, 1110, -25],
-    ],
-    rocks: [
-      [410, 615],
-      [765, 505],
-      [660, 820],
-    ],
-  },
-  lagrima: {
-    name: "Forma de lágrima (p. 125)",
-    loop: -1, // vuelve a la salida por el otro lado
-    lines: [
-      [256, 274, 45],
-      [645, 823, 45],
-      [797, 414, 180],
-    ],
-    walls: [
-      [446, 195, 8],
-      [166, 470, 85],
-      [185, 607, 90],
-      [806, 176, -25],
-      [934, 138, -5],
-      [1062, 171, 40],
-      [593, 1027, 50],
-      [697, 1099, 10],
-      [825, 1075, -20],
-    ],
-    rocks: [
-      [550, 257],
-      [1129, 304],
-      [626, 533],
-      [858, 652],
-    ],
-  },
-};
+/** Mapas incluidos: 120 × 120 cm dibujados a escala. */
+const MAP = (n) => `systems/${ID}/assets/mapas/${n}.webp`,
+  MAPS = { "": "El yermo", autopista: "Autopista abandonada", arena: "Arena de hormigón" };
 /** Crea una pista: mapa propio o el yermo, y si se quiere uno de los circuitos del manual ya montado. */
 export async function createTrack() {
   if (!game.user.isGM) return;
@@ -107,10 +57,13 @@ export async function createTrack() {
       )
         .map(([k, c]) => `<option value="${k}">${c.name}</option>`)
         .join("")}</select></div>
-      <div class="form-group"><label>Mapa</label><file-picker name="src" type="imagevideo" placeholder="El yermo de Gaslands"></file-picker></div>
+      <div class="form-group"><label for="gt-m">Mapa</label><select id="gt-m" name="m">${Object.entries(MAPS)
+        .map(([k, n]) => `<option value="${k}">${n}</option>`)
+        .join("")}</select></div>
+      <div class="form-group"><label>Mapa propio</label><file-picker name="src" type="imagevideo" placeholder="Opcional"></file-picker></div>
       <div class="form-group"><label for="gt-w">Ancho (cm)</label><input id="gt-w" type="number" name="w" value="120" min="40" max="300"></div>
       <div class="form-group"><label for="gt-h">Alto (cm)</label><input id="gt-h" type="number" name="h" value="120" min="40" max="300"></div>
-      <p>Con un mapa propio, el alto se ajusta solo a la imagen. Los circuitos del manual usan una mesa de 120 × 120 cm.</p>`,
+      <p>Con un mapa propio, el alto se ajusta solo a la imagen. Los circuitos del manual traen su propio asfalto y usan una mesa de 120 × 120 cm.</p>`,
     buttons: [
       {
         action: "ok",
@@ -121,6 +74,7 @@ export async function createTrack() {
           return {
             n: f.n.value.trim() || "Pista de Gaslands",
             c: f.c.value,
+            m: f.m.value,
             src: f.src?.value ?? "",
             w: Number(f.w.value),
             h: Number(f.h.value),
@@ -130,14 +84,15 @@ export async function createTrack() {
     ],
   });
   if (!r?.w) return;
-  const w = r.c ? 120 : size(r.w),
-    h = r.c ? 120 : await heightFor(r.src, w, r.h || 120);
+  const own = r.src || (!r.c && r.m && MAP(r.m)),
+    w = r.c ? 120 : size(r.w),
+    h = r.c ? 120 : await heightFor(own, w, r.h || 120);
   const s = await Scene.implementation.create({
     name: r.n,
     width: w * 50,
     height: h * 50,
     padding: 0,
-    ...background(r.src || YERMO),
+    ...background(own || (r.c ? MAP(r.c) : YERMO)),
     grid: { ...GRID, alpha: 0 },
     tokenVision: false,
     fog: LEVEL() ? { mode: 0 } : { exploration: false },
@@ -148,9 +103,10 @@ export async function createTrack() {
   return s;
 }
 async function buildCircuit(c) {
-  for (const [i, [x, y, a]] of c.lines.entries()) await drawLine({ x, y, a }, i, i ? 0 : (c.loop ?? 0));
-  for (const [x, y, a] of c.walls) await spawnProp("barrera", { x, y, a: a + 90 });
-  for (const [x, y] of c.rocks) await spawnProp("roca", { x, y, a: 90 });
+  for (const [i, [x, y, a]] of c.lines.entries()) await drawLine({ x: x + OFF, y: y + OFF, a }, i, i ? 0 : (c.loop ?? 0));
+  for (const [x, y, a] of c.walls) await spawnProp("barrera", { x: x + OFF, y: y + OFF, a: a + 90 });
+  for (const [x, y, a, w, l] of c.rocks)
+    await spawnProp("escombros", { x: x + OFF, y: y + OFF, a: a + 90 }, { overrides: { size: { w, l } } });
 }
 /** Medida de la mesa en cm. */
 export const tableSize = () => {
@@ -198,7 +154,8 @@ async function rescale(w, src) {
     draws = V.surfaces().map((s) => {
       const c = s.poly.slice(0, 4).reduce((o, p) => [o[0] + p[0] / 4, o[1] + p[1] / 4], [0, 0]),
         q = go(c);
-      if (s.def.gate) home[s.id] = posts({ x: q[0], y: q[1], a: s.flags.dir });
+      if (s.def.gate)
+        home[s.id] = posts({ x: q[0], y: q[1], a: s.flags.dir }, postSize(scene.tokens.filter((t) => t.flags?.[ID]?.line === s.id)));
       return {
         _id: s.id,
         ...V.shapeData(
@@ -243,11 +200,8 @@ async function drawLine(q, gate, loop = 0) {
     d = r?.[0] && (await fromUuid(r[0]));
   if (d) for (const [end, p] of Object.entries(posts(q))) await spawnProp("meta", p, { flags: { line: d.id, end } });
 }
-const posts = (q) => ({
-  a: { ...at(G.move([q.x, q.y], q.a - 90, L / 2 + 5)), a: 90 },
-  b: { ...at(G.move([q.x, q.y], q.a + 90, L / 2 + 5)), a: 90 },
-});
-const at = ([x, y]) => ({ x, y });
+const posts = (q, w = PROPS.meta[2]) => G.gatePosts(q, w);
+const postSize = (T) => (T[0] ? V.sizeOf(T[0]).w : undefined);
 export async function placeGate() {
   const n = lines().length,
     q = await V.pickPose({
@@ -303,7 +257,7 @@ export async function followLine(d, gone = false) {
     );
   if (d.parent !== canvas.scene) return;
   const g = lines().find((x) => x.id === d.id),
-    p = posts(poseOfLine(g.flags));
+    p = posts(poseOfLine(g.flags), postSize(T));
   await d.parent.updateEmbeddedDocuments(
     "Token",
     T.map((t) => ({ _id: t.id, ...V.docFrom(t, p[t.flags[ID].end]) })),

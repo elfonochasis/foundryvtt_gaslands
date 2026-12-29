@@ -53,7 +53,15 @@
 | `pintura.webp` | Máscara de la chapa, para teñirla con `--team` |
 | `radio.webp` | 1040 × 200, corte horizontal de 225 px por lado |
 | `tornillo.webp` | Esquinas de las placas |
+| `yermo.webp` y `assets/mapas/` | 4096 × 4096 para 120 × 120 cm, `tools/render/mapas.py`. Todo lo pintado es plano: lo que tiene volumen es siempre una ficha |
 | `chapa.webp`, `cuero.webp` | Texturas `green_metal_rust` y `brown_leather` de Poly Haven (CC0), retocadas |
+
+## Fichas y retratos
+
+- `tools/render/` (Blender): `kit.py` materiales y piezas, `cars.py` vehículos, `props.py` escenografía, `polyhaven.py` descarga lo escaneado.
+- Vista cenital a 16 px/mm con el morro hacia abajo. `fit()` ajusta el modelo para que llene su base: lo que se ve es lo que mide.
+- Pintura viva con desconchones, óxido escaneado y juntas de panel; polvo en los bajos. Sol cálido y duro, color sin filtro (Khronos PBR Neutral).
+- Tuneo macarra en todos: defensas con pinchos, neumáticos de tacos, aletas remachadas, focos y carga encima.
 
 El cuadro se coloca en píxeles de diseño sobre 720 × 400 con `--e`; escala hasta 800 px de ancho y la ventana no baja de 620.
 

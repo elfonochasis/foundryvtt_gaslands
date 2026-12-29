@@ -1,7 +1,8 @@
 {
   "id": "gaslands",
   "title": "Gaslands: Repostado (no oficial)",
-  "description": "Sistema no oficial para jugar a Gaslands: Repostado en Foundry VTT: escuderías, patrocinadores, taller, plantillas de movimiento, dados de derrape, colisiones, votos de la audiencia, escenarios y campañas. Requiere el manual.",
+  "description": "Combate de coches postapocalíptico con Gaslands: Repostado: escuderías y patrocinadores, taller, plantillas de movimiento a escala real, dados de derrape, colisiones, votos de la audiencia, escenarios, campañas y rivales automáticos.",
+  "media": [{"type": "setup", "url": "https://raw.githubusercontent.com/elfonochasis/foundryvtt_gaslands/main/docs/capturas/vehiculo.webp"}, {"type": "cover", "url": "https://raw.githubusercontent.com/elfonochasis/foundryvtt_gaslands/main/docs/capturas/vehiculo.webp"}, {"type": "screenshot", "url": "https://raw.githubusercontent.com/elfonochasis/foundryvtt_gaslands/main/docs/capturas/vehiculo.webp", "caption": "Salpicadero del vehículo con carrocería, marcha y peligro"}, {"type": "screenshot", "url": "https://raw.githubusercontent.com/elfonochasis/foundryvtt_gaslands/main/docs/capturas/tanque.webp", "caption": "Hoja de un tanque"}, {"type": "screenshot", "url": "https://raw.githubusercontent.com/elfonochasis/foundryvtt_gaslands/main/docs/capturas/escuderia.webp", "caption": "Hoja de escudería: garaje, votos, patrocinio y campaña"}, {"type": "screenshot", "url": "https://raw.githubusercontent.com/elfonochasis/foundryvtt_gaslands/main/docs/capturas/patrocinador-y-arma.webp", "caption": "Fichas de patrocinador y de arma"}],
   "version": "1.10.0",
   "compatibility": { "minimum": "13", "verified": "14" },
   "authors": [{ "name": "Elfonochasis" }],

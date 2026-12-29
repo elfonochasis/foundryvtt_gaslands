@@ -1,7 +1,7 @@
 """Mapas de pista a escala (1200 mm = 120 cm de mesa) con suelos escaneados de Poly Haven (CC0). Todo es plano: lo que tiene volumen se pone como ficha.
-python3 polyhaven.py; python3 mapas.py [yermo autopista arena ocho lagrima]"""
+python3 polyhaven.py; python3 mapas.py [yermo arena asfalto autopista tierra pintura]"""
 import os, sys, math, numpy as np, cv2
-PH=os.environ.get('PH','/home/claude/ph'); OUT=os.path.join(os.path.dirname(os.path.abspath(__file__)),'../../assets/mapas'); N=4096; K=N/1200
+PH=os.environ.get('PH','/home/claude/ph'); OUT=os.path.join(os.path.dirname(os.path.abspath(__file__)),'../../assets/mapas'); PI=os.path.join(OUT,'../pista'); N=4096; K=N/1200
 F=np.float32
 def fbm(base,octs,seed,pers=.55,n=N):
     r=np.random.default_rng(seed); out=np.zeros((n,n),F); a=1; t=0
@@ -97,16 +97,6 @@ def join(sand,road,mask,seed,drift=.5):
 def dirt_tracks(c,H,seed,n):
     s=skids(seed,n); return c*(1-.38*s[...,None]),H-s*3.2
 def yermo(): c,H=desert(21); c,H=dirt_tracks(c,H,5,16); H-=cracks(3,26,1-smooth(fbm(4,5,77),.45,.6))*2; save('yermo',light(c,H),1.15)
-def autopista():
-    S=desert(41,(158,120,86)); R=asphalt(50); X=600; m=poly([(X,-50),(X,1250)],560,soft=14); mk=np.zeros((N,N),F)
-    for x in(X-250,X+250): mk=np.maximum(mk,poly([(x,-20),(x,1220)],5))
-    for x in(X-128,X+128):
-        for y in range(-20,1220,110): mk=np.maximum(mk,poly([(x,y),(x,y+48)],5))
-    ye=np.zeros((N,N),F)
-    for x in(X-7,X+7): ye=np.maximum(ye,poly([(x,-20),(x,1220)],5))
-    c0=over(over(R[0],(226,216,194),paintmask(mk,3,.45)*.85),(214,150,30),paintmask(ye,8,.45)*.85); lanes=[np.stack([np.full(300,x),np.linspace(1200,0,300)],1) for x in(X-188,X-64,X+64,X+188)]
-    c0=c0*(1-.28*sum(poly(l,14,soft=6)*fbm(9,4,i) for i,l in enumerate(lanes))[...,None]); sk=skids(7,26,lanes); c0=c0*(1-.72*sk[...,None]); o=blobs(5,14,8,26,m); c0=c0*(1-.55*o[...,None]); cr=cracks(9,70,m); c0=c0*(1-  .5*cr[...,None]); R=(c0,R[1]-cr*.5)
-    c,H,a=join(S,R,m,60,.45); c,H=dirt_tracks(c,H,15,5); save('autopista',light(c,H),1.15)
 def arena():
     S=desert(71,(138,110,84)); R=asphalt(80,(96,91,84)); m=np.zeros((N,N),np.uint8); cv2.rectangle(m,(int(45*K),int(45*K)),(int(1155*K),int(1155*K)),255,-1); m=cv2.GaussianBlur(m.astype(F)/255,(0,0),12*K); jt=np.zeros((N,N),F)
     for v in range(100,1200,125): jt=np.maximum(jt,np.maximum(poly([(v,0),(v,1200)],1.6),poly([(0,v),(1200,v)],1.6)))
@@ -116,21 +106,43 @@ def arena():
     c0=c0*(1+T[...,None]); w=np.maximum(poly([(600+math.cos(a)*330,600+math.sin(a)*330) for a in np.linspace(0,6.283,200)],9,True),poly([(600+math.cos(a)*60,600+math.sin(a)*60) for a in np.linspace(0,6.283,90)],7,True)); c0=over(c0,(222,212,190),paintmask(w,5,.55)*.8)
     hz=np.zeros((N,N),F); b=np.zeros((N,N),np.uint8); cv2.rectangle(b,(int(85*K),int(85*K)),(int(1115*K),int(1115*K)),255,int(20*K)); yy,xx=np.mgrid[0:N,0:N]; st=((xx+yy)/(26*K)%2<1); wm=paintmask(b.astype(F)/255,6,.6); c0=over(c0,(212,146,22),wm*st*.88); c0=over(c0,(22,20,19),wm*~st*.8)
     sk=skids(17,46); c0=c0*(1-.75*sk[...,None]); o=blobs(25,26,8,34); c0=c0*(1-.6*o[...,None]); sc=blobs(35,5,40,80); c0=c0*(1-.7*(sc*fbm(20,5,3)*1.6).clip(0,1)[...,None]); cr=cracks(19,60,m); c0=c0*(1-  .5*cr[...,None]); c,H,a=join(S,(c0,R[1]-jt*.8-cr*.5),m,90,.35); save('arena',light(c,H),1.2)
-def circuit(name,P,closed,seed,W=205):
-    S=desert(seed,(156,118,84)); R=asphalt(seed+9); p=spline(P,70,closed); m=poly(p,W,closed,soft=9); kb=[]; c0=R[0]
-    d=np.linalg.norm(np.diff(p,axis=0),axis=1).cumsum()
-    white=np.zeros((N,N),F); red=np.zeros((N,N),F)
-    g=np.gradient(p,axis=0); an=np.unwrap(np.arctan2(g[:,1],g[:,0])); cu=np.abs(cv2.blur(np.gradient(an).astype(F).reshape(-1,1),(1,25)).ravel()/np.maximum(np.linalg.norm(g,axis=1),1e-3))
-    for s in(-1,1):   # pianos en las curvas, línea blanca en las rectas
-        q=side(p,s*(W/2-9)); white=np.maximum(white,poly(q,3.5,closed)*.8); acc=0
-        for i in range(0,len(q)-1):
-            if .0026<cu[i]<.0075: t=(red if int(d[min(i,len(d)-1)]/22)%2 else white); cv2.line(t,tuple(np.int32(q[i]*K)),tuple(np.int32(q[i+1]*K)),1.0,int(11*K),cv2.LINE_AA)
-    core=1-smooth(poly(p,W-27,closed),.3,.7); white*=core; red*=core   # sin rayas por dentro de los cruces
-    c0=over(c0,(224,214,192),paintmask(white,seed+1,.45)*.88); c0=over(c0,(172,34,20),paintmask(red,seed+1,.4)*.9)
-    ln=[p,side(p,26),side(p,-30)]; c0=c0*(1-.34*(sum(poly(l,16,closed,6) for l in ln).clip(0,1)*fbm(8,5,seed+3))[...,None]); sk=skids(seed+4,34,ln); c0=c0*(1-.75*sk[...,None]); o=blobs(seed+5,16,8,24,m); c0=c0*(1-.55*o[...,None]); cr=cracks(seed+6,75,m); c0=c0*(1-  .5*cr[...,None])
-    c,H,a=join(S,(c0,R[1]-cr*.5),m,seed+20,.38); c,H=dirt_tracks(c,H,seed+7,7); save(name,light(c,H),1.15)
-O=123   # el dibujo del manual (954 mm) centrado en la mesa de 1200
-def ocho(): circuit('ocho',[(x+O,y+O) for x,y in((-60,-73),(90,77),(232,219),(470,457),(704,695),(815,800),(905,770),(935,640),(915,480),(925,330),(925,190),(850,125),(760,150),(675,231),(440,460),(216,695),(60,850),(-60,970))],False,110)
-def lagrima(): circuit('lagrima',[(x+O,y+O) for x,y in((-60,-73),(90,95),(203,219),(310,335),(415,470),(516,657),(625,775),(765,775),(850,650),(870,480),(810,350),(637,330),(450,330),(310,300),(203,219),(90,95),(-60,-73))],False,140)
+# ── carreteras: tiras que el sistema curva sobre el trazado (module/design.mjs) ──
+M=25   # arcén deshecho a cada lado, en mm
+def loop(im):
+    """Que la tira se repita a lo largo sin costura."""
+    t=np.abs(np.linspace(-1,1,N,dtype=F)); m=smooth(t,.45,.95)[:,None,None]; return im*(1-m)+np.roll(im,N//2,0)*m
+def tira(name,W,c,H,a,w,gain=1.15):
+    """Recorta la calzada, le deja el borde roto en transparencia y saca aparte el remate de los extremos."""
+    c=light(c,H)*gain; c=c/(1+np.clip(c-.75,0,None)*.6); c=np.clip(c,0,1)**(1/2.2); g=c.mean(2,keepdims=True); c=np.clip((g+(c-g)*.96-.5)*1.08+.5,0,1); im=loop(np.dstack([c*a[...,None],a])); h=int((W/2+M)*K); im=im[:,N//2-h:N//2+h]
+    im=cv2.resize(im,(w,N),interpolation=cv2.INTER_AREA); f=fbm(12,6,W+3); fin=im[-int(50*N/1200):].copy(); q=fin.shape[0]; e=smooth(np.linspace(-.35,1.25,q,dtype=F)[:,None]+(f[:q,:w]-.5)*1.7,.40,.52); fin*=e[...,None]; os.makedirs(PI,exist_ok=True)
+    for n,x in((name,im),(name+'-fin',cv2.resize(fin,(w,128),interpolation=cv2.INTER_AREA))):
+        al=x[...,3:]; o=np.dstack([x[...,:3]/np.maximum(al,1e-3),al]); p=f'{PI}/{n}.webp'; cv2.imwrite(p,(np.clip(o,0,1)*255).astype(np.uint8),[cv2.IMWRITE_WEBP_QUALITY,78]); print(n,o.shape,os.path.getsize(p)//1024,'KB',flush=True)
+def borde(W,seed,drift):
+    m=poly([(600,-80),(600,1280)],W,soft=5); n=fbm(22,7,seed,.62); e=smooth(m+(n-.5)*.75,.40,.50); core=smooth(m,.6,1); dr=smooth(fbm(6,7,seed+1,.62),.58,.74)*drift; thin=smooth(fbm(26,6,seed+2,.7),.45,.8)*.28; return m,e,e*(1-dr*(1-core*.55))*(1-thin*(1-core*.5))
+def calzada(name,W,w,seed,lanes,marks=None):
+    R=asphalt(seed); m,e,a=borde(W,seed+20,.5); c=R[0]
+    if marks is not None: c=marks(c)
+    ln=[np.stack([np.full(300,600+x),np.linspace(1240,-40,300)],1) for x in lanes]; c=c*(1-.30*(sum(poly(l,16,soft=6) for l in ln).clip(0,1)*fbm(8,5,seed+3))[...,None]); sk=skids(seed+4,20,ln); c=c*(1-.62*sk[...,None])
+    o=blobs(seed+5,int(9*W/205),8,22,m); c=c*(1-.5*o[...,None]); cr=cracks(seed+6,int(34*W/205),m); c=c*(1-.55*cr[...,None]); tira(name,W,c,R[1]*5-cr*2.5+e*9,a,w)
+def asfalto(): calzada('asfalto',205,1024,119,(-26,0,28))
+def autopista():
+    def marks(c):
+        mk=np.zeros((N,N),F); ye=np.zeros((N,N),F)
+        for x in(-128,128):
+            for y in range(-120,1320,120): mk=np.maximum(mk,poly([(600+x,y),(600+x,y+52)],5))
+        for x in(-7,7): ye=np.maximum(ye,poly([(600+x,-60),(600+x,1260)],5))
+        return over(over(c,(226,216,194),paintmask(mk,3,.45)*.85),(214,150,30),paintmask(ye,8,.45)*.85)
+    calzada('autopista',560,2048,50,(-188,-64,64,188),marks)
+def tierra():
+    A=lay('dirt_aerial_03',300,7); c=tone(A[0],(128,98,70),.9); G=lay('sandy_gravel_02',110,9); g=tone(G[0],(118,92,68),.9); c,h,_=mix((c,A[1]),(g,G[1]),smooth(fbm(6,6,11),.4,.62),.3,.7); m=poly([(600,-80),(600,1280)],205,soft=16); n=fbm(18,7,33,.62); a=smooth(m+(n-.5)*.8,.30,.75)*(1-.25*smooth(fbm(8,6,34),.5,.75)); r=np.zeros((N,N),F)
+    for x,k in((-44,1),(-18,1),(20,.9),(46,.9)): r=np.maximum(r,poly(spline([(600+x+math.sin(y/95+x)*5,y) for y in range(-60,1300,60)],20),15,soft=2.5)*k)
+    sk=skids(41,16,[np.stack([np.full(300,600.+x),np.linspace(1240,-40,300)],1) for x in(-30,30)]); st=(np.sin(np.arange(N,dtype=F)*K**-1*1.25)*.5+.5)[:,None]; c=c*(1-.26*r[...,None])*(1-.35*sk[...,None]); tira('tierra',205,c,h*6-r*(7+st)-sk*3,a,1024)
+def pintura():
+    """Raya lateral (4 mm) y piano de curva (11 mm): el sistema las quita dentro de los cruces."""
+    for n,w,h,mm in(('linea',32,2048,4),('piano',96,2048,11)):
+        f=cv2.resize(paintmask(np.ones((N,N),F),17,.55)[:,:N//16],(w,h)); f=f*(1-np.abs(np.linspace(-1,1,w,dtype=F))**8)[None]; g=cv2.resize(fbm(40,5,5),(w,h))
+        if n=='linea': c=np.full((h,w,3),1.,F)*np.array([184,206,216],F)/255
+        else: s=(np.arange(h)//(h//16))%2; c=np.where(s[:,None,None]==1,np.array([24,36,168],F),np.array([192,214,224],F))/255*np.ones((h,w,3),F)
+        c=np.clip(c*(.78+.4*g[...,None]),0,1); p=f'{PI}/{n}.webp'; cv2.imwrite(p,(np.dstack([c,f*.92])*255).clip(0,255).astype(np.uint8),[cv2.IMWRITE_WEBP_QUALITY,80]); print(n,os.path.getsize(p)//1024,'KB')
 if __name__=='__main__':
-    for n in sys.argv[1:] or('yermo','autopista','arena','ocho','lagrima'): globals()[n]()
+    for n in sys.argv[1:] or('yermo','arena','asfalto','autopista','tierra','pintura'): globals()[n]()

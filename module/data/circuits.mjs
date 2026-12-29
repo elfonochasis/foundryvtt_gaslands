@@ -1,10 +1,32 @@
 /**
  * Circuitos de ejemplo del manual (p. 125), en mm sobre un tablero de 954 mm: es lo que mide el dibujo cuando el hueco
- * de sus metas volantes es una Recta Larga. Líneas [x, y, rumbo], barreras [x, y, giro] y escombros [x, y, giro, ancho, fondo].
+ * de sus metas volantes es una Recta Larga. Carreteras: puntos del eje, trazado propio entre las metas
+ * del dibujo. Líneas [x, y, rumbo], barreras [x, y, giro] y escombros [x, y, giro, ancho, fondo].
  */
 export const CIRCUITS = {
   ocho: {
     name: "Figura de ocho (p. 125)",
+    roads: [
+      [
+        [-183, -196],
+        [103, 91],
+        [232, 219],
+        [468, 455],
+        [704, 695],
+        [761, 749],
+        [855, 770],
+        [935, 684],
+        [940, 507],
+        [931, 278],
+        [840, 189],
+        [732, 187],
+        [675, 231],
+        [450, 456],
+        [216, 695],
+        [54, 861],
+        [-190, 1100],
+      ],
+    ],
     lines: [
       [232, 219, 45],
       [704, 695, 45],
@@ -30,6 +52,24 @@ export const CIRCUITS = {
   },
   lagrima: {
     name: "Forma de lágrima (p. 125)",
+    roads: [
+      [
+        [-183, -196],
+        [-49, -36],
+        [203, 219],
+        [278, 444],
+        [516, 657],
+        [585, 727],
+        [738, 751],
+        [932, 584],
+        [910, 381],
+        [785, 300],
+        [637, 330],
+        [470, 340],
+        [350, 325],
+        [262, 268],
+      ],
+    ],
     loop: -1, // vuelve a la salida por el otro lado
     lines: [
       [203, 219, 45],

@@ -1,6 +1,7 @@
 /** La pista: mapas, líneas de salida y meta, circuitos de ejemplo, parrilla y escenografía. */
-import { ID, SURFACES, PROPS } from "./config.mjs";
+import { ID, SURFACES, PROPS, ROADS, RAILS } from "./config.mjs";
 import * as G from "./geometry.mjs";
+import * as K from "./road.mjs";
 import * as V from "./canvas.mjs";
 import * as P from "./play.mjs";
 import { askNumber, choose } from "./chat.mjs";
@@ -36,6 +37,12 @@ export async function setMap(scene, src) {
 }
 /** Las pistas creadas con versiones anteriores en Foundry 14 nacieron sin fondo. */
 export async function repairMaps() {
+  for (const s of game.scenes) {
+    const old = /assets\/mapas\/(ocho|lagrima|autopista)\.webp$/.exec(mapOf(s) ?? "")?.[1]; // la 1.9 traía el asfalto pintado en el mapa
+    if (!old) continue;
+    await s.update({ [`flags.${ID}.roads`]: circuitRoads(old) });
+    await setMap(s, YERMO);
+  }
   if (!LEVEL()) return;
   for (const s of game.scenes)
     if (s.grid.units === "mm" && s.grid.distance === 10 && s.grid.size === 50 && !mapOf(s)) await setMap(s, YERMO);
@@ -43,6 +50,16 @@ export async function repairMaps() {
 /** Mapas incluidos: 120 × 120 cm dibujados a escala. */
 const MAP = (n) => `systems/${ID}/assets/mapas/${n}.webp`,
   MAPS = { "": "El yermo", autopista: "Autopista abandonada", arena: "Arena de hormigón" };
+/** Carreteras de un circuito del manual, llevadas al centro de la mesa, o la autopista que cruza la mesa. */
+const circuitRoads = (c) =>
+  c === "autopista"
+    ? [{ kind: "autopista", w: ROADS.autopista.w, loop: false, pts: [[600, 1260], [600, -60]] }] // prettier-ignore
+    : (CIRCUITS[c]?.roads ?? []).map((pts) => ({
+        kind: "asfalto",
+        w: ROADS.asfalto.w,
+        loop: false,
+        pts: pts.map(([x, y]) => [x + OFF, y + OFF]),
+      }));
 /** Crea una pista: mapa propio o el yermo, y si se quiere uno de los circuitos del manual ya montado. */
 export async function createTrack() {
   if (!game.user.isGM) return;
@@ -63,7 +80,7 @@ export async function createTrack() {
       <div class="form-group"><label>Mapa propio</label><file-picker name="src" type="imagevideo" placeholder="Opcional"></file-picker></div>
       <div class="form-group"><label for="gt-w">Ancho (cm)</label><input id="gt-w" type="number" name="w" value="120" min="40" max="300"></div>
       <div class="form-group"><label for="gt-h">Alto (cm)</label><input id="gt-h" type="number" name="h" value="120" min="40" max="300"></div>
-      <p>Con un mapa propio, el alto se ajusta solo a la imagen. Los circuitos del manual traen su propio asfalto y usan una mesa de 120 × 120 cm.</p>`,
+      <p>Con un mapa propio, el alto se ajusta solo a la imagen. Los circuitos del manual usan una mesa de 120 × 120 cm.</p>`,
     buttons: [
       {
         action: "ok",
@@ -84,7 +101,7 @@ export async function createTrack() {
     ],
   });
   if (!r?.w) return;
-  const own = r.src || (!r.c && r.m && MAP(r.m)),
+  const own = r.src || (!r.c && r.m === "arena" && MAP(r.m)),
     w = r.c ? 120 : size(r.w),
     h = r.c ? 120 : await heightFor(own, w, r.h || 120);
   const s = await Scene.implementation.create({
@@ -92,7 +109,8 @@ export async function createTrack() {
     width: w * 50,
     height: h * 50,
     padding: 0,
-    ...background(own || (r.c ? MAP(r.c) : YERMO)),
+    ...background(own || YERMO),
+    flags: { [ID]: { roads: r.src && !r.c ? [] : circuitRoads(r.c || r.m) } },
     grid: { ...GRID, alpha: 0 },
     tokenVision: false,
     fog: LEVEL() ? { mode: 0 } : { exploration: false },
@@ -104,9 +122,13 @@ export async function createTrack() {
 }
 async function buildCircuit(c) {
   for (const [i, [x, y, a]] of c.lines.entries()) await drawLine({ x: x + OFF, y: y + OFF, a }, i, i ? 0 : (c.loop ?? 0));
-  for (const [x, y, a] of c.walls) await spawnProp("barrera", { x: x + OFF, y: y + OFF, a: a + 90 });
   for (const [x, y, a, w, l] of c.rocks)
     await spawnProp("escombros", { x: x + OFF, y: y + OFF, a: a + 90 }, { overrides: { size: { w, l } } });
+  // las barreras del dibujo quedan sueltas: aquí van al arcén más cercano
+  for (const [x, y, a] of c.walls) {
+    const p = { x: x + OFF, y: y + OFF, a: a + 90 };
+    await spawnProp("quitamiedos", toShoulder("quitamiedos", p, { reach: 200 }) ?? p);
+  }
 }
 /** Medida de la mesa en cm. */
 export const tableSize = () => {
@@ -176,7 +198,13 @@ async function rescale(w, src) {
           d = { width: Math.round((z.w / 10) * 2) / 2, height: Math.round((z.l / 10) * 2) / 2 };
         return { _id: t.id, ...d, x: Math.round(px * PX - (d.width * 50) / 2), y: Math.round(py * PX - (d.height * 50) / 2) };
       });
-  await scene.update({ width: w * 50, height: h * 50, padding: 0, grid: GRID });
+  await scene.update({
+    width: w * 50,
+    height: h * 50,
+    padding: 0,
+    grid: GRID,
+    [`flags.${ID}.roads`]: V.roads(scene).map((r) => ({ ...r, pts: r.pts.map(go) })),
+  });
   if (draws.length) await scene.updateEmbeddedDocuments("Drawing", draws, opt);
   if (toks.length) await scene.updateEmbeddedDocuments("Token", toks, opt);
 }
@@ -207,19 +235,47 @@ export async function placeGate() {
     q = await V.pickPose({
       hint: `${n ? `Línea ${n + 1} del circuito` : "Línea de salida"}: la flecha marca el sentido de la carrera.`,
       draw: ghost,
+      ...acrossRoad,
     });
-  if (q) await drawLine(q, n);
+  if (!q) return false;
+  await openGate(q);
+  await drawLine(q, n);
+  return true;
+}
+/** Sobre una carretera la línea la cruza en perpendicular y centrada; la rueda le da la vuelta. */
+const underLine = (p) => {
+  const c = K.closest(V.roads(), [p.x, p.y]);
+  return c?.gap <= 0 ? K.at(K.axis(c.road), c.s) : null;
+};
+const acrossRoad = {
+  step: (p) => (underLine(p) ? 180 : 15),
+  snap: (p) => {
+    const q = underLine(p);
+    return q ? { x: q.x, y: q.y, a: G.norm(q.a + (Math.abs(G.norm(p.a)) > 90 ? 180 : 0)) } : p;
+  },
+};
+/** Retira los quitamiedos que quedan donde van los postes. */
+async function openGate(q) {
+  const P = Object.values(posts(q)).map((p) => G.box(p, PROPS.meta[2], PROPS.meta[2])),
+    ids = railTokens()
+      .filter((t) => P.some((b) => G.overlap(b, V.boxOf(t))))
+      .map((t) => t.id);
+  if (ids.length) await canvas.scene.deleteEmbeddedDocuments("Token", ids);
 }
 export const lineAction = {
   async move(id) {
     const g = lines().find((x) => x.id === id);
     if (!g) return;
-    const q = await V.pickPose({
-      start: poseOfLine(g.flags),
-      hint: "Nuevo sitio de la línea: la flecha marca el sentido de la carrera.",
-      draw: ghost,
-    });
+    const from = poseOfLine(g.flags),
+      u = underLine(from),
+      q = await V.pickPose({
+        start: u ? { ...from, a: G.norm(from.a - u.a) } : from,
+        hint: "Nuevo sitio de la línea: la flecha marca el sentido de la carrera.",
+        draw: ghost,
+        ...acrossRoad,
+      });
     if (!q) return;
+    await openGate(q);
     await canvas.scene.updateEmbeddedDocuments("Drawing", [
       { _id: id, ...V.shapeData(G.box(q, 8, L)), rotation: 0, [`flags.${ID}.dir`]: q.a },
     ]);
@@ -371,12 +427,65 @@ export async function placeGrid() {
 }
 
 /* ───── Escenografía ───── */
+const railTokens = () => canvas.scene.tokens.filter((t) => t.actor?.type === "prop" && RAILS.includes(t.actor.system.kind));
+/** Contornos de lo que ya ocupa sitio en la mesa, salvo las fichas indicadas. */
+export const solids = (skip = []) =>
+  canvas.scene.tokens.filter((t) => t.actor?.type === "prop" && t.actor.system.solid && !skip.includes(t.id)).map(V.boxOf);
+/** Arcén que le toca a una pieza, o null si no hay carretera cerca. */
+export const toShoulder = (kind, p, { reach, skip, others = solids(skip) } = {}) =>
+  K.shoulder(V.roads(), [p.x, p.y], { len: PROPS[kind][2], deep: PROPS[kind][3], reach, others });
+export const railShape = (kind, p, ok = true) => ({ poly: G.box(p, PROPS[kind][3], PROPS[kind][2]), color: ok ? "#f2b705" : "#c4261d", alpha: 0.5 }); // prettier-ignore
+/** Un quitamiedos arrastrado encima o al lado de una carretera va a su arcén; los colocados con Alt se quedan donde están. */
+export async function settle(t) {
+  const kind = t.actor?.system.kind;
+  if (t.parent !== canvas.scene || !RAILS.includes(kind) || t.flags?.[ID]?.free) return;
+  const p = V.poseOf(t),
+    q = toShoulder(kind, p, { skip: [t.id] });
+  if (!q || (G.dist([p.x, p.y], [q.x, q.y]) < 6 && Math.abs(G.norm(p.a - q.a)) < 4)) return;
+  await t.parent.updateEmbeddedDocuments("Token", [{ _id: t.id, ...V.docFrom(t, q) }], { animate: false, [ID]: { fit: true } });
+}
+/** Guarda las carreteras y pone en su sitio lo que dependía de ellas: before y after son la que cambia (null si es nueva o se borra). */
+export async function saveRoads(list, before = null, after = null) {
+  const scene = canvas.scene,
+    mine = (x, y) => before && K.closest(V.roads(), [x, y])?.road === before,
+    opt = { animate: false, [ID]: { fit: true } },
+    G0 = before && after ? lines().filter((g) => ((q) => mine(q.x, q.y) && underLine(q))(poseOfLine(g.flags))) : [],
+    R0 = railTokens().filter((t) => !t.flags?.[ID]?.free),
+    along = new Set(R0.filter((t) => ((p) => mine(p.x, p.y) && K.closest(V.roads(), [p.x, p.y]).gap < 40)(V.poseOf(t))).map((t) => t.id)),
+    gone = [],
+    moved = [];
+  for (const g of G0) {
+    const q = K.follow(before, after, poseOfLine(g.flags));
+    await scene.updateEmbeddedDocuments("Drawing", [{ _id: g.id, ...V.shapeData(G.box(q, 8, L)), rotation: 0, [`flags.${ID}.dir`]: q.a }]);
+    await followLine(scene.drawings.get(g.id));
+  }
+  await scene.update({ [`flags.${ID}.roads`]: list });
+  const others = solids(R0.map((t) => t.id));
+  for (const t of R0) {
+    const kind = t.actor.system.kind,
+      p = V.poseOf(t),
+      at = along.has(t.id) ? (after ? K.follow(before, after, p) : null) : p,
+      onIt = at && (along.has(t.id) || !K.fits(list, V.boxOf(t))),
+      q = onIt ? toShoulder(kind, at, { others }) : at;
+    if (!q) gone.push(t.id);
+    else {
+      others.push(G.box(q, PROPS[kind][3], PROPS[kind][2]));
+      if (q !== p) moved.push({ _id: t.id, ...V.docFrom(t, q) });
+    }
+  }
+  if (moved.length) await scene.updateEmbeddedDocuments("Token", moved, opt);
+  if (gone.length) await scene.deleteEmbeddedDocuments("Token", gone);
+}
 export async function placeProp(kind) {
-  const [n, , w, l] = PROPS[kind],
+  const [n, , w, l, s] = PROPS[kind],
+    rail = RAILS.includes(kind),
+    others = s.solid === false ? [] : solids(),
     q = await V.pickPose({
       start: { x: 0, y: 0, a: 90 },
-      hint: `${n}: clic para colocar, rueda para girar.`,
-      draw: (p) => [{ poly: G.box(p, l, w), color: "#f2b705", alpha: 0.5 }],
+      hint: rail ? `${n}: junto a una carretera se pega al arcén.` : `${n}: clic para colocar, rueda para girar.`,
+      snap: rail && V.roads().length ? (p) => toShoulder(kind, p, { others }) ?? p : null,
+      valid: (p) => !others.some((o) => G.overlap(o, G.box(p, l, w))) && (!rail || p.free || K.fits(V.roads(), G.box(p, l, w))),
+      draw: (p, ok) => [railShape(kind, p, ok)],
     });
   if (!q) return;
   const own = ["reaparicion", "bandera"].includes(kind)
@@ -388,7 +497,7 @@ export async function placeProp(kind) {
           ...own.map((id) => ({ value: id, label: team(id).name })),
         ])) ?? "")
       : "";
-  await spawnProp(kind, q, { teamId });
+  await spawnProp(kind, q, { teamId, flags: q.free ? { free: true } : {} });
   return true;
 }
 export async function placeSurface(kind) {

@@ -50,6 +50,49 @@ def barrera():
         cyl((x-1.9 if k==0 else x+1.9,0,1.75),(x-1.9 if k==0 else x+1.9,0,1.95),.16,flat('amb','#ff9a1a',.3,0,3))
         for q in(-.8,.8): tube([(x+q-.12,0,1.75),(x+q-.12,0,1.95),(x+q+.12,0,1.95),(x+q+.12,0,1.75)],.03,steel())
     plate((0,0,1.0),(.3,.9,1.3)); ladrillos(12,9,2,6)
+def quitamiedos():
+    """Bionda metálica de doble onda sobre postes, 95 x 15 mm; la cara de la calzada mira abajo."""
+    Z=paint('#6f7573',rust=.6,rough=.35,lines=(('y',9,0,1),)); P=scan('poste','rusty_metal_02',.6,'#b8a898',.6)
+    for k in range(2):   # dos tramos solapados
+        x0,x1=(-4.7,.15) if k==0 else (-.15,4.7); n=30; pr=[(-.10,.42),(-.34,.60),(-.34,.72),(-.10,.88),(-.10,.98),(-.34,1.14),(-.34,1.26),(-.10,1.44)]; v=[];f=[]
+        for i in range(n+1):
+            x=x0+(x1-x0)*i/n; d=-.22*math.exp(-((x-2.4)/.55)**2) if k else .10*math.exp(-((x+2.9)/.7)**2)
+            v+=[(x,y*1.5+(z-.42)*.52-.12-d-.03*k,z) for y,z in pr]
+        for i in range(n):
+            for j in range(7): a=i*8+j; f.append((a,a+1,a+9,a+8))
+        me=bpy.data.meshes.new('b'); me.from_pydata(v,[],f); o=obj(me,Z); m=o.modifiers.new('s','SOLIDIFY'); m.thickness=.05; b=o.modifiers.new('b','BEVEL'); b.width=.03; b.segments=2; smooth(o,50)
+    for i in range(6): x=-4.2+i*1.68; box((x,.36,.78),(.34,.42,1.56),P,.03,(0,0,(i*37)%9-4)); box((x,.05,.92),(.26,.34,.4),P,.02); cyl((x,-.2,.93),(x,-.34,.93),.07,chrome(),seg=8)
+    for i in range(4): x=-3.4+i*2.25; box((x,.28,1.5),(.6,.2,.03),paint('#b01c12' if i%2==0 else '#e6dcc4',rust=.4),.0)
+    for x in(-4.72,4.72): cyl((x,.02,.4),(x,.02,1.46),.17,Z,seg=18)
+def caseta():
+    """Choza de hojalata, 80 x 60 mm."""
+    C=[scan('ch%d'%i,'corrugated_iron_02',.3,c,.2,None,1.0,.7,b,False) for i,(c,b) in enumerate([('#b7a48c',1.1),('#a04018',2.0),('#5f8a84',1.2)])]; r=random.Random(9); w=wood()
+    box((0,.1,1.2),(7.2,5.2,2.4),w,.02)
+    for i in range(6):
+        for k in range(2): a=-3.35+i*1.34; box((a,1.45 if k else -1.4,2.72-abs(0)*.1+(.0 if k else .34)+r.uniform(0,.06)),(1.5,3.15,.06),C[(i*2+k*3+i//2)%3],.0,(-6.5,0,r.uniform(-1.6,1.6)))
+    for i in range(9): box((-3.55+i*.89,-2.62,1.2),(.86,.07,2.3),C[i%3],.0) if i not in(3,4) else None
+    box((-.45,-2.7,1.0),(1.6,.08,2.0),w,.02); ph('old_tyre',(2.3,1.6,2.95),l=1.35,tilt=(90,0),rot=20); ph('old_tyre',(-2.7,-1.2,3.2),l=1.25,tilt=(90,0),rot=60); cyl((2.4,-1.1,2.6),(2.4,-1.1,4.0),.24,steel(),seg=24); cyl((2.4,-1.1,3.95),(2.4,-1.1,4.12),.42,steel(),.1,24)
+    for x,y,a in((-1.3,1.9,12),(.9,-.4,-30),(-3.0,.8,60)): box((x,y,3.05),(1.3,.16,.12),w,.02,(0,0,a))
+    ph('Barrel_01',(3.35,-2.35,0),h=1.7); ph('wooden_crate_01',(-3.3,-2.4,0),l=1.15,rot=14); tube([(-1.8,.4,3.0),(-1.8,.4,4.6)],.05,steel()); [tube([(-2.5,.4,z),(-1.1,.4,z)],.035,steel()) for z in(4.0,4.3,4.55)]
+def cristalera():
+    """Dos trabajadores con una cristalera, 40 x 20 mm."""
+    for x,c,h in((-1.55,'#3f5f86','#d9a21b'),(1.55,'#7a4a2a','#e6e0d0')):
+        crew(x,.34,1.05,c,h); tube([(x-.12,.1,.8),(x-.14,.32,.0)],.1,cloth('#2f3a4a')); tube([(x+.12,.1,.8),(x+.16,-.18,.0)],.1,cloth('#2f3a4a'))
+    g=flat('cristal','#86a3a8',.04,0,.0); n0=set(bpy.data.objects); box((0,0,0),(3.6,.86,.05),g,.01)
+    for y in(-.46,.46): box((0,y,.02),(3.85,.12,.12),wood(),.02)
+    for x in(-1.86,0,1.86): box((x,0,.03),(.12,.98,.12),wood(),.02)
+    for x in(-1.2,-.8,.7): box((x,0,.04),(.1,.84,.01),flat('brillo','#e8fbff',.2,0,0),0,(0,0,-24))
+    for o in set(bpy.data.objects)-n0: o.location=(o.location.x,o.location.y*.8-.42,1.15+o.location.y*.6); o.rotation_euler.x=math.radians(37)
+def bombonas():
+    for i,(x,y) in enumerate([(-.95,-.9),(0,-.98),(.95,-.88),(-.92,.05),(.03,.0),(.97,.08),(-.5,.95),(.52,.97)]):
+        c=['#b01c12','#d08a00','#d8d2c2'][(i*2+i//3)%3]; p=paint(c,rust=.45); cyl((x,y,0),(x,y,1.25),.44,p,seg=36,bev=.1); ball((x,y,1.22),.44,p,(1,1,.45),36); cyl((x,y,1.35),(x,y,1.62),.1,brass(),seg=14); cyl((x-.13,y,1.56),(x+.13,y,1.56),.045,chrome(),seg=10)
+        tube([(x+math.cos(a)*.25,y+math.sin(a)*.25,1.62) for a in [q*math.pi/6 for q in range(1,10)]],.035,p); box((x,y-.02,1.44),(.2,.2,.02),flat('yel','#f2b705',.5),0,(0,0,45))
+    tube([(-1.42,-1.3,.8),(1.42,-1.3,.8),(1.42,1.36,.8),(-1.42,1.36,.8),(-1.42,-1.3,.8)],.05,steel())
+def municion():
+    ph('old_military_crate',(-.45,.3,0),l=2.0,rot=3); [ph('ammo_box',(1.05,y,0),l=.95,rot=q) for y,q in((-.68,4),(-.2,-3),(.28,2),(.72,-5))]; ph('ammo_box',(.95,.1,.5),l=1.0,rot=62)
+    for i in range(6): x=-1.3+i*.3; cyl((x,-.72,.13),(x,-.42,.13),.125,brass(),seg=16); cyl((x,-.72,.13),(x,-.95,.13),.115,flat('punta','#8a2a14',.4),.02,14)
+def cajas():
+    for m,x,y,z,l,q in(('wooden_crate_02',-1.25,.55,0,2.9,4),('wooden_crate_01',.75,1.35,0,2.3,-3),('wooden_crate_01',.85,.25,0,2.2,5),('old_military_crate',.95,-1.0,0,2.1,4),('wooden_crate_01',-.95,-1.45,0,1.9,8),('wooden_crate_01',-1.1,.7,1.3,2.0,58),('old_military_crate',.85,.8,1.0,1.7,24)): ph(m,(x,y,z),l=l,rot=q)
 def puesto():
     w=wood()
     for x in(-1.3,1.3):
@@ -137,7 +180,7 @@ def chatarra():
             for v in o.data.vertices: q=noise.noise_vector(v.co*1.7+Vector((4,1,0))); v.co+=q*.13; v.co.z*=.86
     ball((0,.4,1.0),.5,flat('brasa','#ff6a10',.5,0,1.6),(1.3,1.6,.4)); ball((0,-1.65,1.2),.3,flat('brasa','#ff6a10',.5,0,1.6),(1,1,.5))
     for i in range(14): plate((random.uniform(-1.1,1.1),random.uniform(-2.5,2.5),1.25),(random.uniform(.2,.5),random.uniform(.2,.6),.04),(random.uniform(-40,40),random.uniform(-40,40),random.uniform(0,180)),b)
-PR={'roca':(roca,4,4,1.6),'escombros':(escombros,12,8,1.6),'muro':(muro,8,2,2.4),'bidones':(bidones,3,3,1.6),'volatil':(lambda:bidones(True),3,3,1.6),'barrera':(barrera,9.5,2,1.9),'puesto':(puesto,3,3,2),'meta':(meta,3,3,3),'torreta':(torreta,3,3,1.5),'centinela':(centinela,2,2,1.5),'lanzacohetes':(lanzacohetes,3,3,1.8),'bandera':(bandera,2,2,.4),'contenedor':(contenedor,2,2,1.2),'zombi':(zombi,1,1,1.3),'reciclaje':(reciclaje,1,1,.3),'reaparicion':(reaparicion,2,2,.3),'criatura':(criatura,6,8,3),'camionsaurio':(camionsaurio,5,10,3),'chatarra':(chatarra,3,6,1.8)}
+PR={'roca':(roca,4,4,1.6),'escombros':(escombros,12,8,1.6),'muro':(muro,8,2,2.4),'bidones':(bidones,3,3,1.6),'volatil':(lambda:bidones(True),3,3,1.6),'barrera':(barrera,9.5,2,1.9),'quitamiedos':(quitamiedos,9.5,1.5,1.6),'caseta':(caseta,8,6,4),'cristalera':(cristalera,4,2,2),'bombonas':(bombonas,3,3,1.7),'municion':(municion,3,2,1.2),'cajas':(cajas,4,4,2),'puesto':(puesto,3,3,2),'meta':(meta,3,3,3),'torreta':(torreta,3,3,1.5),'centinela':(centinela,2,2,1.5),'lanzacohetes':(lanzacohetes,3,3,1.8),'bandera':(bandera,2,2,.4),'contenedor':(contenedor,2,2,1.2),'zombi':(zombi,1,1,1.3),'reciclaje':(reciclaje,1,1,.3),'reaparicion':(reaparicion,2,2,.3),'criatura':(criatura,6,8,3),'camionsaurio':(camionsaurio,5,10,3),'chatarra':(chatarra,3,6,1.8)}
 if __name__=='__main__':
     a=sys.argv[1:]; fast='-f' in a
     for n in [x for x in a if x[0]!='-'] or PR:

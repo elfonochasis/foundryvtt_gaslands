@@ -54,6 +54,7 @@
 | `radio.webp` | 1040 × 200, corte horizontal de 225 px por lado |
 | `tornillo.webp` | Esquinas de las placas |
 | `yermo.webp` y `assets/mapas/` | 4096 × 4096 para 120 × 120 cm, `tools/render/mapas.py`. Todo lo pintado es plano: lo que tiene volumen es siempre una ficha |
+| `assets/pista/` | Firmes, remates, raya y piano. `drawRoads()` los curva sobre el trazado; la pintura se corta dentro de los cruces |
 | `chapa.webp`, `cuero.webp` | Texturas `green_metal_rust` y `brown_leather` de Poly Haven (CC0), retocadas |
 
 ## Fichas y retratos

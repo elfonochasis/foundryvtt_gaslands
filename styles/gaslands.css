@@ -2434,6 +2434,49 @@ img.pole {
     filter: drop-shadow(0 3px 3px #000a);
   }
 }
+.props.two {
+  grid-template-columns: 1fr 1fr;
+}
+.gdesign {
+  & .dock {
+    display: flex;
+    gap: 8px;
+    & button {
+      flex: 1;
+    }
+  }
+}
+.gaslands.gdesign .window-content :is(.gbtns, .props, .dock) button.on {
+  background: linear-gradient(#ffc56b, #e38f1f);
+  color: #1a120c;
+  text-shadow: none;
+}
+.gaslands :is(.gwidth, .gcheck) input {
+  accent-color: var(--viva);
+}
+.gwidth {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 10px 0;
+  font-weight: 600;
+  & input {
+    flex: 1;
+    min-width: 0;
+  }
+  & output {
+    min-width: 62px;
+    text-align: end;
+    font-variant-numeric: tabular-nums;
+  }
+}
+.gcheck {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-height: 36px;
+  cursor: pointer;
+}
 .sw {
   display: inline-block;
   width: 15px;

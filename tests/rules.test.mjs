@@ -276,3 +276,51 @@ test("los circuitos de la p. 125 están a la escala de las plantillas", () => {
     }
   }
 });
+
+import * as K from "../module/road.mjs";
+test("los quitamiedos van al arcén y nunca al asfalto", () => {
+  const O = { len: PROPS.quitamiedos[2], deep: PROPS.quitamiedos[3] },
+    box = (p) => G.box(p, O.deep, O.len),
+    curva = { kind: "asfalto", w: 205, pts: [[100, 900], [300, 500], [800, 400], [1000, 900]] }, // prettier-ignore
+    cruce = { kind: "asfalto", w: 205, pts: [[500, 0], [560, 1200]] }, // prettier-ignore
+    anillo = { kind: "asfalto", w: 150, loop: true, pts: [[300, 300], [800, 300], [800, 800], [300, 800]] }; // prettier-ignore
+  // desde el centro de la calzada acaba en el borde, paralelo a ella y mirando al asfalto
+  for (const r of [curva, cruce, anillo])
+    for (const q of K.axis(r).P.filter((_, i) => i % 9 === 4)) {
+      const p = K.shoulder([r], [q.x, q.y], O);
+      if (!p) continue; // en los cabos no cabe
+      assert.ok(K.fits([r], box(p)));
+      const n = K.nearest(K.axis(r), [p.x, p.y]);
+      assert.ok(n.d - r.w / 2 < 45, `a ${n.d - r.w / 2} mm del borde`);
+      assert.ok(K.nearest(K.axis(r), G.move([p.x, p.y], p.a, 20)).d < n.d);
+    }
+  assert.equal(K.shoulder([curva], [100, 100], O), null);
+  // una hilera salta el cruce, no se solapa y no tapa a nadie
+  const L = K.axis(curva),
+    run = K.railRun([curva, cruce], curva, 1, 0, L.len, O);
+  assert.ok(run.length > 5);
+  run.forEach((p, i) => {
+    assert.ok(K.fits([curva, cruce], box(p), run.filter((_, j) => j !== i).map(box)));
+  });
+  // el exterior de un circuito cerrado a derechas es la izquierda
+  assert.ok(K.curves(anillo).length && K.curves(anillo).every((c) => c.side === -1));
+});
+test("retocar una carretera se lleva lo que tiene encima", () => {
+  const a = { w: 200, pts: [[0, 0], [1000, 0]] }, // prettier-ignore
+    b = { w: 300, pts: [[0, 0], [0, 1000]] }, // prettier-ignore
+    q = K.follow(a, b, { x: 500, y: 110, a: -90 });
+  assert.ok(G.dist([q.x, q.y], [-160, 500]) < 1 && Math.abs(q.a) < 0.1);
+});
+test("un trazo a pulso se queda en los puntos que hacen falta", () => {
+  const P = Array.from({ length: 101 }, (_, i) => [i * 5, i < 50 ? 0 : (i - 50) * 5]);
+  assert.equal(K.simplify(P).length, 3);
+});
+test("los circuitos de ejemplo pasan centrados por sus metas", () => {
+  for (const c of Object.values(CIRCUITS)) {
+    const L = K.axis({ w: 205, pts: c.roads[0] });
+    for (const [x, y, a] of c.lines) {
+      const n = K.nearest(L, [x, y]);
+      assert.ok(n.d < 1 && Math.abs(G.norm(K.at(L, n.s).a - a)) < 15);
+    }
+  }
+});

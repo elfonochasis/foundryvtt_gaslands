@@ -6,6 +6,7 @@ import { upActor, upItem, asGM } from "./socket.mjs";
 import { d6, die, post, patch, notice, registerCard, shell, btn, docOf, choose } from "./chat.mjs";
 import { fx } from "./fx.mjs";
 import * as V from "./canvas.mjs";
+import { onRoad } from "./road.mjs";
 import { postAttack, spawnProp } from "./attack.mjs";
 import { postCollision } from "./collision.mjs";
 import * as S from "./scenario.mjs";
@@ -604,11 +605,12 @@ export async function terrain(doc, { zone, slidePoly, final }) {
       if (t?.sponsorHas("esto-si-es-espectaculo")) await addVotes(t, 1, "¡Esto sí que es espectáculo!");
     }
   }
-  const road = S.filter((s) => s.kind === "pavimento").map((s) => s.poly);
+  const road = S.filter((s) => s.kind === "pavimento").map((s) => s.poly),
+    paved = canvas.scene.flags?.[ID]?.pave ? V.roads().filter((r) => r.kind !== "tierra") : [];
   if (
-    road.length &&
+    (road.length || paved.length) &&
     !a.flying &&
-    shapes.every((p) => p.every((q) => road.some((r) => G.inside(q, r)))) &&
+    shapes.every((p) => p.every((q) => road.some((r) => G.inside(q, r)) || onRoad(paved, q))) &&
     a.system.hazards.value + hz > 0
   ) {
     hz--;

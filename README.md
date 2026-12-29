@@ -19,7 +19,14 @@ https://github.com/elfonochasis/foundryvtt_gaslands/releases/latest/download/sys
 ## Primera partida
 
 1. Abre la **dirección de carrera** (`Mayús + G`). La pestaña *Preparar* lleva los pasos en orden.
-2. **La pista**: *Nueva pista* crea la escena a escala (1 casilla = 1 cm) sobre uno de los mapas incluidos (yermo, autopista abandonada o arena de hormigón), con tu propio mapa o con uno de los dos circuitos de ejemplo del manual (p. 125) ya montado sobre su asfalto. Las líneas de salida, metas volantes y meta se añaden, mueven, reordenan y quitan desde la lista; también puedes arrastrarlas con la herramienta de dibujo. *Cambiar el mapa* pone otra imagen en la escena abierta. *Ajustar la escala* pone cualquier mapa a la medida de las plantillas (1 casilla = 1 cm).
+2. **La pista**: *Nueva pista* crea la escena a escala (1 casilla = 1 cm) sobre uno de los mapas incluidos (yermo, autopista abandonada o arena de hormigón), con tu propio mapa o con uno de los dos circuitos de ejemplo del manual (p. 125) ya montado. Las líneas de salida, metas volantes y meta se añaden, mueven, reordenan y quitan desde la lista; también puedes arrastrarlas con la herramienta de dibujo. *Cambiar el mapa* pone otra imagen en la escena abierta. *Ajustar la escala* pone cualquier mapa a la medida de las plantillas (1 casilla = 1 cm).
+   - **Diseñar circuito** (también en los controles de ficha) abre la herramienta de trazado:
+     - **Carretera:** pinta a pulso o punto a punto, en asfalto, autopista o tierra, y cambia el ancho con la rueda. Al volver al primer punto se cierra el circuito. *Retocar el trazado* mueve, añade o quita puntos; metas y quitamiedos se van con ella.
+     - **Salida y metas:** se centran y se cruzan solas en la carretera. La rueda les da la vuelta.
+     - **Arcenes:** quitamiedos y barreras se pegan al borde del asfalto, de un punto a otro o en el exterior de todas las curvas. Nunca tapan un cruce ni una meta. Si arrastras uno a la calzada, vuelve al arcén; con `Alt` se queda donde lo pongas.
+     - **Obstáculos:** los que cita el manual (p. 87). No se pueden montar unos sobre otros.
+     - **Borrar** y **Deshacer** hasta 30 pasos.
+     - La carretera es decorado, salvo que marques «El asfalto cuenta como Pavimento» (p. 86).
 3. **Quién corre**: crea una **Escudería** por jugador, elige quién la lleva (jugador, director o máquina) y marca los vehículos que compiten. Cada jugador puede apuntar los suyos desde este panel o desde su hoja. Los vehículos se compran en la hoja de escudería y se equipan en su pestaña *Taller*.
 4. **Parrilla de salida**: *Colocar en la pista* los ordena por turnos desde la pole, en filas tan anchas como el número de jugadores (p. 126). Después, **¡Arrancar motores!**
 
@@ -90,7 +97,9 @@ Colocar la escenografía decorativa, decidir si «El escenario lo permite» al s
 | Nuevo emisor en Revolución en directo (p. 141) | Lo revela quien tiene la pole y, a la vez, quien puntúa | Lo revela quien tiene la pole |
 | Autopistas salvajes 3: vehículos que salen antes que el camión | No se indica su número | Borde de la mesa normal (p. 86) |
 | Escala de los circuitos de ejemplo (p. 125) | El dibujo no la indica | El hueco de cada meta volante es una Recta Larga (p. 124): el tablero mide 95 × 95 cm y los coches dibujados salen de 3 × 6 cm. Va centrado en la mesa de 120 × 120 cm |
-| Tamaño de barreras, escombros y postes | No se indica | El del dibujo de la p. 125: barreras de 9,5 × 2 cm, escombros de 9,5 a 13 cm y postes de 3 cm |
+| Barreras de los circuitos de ejemplo (p. 125) | El dibujo las deja sueltas y no traza la carretera | La carretera es un trazado propio que une las metas en el orden del dibujo, y cada barrera va al arcén libre más cercano a su sitio |
+| Peso y cualidades de cajas, bombonas y cajas de munición (p. 87) | Solo dice que las dos últimas pueden explotar | Peso medio, como los bidones, y destructibles |
+| Tamaño de barreras, escombros y postes | No se indica | El del dibujo de la p. 125: barreras de 9,5 cm de largo, escombros de 9,5 a 13 cm y postes de 3 cm |
 | Peso de los escombros (p. 56) | No se cita | Pesado, como las rocas |
 | Sin tripulación en 1ª y 2ª (p. 82) | Ninguna plantilla es peligrosa en esas marchas | Elige el jugador de la izquierda y no se tiran dados (p. 38) |
 

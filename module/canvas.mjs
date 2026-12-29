@@ -1,7 +1,8 @@
 /** Capa de unión con el lienzo: poses en milímetros, obstáculos, previsualizaciones y colocación interactiva. */
-import { ID, SURFACES, setting, icon } from "./config.mjs";
+import { ID, SURFACES, ROADS, setting, icon } from "./config.mjs";
 import { auto, brain } from "./machine.mjs";
 import * as G from "./geometry.mjs";
+import { axis, strip, edgeFree, onRoad, bend } from "./road.mjs";
 import { upToken, asGM } from "./socket.mjs";
 import { fx } from "./fx.mjs";
 
@@ -346,6 +347,74 @@ export function paintLine(o) {
   o._gasLine = o.addChild(box);
 }
 
+/* ───── Carreteras ───── */
+export const roads = (scene = canvas.scene) => scene?.flags?.[ID]?.roads ?? [];
+const TEX = {};
+export async function loadRoads() {
+  await Promise.all(
+    [...Object.keys(ROADS).flatMap((k) => [k, `${k}-fin`]), "linea", "piano"].map(async (n) => {
+      if (TEX[n]?.valid) return;
+      const t = await foundry.canvas.loadTexture(`systems/${ID}/assets/pista/${n}.webp`);
+      if (!t) return;
+      t.baseTexture.wrapMode = n.endsWith("-fin") ? PIXI.WRAP_MODES.CLAMP : PIXI.WRAP_MODES.REPEAT;
+      t.baseTexture.mipmap = PIXI.MIPMAP_MODES.ON;
+      t.baseTexture.update();
+      TEX[n] = t;
+    }),
+  );
+}
+let ground = null;
+/** Pinta las carreteras entre el mapa y todo lo demás. Primero todos los firmes y luego la pintura, para que los cruces queden limpios. */
+export function drawRoads(list = roads()) {
+  if (ground && !ground.destroyed) ground.destroy({ children: true });
+  ground = null;
+  if (!canvas.ready || !list.length) return;
+  const box = new PIXI.Container(),
+    k = pxmm(),
+    mesh = ({ v, uv, idx }, tex) => {
+      if (!idx.length || !TEX[tex]) return;
+      const g = new PIXI.Geometry()
+        .addAttribute("aVertexPosition", new Float32Array(v.map((n) => n * k)), 2)
+        .addAttribute("aTextureCoord", new Float32Array(uv), 2)
+        .addIndex(new Uint16Array(idx));
+      box.addChild(new PIXI.Mesh(g, new PIXI.MeshMaterial(TEX[tex])));
+    },
+    A = list
+      .filter((r) => r.pts.length > 1 && ROADS[r.kind])
+      .map((r) => ({ r, L: axis(r), def: ROADS[r.kind] }))
+      .filter(({ L }) => L.P.length > 1)
+      .sort((a, b) => !!a.def.paint - !!b.def.paint); // la tierra pasa por debajo del asfalto
+  for (const { r, L, def } of A) {
+    const h = r.w / 2 + 25; // la textura lleva 25 mm de arcén roto por lado
+    mesh(strip(L, -h, h, (1200 * h) / (def.w / 2 + 25)), r.kind);
+    if (!L.loop)
+      for (const [p, s] of [
+        [L.P[0], -1],
+        [L.P.at(-1), 1],
+      ]) {
+        const end = [p.x, p.y],
+          out = G.move(end, p.a, s * 50),
+          c = (o, d) => G.move(o, p.a + 90, d);
+        if (!onRoad(list.filter((x) => x !== r), end) && !L.P.some((q) => Math.abs(q.s - p.s) > r.w && G.dist([q.x, q.y], end) < r.w / 2))
+          mesh({ v: [c(end, -h), c(end, h), c(out, -h), c(out, h)].flat(), uv: [0, 1, 1, 1, 0, 0, 1, 0], idx: [0, 1, 2, 1, 3, 2] }, `${r.kind}-fin`); // prettier-ignore
+      }
+  }
+  for (const { r, L, def } of A)
+    for (const side of def.paint ? [-1, 1] : []) {
+      const free = edgeFree(list, L, side, r.w),
+        e = r.w / 2;
+      mesh(strip(L, side * (e - 10), side * (e - 6), 240, free), "linea");
+      mesh(
+        strip(L, side * (e - 15), side * (e - 4), 176, (i) => free(i) && Math.abs(bend(L, L.P[i].s, 60)) > 0.15),
+        "piano",
+      );
+    }
+  // Foundry ordena por elevación y capa: encima del fondo (0) y debajo de losetas (500), dibujos y fichas
+  Object.assign(box, { elevation: 0, sortLayer: 100, sort: 0, eventMode: "none" });
+  ground = (canvas.primary ?? canvas.stage).addChild(box);
+  if (canvas.primary) canvas.primary.sortDirty = canvas.primary.renderDirty = true;
+}
+
 /* ───── Previsualización ───── */
 let layer = null;
 export const parent = () => canvas.interface ?? canvas.stage;
@@ -414,7 +483,7 @@ export function preview(shapes, key) {
 }
 /** Instrucciones fijas mientras se elige algo sobre el lienzo. Sin texto, se retiran. */
 let helpBox = null;
-function help(text, fixed) {
+function help(text, keyList = []) {
   helpBox?.remove();
   helpBox = null;
   if (!text) return;
@@ -425,7 +494,7 @@ function help(text, fixed) {
   p.textContent = text;
   helpBox.append(p);
   const keys = document.createElement("ul");
-  for (const [k, what] of [["Clic", "aceptar"], ...(fixed ? [] : [["Rueda", "girar"]]), ["Esc", "cancelar"]]) {
+  for (const [k, what] of keyList) {
     const li = document.createElement("li"),
       b = document.createElement("kbd");
     b.textContent = k;
@@ -453,76 +522,117 @@ export function drawText(tokenDoc, text, color = "#f2b705") {
   }
 }
 /**
- * Coloca algo con el ratón. draw(pose) → formas; valid(pose) → bool. Rueda: gira. Clic: acepta. Clic derecho o Esc: cancela.
- * fixed ancla el centro (solo se elige el rumbo hacia el cursor).
+ * Toma el ratón sobre el lienzo hasta que se llame a lo que devuelve. h: { move, down, up, wheel, key, cancel }, con el punto en mm.
+ * Empezar otra herramienta cancela la anterior. Ctrl + rueda sigue siendo el zoom.
  */
-export function pickPose({ start = { x: 0, y: 0, a: 0 }, draw, valid = () => true, fixed = false, hint = "", step = 15, who = null }) {
+let release = null;
+export function grab(h, hint, keys) {
+  release?.();
+  const view = canvas.app.view ?? canvas.app.canvas;
+  let done = false;
+  const at = (e) => {
+    const p = canvas.canvasCoordinatesFromClient({ x: e.clientX, y: e.clientY }),
+      k = pxmm();
+    return [p.x / k, p.y / k];
+  };
+  const stop = (e) => {
+    e.preventDefault();
+    e.stopImmediatePropagation();
+  };
+  const on = (fn, mute) => (e) => {
+    if (e.target !== view) return;
+    if (mute) stop(e);
+    if (!done) fn?.(e);
+  };
+  const o = { capture: true, passive: false },
+    L = [
+      ["pointermove", on((e) => h.move?.(at(e), e))],
+      ["pointerdown", on((e) => h.down?.(at(e), e), true)],
+      ["pointerup", on((e) => h.up?.(at(e), e), true)],
+      ["contextmenu", on(null, true)],
+      ["wheel", (e) => e.target === view && h.wheel && !e.ctrlKey && !done && h.wheel(e, stop)],
+      [
+        "keydown",
+        (e) => {
+          if (done || e.target.closest?.("input, select, textarea")) return;
+          if (e.key === "Escape") h.cancel();
+          else if (!h.key?.(e)) return;
+          stop(e);
+        },
+      ],
+    ];
+  const end = () => {
+    if (done) return;
+    done = true;
+    release = null;
+    setTimeout(() => L.forEach(([t, f]) => window.removeEventListener(t, f, o)), 50); // el pointerup de este clic no llega al lienzo
+    clearPreview();
+    help();
+  };
+  release = h.cancel;
+  L.forEach(([t, f]) => window.addEventListener(t, f, o));
+  help(hint, keys);
+  return end;
+}
+/** Suelta la herramienta que esté en marcha. */
+export const cancelTool = () => release?.();
+/**
+ * Coloca algo con el ratón. draw(pose) → formas; valid(pose) → bool. Rueda: gira. Clic: acepta. Clic derecho o Esc: cancela.
+ * fixed ancla el centro (solo se elige el rumbo hacia el cursor). snap(pose) la lleva a su sitio natural; con Alt pulsado no actúa.
+ */
+export function pickPose({
+  start = { x: 0, y: 0, a: 0 },
+  draw,
+  valid = () => true,
+  fixed = false,
+  hint = "",
+  step = 15,
+  who = null,
+  snap = null,
+}) {
   if (auto(who)) return Promise.resolve(firstValid(start, valid));
   return new Promise((resolve) => {
-    const view = canvas.app.view ?? canvas.app.canvas,
-      pose = { ...start };
-    let ok = valid(pose);
-    help(hint, fixed);
-    const show = () => {
-      ok = valid(pose);
-      preview(draw(pose, ok));
+    const pose = { ...start };
+    let ok, now;
+    const show = (e) => {
+      now = snap && !e?.altKey ? snap({ ...pose }) : { ...pose, ...(snap ? { free: true } : {}) };
+      ok = valid(now);
+      preview(draw(now, ok));
     };
-    const at = (e) => {
-      const p = canvas.canvasCoordinatesFromClient({ x: e.clientX, y: e.clientY }),
-        k = pxmm();
-      return [p.x / k, p.y / k];
-    };
-    const stop = (e) => {
-      e.preventDefault();
-      e.stopImmediatePropagation();
-    };
-    const mv = (e) => {
-      if (e.target !== view) return;
-      const p = at(e);
-      if (fixed) pose.a = G.norm(G.angleTo([pose.x, pose.y], p));
-      else [pose.x, pose.y] = p;
-      show();
-    };
-    const dn = (e) => {
-      if (e.target !== view) return;
-      stop(e);
-      if (e.button === 2) return end(null);
-      if (e.button === 0) {
-        if (!ok) return ui.notifications.warn("Ahí no se puede colocar.");
-        end({ ...pose });
-      }
-    };
-    const wh = (e) => {
-      if (e.target !== view || fixed) return;
-      stop(e);
-      pose.a = G.norm(pose.a + Math.sign(e.deltaY || e.deltaX) * (e.shiftKey ? 3 : step));
-      show();
-    };
-    const ky = (e) => {
-      if (e.key === "Escape") {
-        stop(e);
-        end(null);
-      }
-    };
-    const mute = (e) => {
-      if (e.target === view) stop(e);
-    };
-    const o = { capture: true, passive: false },
-      L = [
-        ["pointermove", mv],
-        ["pointerdown", dn],
-        ["pointerup", mute],
-        ["wheel", wh],
-        ["keydown", ky],
-        ["contextmenu", mute],
-      ];
-    const end = (r) => {
-      setTimeout(() => L.forEach(([t, h]) => window.removeEventListener(t, h, o)), 50);
-      clearPreview();
-      help();
+    const finish = (r) => {
+      end();
       resolve(r);
     };
-    L.forEach(([t, h]) => window.addEventListener(t, h, o));
+    const end = grab(
+      {
+        cancel: () => finish(null),
+        move: (p, e) => {
+          if (fixed) pose.a = G.norm(G.angleTo([pose.x, pose.y], p));
+          else [pose.x, pose.y] = p;
+          show(e);
+        },
+        down: (p, e) => {
+          if (e.button === 2) return finish(null);
+          if (e.button) return;
+          if (!ok) return ui.notifications.warn("Ahí no se puede colocar.");
+          finish(now);
+        },
+        wheel: (e, stop) => {
+          if (fixed) return;
+          stop(e);
+          const s = typeof step === "function" ? step(pose) : step;
+          pose.a = G.norm(pose.a + Math.sign(e.deltaY || e.deltaX) * (e.shiftKey && s < 90 ? 3 : s));
+          show(e);
+        },
+      },
+      hint,
+      [
+        ["Clic", "aceptar"],
+        ...(fixed || !step ? [] : [["Rueda", "girar"]]),
+        ...(snap ? [["Alt", "sin ajustar"]] : []),
+        ["Esc", "cancelar"],
+      ],
+    );
     show();
   });
 }

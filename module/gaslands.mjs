@@ -6,6 +6,7 @@ import { registerChatHooks, skidRoll, askNumber, registerDice } from "./chat.mjs
 import * as V from "./canvas.mjs";
 import * as P from "./play.mjs";
 import * as T from "./track.mjs";
+import { DesignApp } from "./design.mjs";
 import { registerFx } from "./fx.mjs";
 import * as R from "./race.mjs";
 import { AttackApp } from "./attack.mjs";
@@ -209,7 +210,19 @@ Hooks.once("init", () => {
   key("race", "dirección de carrera", "KeyG");
   key("undo", "deshacer movimiento", "KeyZ");
   registerChatHooks();
-  game.gaslands = { ...act, R, P, V, ManeuverApp, AttackApp, RaceApp: R.RaceApp, ShopApp, createTrack: T.createTrack, catalog: C };
+  game.gaslands = {
+    ...act,
+    R,
+    P,
+    V,
+    ManeuverApp,
+    AttackApp,
+    RaceApp: R.RaceApp,
+    ShopApp,
+    createTrack: T.createTrack,
+    design: () => DesignApp.open(),
+    catalog: C,
+  };
 });
 /** Mundos creados con la 1.0: las fichas .svg pasan a ser retrato + vista cenital .webp. */
 async function migrateImages() {
@@ -270,6 +283,7 @@ Hooks.on("getSceneControlButtons", (c) => {
     gasAttack: ["Paso de ataque (Mayús + A)", "fa-solid fa-crosshairs", act.attack],
     gasRanges: ["Alcances y arcos (Mayús + R)", "fa-solid fa-bullseye", act.ranges],
     gasDice: ["Tirar dados de derrape", "fa-solid fa-dice", act.dice],
+    ...(game.user.isGM ? { gasDesign: ["Diseñar circuito", "fa-solid fa-pen-ruler", () => DesignApp.open()] } : {}),
     gasRace: ["Dirección de carrera (Mayús + G)", "fa-solid fa-flag-checkered", act.race],
   };
   const t = c.tokens?.tools;
@@ -347,6 +361,21 @@ for (const h of ["createChatMessage", "updateChatMessage", "deleteChatMessage"])
     if (m.flags?.[ID]) pulse();
   });
 for (const h of ["updateActor", "createToken", "deleteToken", "canvasReady", "userConnected"]) Hooks.on(h, () => P.race().round && pulse());
+/* ───── Carreteras ───── */
+const ours = (o) => !o?.[ID]?.fit;
+Hooks.on("canvasReady", async () => {
+  V.cancelTool();
+  await V.loadRoads();
+  V.drawRoads();
+  DesignApp.refresh();
+});
+Hooks.on("updateScene", (s, c) => {
+  if (s !== canvas.scene || !c.flags?.[ID]) return;
+  V.drawRoads();
+  DesignApp.refresh();
+});
+Hooks.on("createToken", (t, o) => firstGM() && ours(o) && T.settle(t));
+Hooks.on("updateToken", (t, c, o) => firstGM() && ours(o) && ("x" in c || "y" in c || "rotation" in c) && T.settle(t));
 Hooks.on("canvasReady", () => {
   V.clearPreview();
   V.hideRanges();

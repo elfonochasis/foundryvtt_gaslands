@@ -87,12 +87,18 @@ export function vehicleData(v, extra = {}) {
 /** Piezas de escenografía y marcadores (pp. 87, 124-152). [nombre, imagen, w, l, sistema] */
 export const PROPS = {
   roca: ["Roca", "roca", 40, 40, { weight: 3, high: false }],
+  caseta: ["Choza de hojalata", "caseta", 80, 60, { weight: 3, high: true }],
   escombros: ["Escombros", "escombros", 120, 80, { weight: 3, high: false }],
   muro: ["Muro", "muro", 80, 20, { weight: 3, high: true }],
   bidones: ["Bidones de aceite", "bidones", 30, 30, { weight: 2, destructible: true }],
+  cajas: ["Cajas", "cajas", 40, 40, { weight: 2, destructible: true }],
   barrera: ["Barrera de protección", "barrera", 95, 20, { weight: 2 }],
+  quitamiedos: ["Quitamiedos", "quitamiedos", 95, 15, { weight: 2 }],
   puesto: ["Puesto de fruta", "puesto", 30, 30, { weight: 1, destructible: true }],
+  cristalera: ["Trabajadores con una cristalera", "cristalera", 40, 20, { weight: 1, destructible: true }],
   volatil: ["Bidones volátiles", "volatil", 30, 30, { weight: 2, destructible: true, volatile: true }],
+  bombonas: ["Bombonas de gas", "bombonas", 30, 30, { weight: 2, destructible: true, volatile: true }],
+  municion: ["Cajas de munición", "municion", 30, 20, { weight: 2, destructible: true, volatile: true }],
   meta: ["Poste de meta volante", "meta", 30, 30, { weight: 2 }],
   torreta: [
     "Torreta de la arena",
@@ -178,6 +184,14 @@ export const SPECIALS = {
   ),
 };
 /** Superficies dibujables (p. 86) y plantillas de descarga (p. 78). */
+/** Piezas que van en el arcén: se pegan solas a la carretera. */
+export const RAILS = ["quitamiedos", "barrera"];
+/** Firmes de las carreteras: ancho en mm (el normal deja los postes de una meta justo en el borde) y si llevan rayas y pianos. */
+export const ROADS = {
+  asfalto: { name: "Asfalto", w: 205, paint: true },
+  autopista: { name: "Autopista", w: 560, paint: true },
+  tierra: { name: "Tierra", w: 205 },
+};
 export const SURFACES = {
   accidentada: { name: "Accidentada", color: "#8a5a2b", hazard: 1 },
   traicionera: { name: "Traicionera", color: "#5b2f6e", hazard: 2 },

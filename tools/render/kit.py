@@ -74,13 +74,13 @@ def paint(col,stripe=None,rust=.5,rough=.42,stripes=(.38,.17),metal=.0,lines=())
         col5=k.mix(k.M('MULTIPLY',L,.92),col5,(.004,.003,.002,1)); h=k.M('SUBTRACT',h,k.M('MULTIPLY',L,1.6))
     k.out(col5,k.mix(k.M('MAXIMUM',rst,dust),(rough*.8,)*3+(1,),(.88,)*3+(1,))); k.b.inputs['Coat Weight'].default_value=.3; k.b.inputs['Coat Roughness'].default_value=.12; k.b.inputs['Specular IOR Level'].default_value=.35
     k.bump(h,.35,.03); MATS[key]=m; return m
-def scan(name,tx,scale=.35,tint=None,metal=0,rough=None,bump=.4,dirt=.7,bright=1):
+def scan(name,tx,scale=.35,tint=None,metal=0,rough=None,bump=.4,dirt=.7,bright=1,canto=True):
     """Material escaneado con mugre en los huecos."""
     if name in MATS: return MATS[name]
     m=bpy.data.materials.new(name); k=N(m); c=k.tex(tx+'_d',scale)
     if tint: c=k.mix(1.0,c,srgb(tint),'MULTIPLY')
     if bright!=1: c=k.mix(1.0,c,(bright,)*3+(1,),'MULTIPLY')
-    c=k.mix(k.M('MULTIPLY',k.ramp(k.ao(),(.35,1),(.9,0)),dirt),c,srgb('#1c140d')); edge=k.ramp(k.g.outputs['Pointiness'],(.515,0),(.58,1)); c=k.mix(k.M('MULTIPLY',edge,.45 if metal else .0 if 'leather' in tx else .15),c,srgb('#b9ab95'))
+    c=k.mix(k.M('MULTIPLY',k.ramp(k.ao(),(.35,1),(.9,0)),dirt),c,srgb('#1c140d')); edge=k.ramp(k.g.outputs['Pointiness'],(.515,0),(.58,1)); c=k.mix(k.M('MULTIPLY',edge,0 if not canto else .45 if metal else .0 if 'leather' in tx else .15),c,srgb('#b9ab95'))
     k.out(c,k.tex(tx+'_r',scale,True) if rough is None else rough,metal); k.bump(k.tex(tx+'_h',scale,True),bump,.03); MATS[name]=m; return m
 def flat(name,col,rough=.6,metal=0,emit=0,noise_=0,alpha=1):
     if name in MATS: return MATS[name]

@@ -13,6 +13,7 @@ import { TurnBar } from "./turnbar.mjs";
 import { ManeuverApp } from "./maneuver.mjs";
 import * as S from "./scenario.mjs";
 import * as T from "./track.mjs";
+import { DesignApp } from "./design.mjs";
 import { LEVELS, AI_SPONSORS } from "./plan.mjs";
 import { Panel, once } from "./ui.mjs";
 import { sidePole } from "./scenario-rules.mjs";
@@ -972,6 +973,7 @@ export class RaceApp extends Panel(HandlebarsApplicationMixin(ApplicationV2)) {
         this.render();
       },
       track: once(() => T.createTrack()),
+      design: () => DesignApp.open(),
       map: () => T.changeMap(),
       fit: once(() => T.fitTable()),
       gate: once(() => T.placeGate()),

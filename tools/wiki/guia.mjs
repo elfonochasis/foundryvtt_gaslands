@@ -68,6 +68,9 @@ ${fig("escuderia", 1200, 694, "Dos hojas de escudería, una en Garaje y otra en 
 <ol class="pasos"><li>Abre la hoja del vehículo y ve a <b>Taller</b>.</li><li>Pulsa <b>Comprar arma</b>, <b>Comprar mejora</b> o <b>Comprar ventaja</b>.</li><li>Elige el encaramiento del arma: frontal, trasero, lateral o torreta. La torreta triplica el coste (p. 85) y la tienda ya lo suma.</li><li>Revisa los avisos: casillas de más, algo que tu patrocinador no permite o una mejora repetida.</li></ol>
 ${fig("tienda", 1200, 572, "Tienda de armas, ficha de una ametralladora y pestaña de votos", "La tienda solo enseña lo que puedes montar.")}
 <p>Los avisos no bloquean: si vuestra mesa decide otra cosa, podéis seguir. Para ver el catálogo entero, marca <b>Mostrar también lo no permitido</b>.</p>
+<h2 id="hoja-vehiculo">La hoja del vehículo</h2>
+${fig("vehiculo", 1200, 697, "Dos hojas de vehículo, una en Combate y otra en Taller", "Carrocería, marcha y peligro van en las esferas. Usa − y + para corregirlos.")}
+<dl class="ficha"><dt>Combate</dt><dd><b>Mover</b>, <b>Atacar</b> y <b>Fin de activación</b>, con el armamento y su munición.</dd><dt>Taller</dt><dd>Todo lo que lleva montado, con casillas y coste.</dd><dt>Reglas</dt><dd>Las del vehículo, su patrocinador y sus ventajas, para no buscarlas en mitad del turno.</dd><dt>Historial</dt><dd>Abolladuras, lesiones y daños de campaña.</dd></dl>
 <h3 id="compartir">Compartir una escudería</h3>
 <p><b>Exportar a archivo</b> la guarda e <b>Importar de archivo</b> la recupera en otro mundo.</p>`,
   ],

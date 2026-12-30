@@ -339,6 +339,8 @@ if (import.meta.url === pathToFileURL(process.argv[1] ?? "").href) {
     const files = { "index.html": page, "wiki.css": read("wiki/wiki.css"), "wiki.js": read("wiki/wiki.js") };
     const put = (from, to) => (mkdirSync(dirname(join(out, to)), { recursive: true }), copyFileSync(join(ROOT, from), join(out, to)));
     mkdirSync(out, { recursive: true });
+    // los iconos van dentro de la página: son un centenar de ficheros diminutos
+    files["index.html"] = page.replace(/\.\.\/(icons\/[\w-]+\.svg)/g, (_, f) => `data:image/svg+xml,${encodeURIComponent(read(f))}`);
     for (const [f, t] of Object.entries(files)) {
       for (const [, a] of t.matchAll(/\.\.\/((?:assets|icons|fonts)\/[\w./-]+)/g)) put(a, a);
       writeFileSync(join(out, f), t.replaceAll("../", ""));

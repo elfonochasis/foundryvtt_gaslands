@@ -232,7 +232,8 @@ const revision = () => `<div class="tablero" id="tablero" aria-live="polite"></d
 <h2 id="comprobado">Lo que ya está comparado</h2>
 <ul><li>897 valores contrastados con el texto del manual: costes, casillas, dados, alcances, rasgos, estadísticas, clases de ventajas y páginas.</li><li>La tabla de plantillas por marcha, a ojo contra la p. 18.</li><li>Embestidas, pesos, explosiones, siniestros, votos, premios, regalos y escenarios, leídos junto al código.</li></ul>
 <h3 id="corregido">Corregido en este repaso</h3>${lista(CORREGIDO)}
-<h3 id="sin-probar">Lo que falta por probar en una mesa real</h3><ul><li>El sistema dentro de Foundry con varios jugadores conectados a la vez.</li><li>La capa de carreteras por debajo de las fichas.</li><li>El paso a la versión actual de pistas creadas con la 1.9.</li></ul>
+<h3 id="probado">Probado en Foundry 14.371</h3><ul><li>Una carrera completa en la figura de ocho, con director y jugador conectados y un rival automático: seis rondas, choques, vuelcos, una explosión y llegada a meta.</li><li>La preparación de los 18 escenarios que la necesitan, el diseñador de circuitos con el ratón, la tienda y los pasos de campaña.</li></ul>
+<h3 id="sin-probar">Lo que falta por probar</h3><ul><li>Foundry 13.</li><li>Más de un jugador a la vez.</li><li>El paso a la versión actual de pistas creadas con la 1.9.</li></ul>
 <h2 id="automatico">Reglas automáticas, una a una</h2><p>Qué hace el sistema y cómo comprobarlo en Foundry en menos de un minuto.</p>
 <div class="lista">${AUTOMATICO.map(([id, n, p, q, t]) => entry(`auto-${id}`, "Reglas automáticas", n, `<p>${q}</p><p class="prueba"><b>Pruébalo.</b> ${t}</p>`, { page: p })).join("")}</div>
 <h2 id="lecturas">Lecturas del manual</h2><p>Donde el manual se contradice o calla, esto es lo que hace el sistema. Marca <b>Duda</b> si tu mesa lo lee de otra forma.</p>

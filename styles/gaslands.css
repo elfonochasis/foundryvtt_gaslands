@@ -283,6 +283,17 @@
   text-shadow: none;
   cursor: pointer;
 }
+/* El selector de archivos de Foundry pone el icono en el propio botón */
+.gaslands .window-content button:is(.fa-solid, .fa-regular) {
+  padding: 5px;
+  font-family: var(--font-awesome, "Font Awesome 6 Pro");
+  font-weight: 900;
+}
+/* Mientras se coloca algo en la mesa, las ventanas no estorban */
+body.gas-picking .gaslands.application:not(#gas-design, #gas-maneuver) {
+  opacity: 0.15;
+  pointer-events: none;
+}
 /* Tecla retroiluminada: lo que está puesto */
 .gaslands .window-content button:is(.on, .hot),
 #gas-turn button.hot {
@@ -359,6 +370,7 @@
 
 /* Controles que se leen como texto o imagen, pero son botones: se alcanzan con el teclado */
 .gaslands .window-content button.plain {
+  justify-content: flex-start;
   min-height: 24px;
   padding: 0;
   border: 0;

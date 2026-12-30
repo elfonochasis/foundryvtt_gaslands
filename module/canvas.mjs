@@ -301,7 +301,7 @@ export function paintLine(o) {
   const last = all.at(-1).gate,
     flag = !g.gate || g.gate === last,
     name = !g.gate ? (g.loop && last ? "Salida y meta" : "Salida") : g.gate === last ? "Meta" : `Meta volante ${g.gate}`,
-    { x, y } = o.document,
+    { x, y } = o.position, // Foundry 13 mueve el objeto; el 14 lo deja en el origen
     key = [x, y, g.dir, name, ...g.a, ...g.b].join();
   if (o._gasLine?.key === key && !o._gasLine.destroyed) return;
   o._gasLine?.destroy({ children: true });
@@ -568,7 +568,9 @@ export function grab(h, hint, keys) {
     setTimeout(() => L.forEach(([t, f]) => window.removeEventListener(t, f, o)), 50); // el pointerup de este clic no llega al lienzo
     clearPreview();
     help();
+    document.body.classList.remove("gas-picking");
   };
+  document.body.classList.add("gas-picking"); // las ventanas dejan ver la mesa mientras se coloca algo
   release = h.cancel;
   L.forEach(([t, f]) => window.addEventListener(t, f, o));
   help(hint, keys);

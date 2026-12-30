@@ -270,7 +270,7 @@ registerCard("siniestro", {
     const d = docOf(s.t),
       a = d?.actor;
     return shell(
-      `¡${a?.name ?? "Vehículo"} siniestrado!`,
+      `¡${a?.name ?? s.name ?? "Vehículo"} siniestrado!`,
       `<ol class="gsteps">${s.log.map((x) => `<li>${x}</li>`).join("")}</ol>${s.step === 1 ? btn("derrapa", "Derrapa hasta frenar", { who: a?.uuid, ic: "tire-tracks" }) : s.step === 2 ? btn("explota", "Reinicio y ¿explota?", { who: a?.uuid, ic: "bright-explosion" }) : ""}`,
       { ic: "skull-crossed-bones", color: a?.team?.system.color, sub: "Siniestro (p. 43)" },
     );
@@ -302,12 +302,14 @@ registerCard("unete", {
 });
 
 /* ───── Pérdida de control (p. 34) ───── */
-export const teams = () =>
-  race().order?.length
-    ? race()
-        .order.map((i) => game.actors.get(i))
-        .filter(Boolean)
-    : game.actors.filter((a) => a.type === "team");
+export const teams = () => {
+  const r = race(),
+    at = (id) => r.order.indexOf(id) + 1 || Infinity,
+    // antes de salir cuentan las escuderías apuntadas, no todas las del mundo
+    crew = r.round ? [] : [...new Set((r.grid ?? []).map((id) => game.actors.get(id)?.system.teamId))].filter(Boolean),
+    ids = crew.length ? crew.sort((a, b) => at(a) - at(b)) : r.order;
+  return ids?.length ? ids.map((i) => game.actors.get(i)).filter(Boolean) : game.actors.filter((a) => a.type === "team");
+};
 /** Escudería situada a la izquierda (siguiente en el orden). */
 export const leftOf = (team) => {
   const o = race().order ?? [];
@@ -494,7 +496,7 @@ async function doFlip(m, s, doc) {
 registerCard("contra", {
   render: (s) =>
     shell(
-      `${docOf(s.t)?.name ?? "Vehículo"}: Contraataque`,
+      `${docOf(s.t)?.name ?? s.name ?? "Vehículo"}: Contraataque`,
       s.done
         ? "<p>Resuelto.</p>"
         : `<p>Ha perdido PC. Al final de este paso puede atacar con 1d6 a todos los vehículos a alcance medio (una vez por paso).</p>${btn("go", "Contraatacar", { who: docOf(s.t)?.actor?.uuid, ic: "anvil" })}`,
@@ -527,7 +529,7 @@ registerCard("control", {
       else b = btn("reinicio", "Reinicio", { who: w, ic: "gear-stick" });
     } else if (s.step === 3) b = btn("pivota", `Cambio de dirección${left ? ` (${left.name})` : ""}`, { who, ic: "clockwise-rotation" });
     return shell(
-      `${a?.name ?? "Vehículo"} pierde el control`,
+      `${a?.name ?? s.name ?? "Vehículo"} pierde el control`,
       `<ol class="gsteps">${s.log.map((x) => `<li>${x}</li>`).join("")}</ol>${b}`,
       { ic: "tire-tracks", color: a?.team?.system.color, sub: `${s.haz} marcadores de peligro (p. 34)` },
     );
@@ -651,7 +653,7 @@ export async function offTable(doc, { zone, slidePoly }) {
 registerCard("fuera", {
   render: (s) =>
     shell(
-      `${docOf(s.t)?.name ?? "Vehículo"} abandona la mesa`,
+      `${docOf(s.t)?.name ?? s.name ?? "Vehículo"} abandona la mesa`,
       s.done
         ? `<p>${s.done}</p>`
         : `<p>La plantilla sale del área de juego: el vehículo queda descalificado, salvo que el escenario diga otra cosa. No cuenta como siniestrado.</p>${btn("out", "Descalificar", { who: docOf(s.t)?.actor?.uuid, ic: "return-arrow" })}${btn("stay", "El escenario lo permite", { who: docOf(s.t)?.actor?.uuid })}`,

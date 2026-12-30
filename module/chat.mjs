@@ -64,6 +64,7 @@ export function shell(title, body, { ic = "steering-wheel", color = "", sub = ""
 }
 const render = (type, state) => TYPES[type].render(state);
 export async function post(type, state, { actor, whisper } = {}) {
+  if (actor) state.name ??= actor.name; // la tarjeta conserva el nombre cuando la ficha ya no está
   return ChatMessage.implementation.create({
     content: render(type, state),
     speaker: { alias: actor?.name ?? "Gaslands TV" },

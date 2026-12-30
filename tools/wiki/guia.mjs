@@ -216,4 +216,8 @@ export const CORREGIDO = [
   "Ariete explosivo: ahora se avisa si montas dos en lados distintos. Es uno por vehículo (p. 83).",
   "Microplacas: se quita un límite de una por vehículo que el manual no pone.",
   "19 referencias de página de armas, mejoras, ventajas y torretas apuntaban a otra página.",
+  "En Foundry 14, los rótulos de salida y metas se pintaban en la esquina de la pista.",
+  "Arrancar motores activa la pista, para que los jugadores la vean.",
+  "Preparar un escenario ya solo cuenta las escuderías apuntadas a la carrera.",
+  "Las ventanas se apartan mientras se coloca algo en la mesa.",
 ];

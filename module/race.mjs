@@ -365,7 +365,7 @@ export async function closeActivation(doc) {
 registerCard("esfuma", {
   render: (s) =>
     shell(
-      `${docOf(s.t)?.name ?? "Vehículo"} se esfuma`,
+      `${docOf(s.t)?.name ?? s.name ?? "Vehículo"} se esfuma`,
       s.done
         ? "<p>Activación gratuita en curso.</p>"
         : `<p>Evadió una embestida por detrás: puede hacer una activación gratuita ahora mismo. No cuenta como la de esta fase.</p>${btn("go", "Activación gratuita", { who: docOf(s.t)?.actor?.uuid, ic: "steering-wheel" })}`,
@@ -528,6 +528,7 @@ export async function startRace(again = false) {
     ),
   ];
   if (!ids.length) return ui.notifications.warn("Coloca en la escena vehículos asignados a una escudería.");
+  if (!canvas.scene.active) await canvas.scene.activate(); // los jugadores pasan a ver la pista
   return exclusive(() => start(ids));
 }
 async function start(ids) {

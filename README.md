@@ -8,6 +8,10 @@
 
 Sistema **no oficial** para jugar a *Gaslands: Repostado* (HT Publishers) en Foundry VTT 14, compatible con la 13. Hace falta el manual: aquí solo hay valores de juego y resúmenes breves con su página.
 
+## Wiki
+
+[`wiki/index.html`](wiki/index.html) explica cómo se usa el sistema y enseña todo lo que lleva dentro: vehículos, armas, mejoras, ventajas, patrocinadores, plantillas, escenarios y obstáculos, con su página del manual. El **modo revisión** marca cada entrada como correcta o dudosa y prepara un informe. Descarga el repositorio y abre el archivo en el navegador; no necesita servidor.
+
 ## Capturas
 
 <p align="center"><img src="docs/capturas/vehiculo.webp" alt="Salpicadero del vehículo con carrocería, marcha y peligro" width="440"> <img src="docs/capturas/tanque.webp" alt="Hoja de un tanque" width="440"> <img src="docs/capturas/escuderia.webp" alt="Hoja de escudería: garaje, votos, patrocinio y campaña" width="440"> <img src="docs/capturas/patrocinador-y-arma.webp" alt="Fichas de patrocinador y de arma" width="440"></p>
@@ -123,9 +127,10 @@ Dentro de Foundry, en **Configurar ajustes → Gaslands: Repostado (no oficial) 
 npm ci
 npm test
 npm run build:packs
+npm run build:wiki
 ```
 
-Los compendios se generan desde `module/data/`. Cada commit en `main` ejecuta las pruebas y publica una release instalable (`.github/workflows/release.yml`).
+Los compendios y la wiki se generan desde `module/data/`; los textos de la guía están en `tools/wiki/guia.mjs` y las erratas salen de este README. `node tools/build_wiki.mjs --salida <carpeta>` hace una copia de la wiki que se puede publicar en cualquier sitio. Cada commit en `main` ejecuta las pruebas y publica una release instalable (`.github/workflows/release.yml`).
 
 Las capturas de `docs/capturas` se generan sin Foundry, con las plantillas reales y los datos de los compendios: `npm install --no-save handlebars jsdom playwright` y `node tools/capturas/capturar.mjs` (Chrome o Chromium; ruta en `CHROME` si no se encuentra). Qué se captura está en `tools/capturas/capturas.config.mjs`.
 

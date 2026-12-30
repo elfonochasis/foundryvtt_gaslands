@@ -73,14 +73,14 @@ export const WEAPONS = [
   W("bazuca", "Bazuca", "doble", 3, ["municion", "onda"], 2, 4, 72, "missile-launcher", "", { ammo: 3 }),
   W("bloqueador-magnetico", "Bloqueador magnético", "doble", 0, ["electrico"], 0, 2, 73, "magnet", "El objetivo no puede gastar munición en su siguiente activación.", { noDamage: true, restricted: "mishkin" }),
   W("bola-de-demolicion", "Bola de demolición", "corto", 0, [], 3, 2, 73, "wrecking-ball", "Sin objetivo: colisión lateral con todos los vehículos a alcance corto en 360º. Ellos siempre evaden; el atacante suma 2 dados y no gana peligro. No se combina con otras mejoras.", { noDamage: true, area: true, facings: ["torreta"] }),
-  W("brazo-articulado", "Brazo articulado con pinza", "corto", 3, [], 1, 6, 74, "robot-grab", "Con algún impacto sin cancelar sobre un objetivo de su peso o menor, el atacante lo recoloca a alcance medio de donde estaba y lo encara como quiera. Abre ventana de colisión."),
+  W("brazo-articulado", "Brazo articulado con pinza", "corto", 3, [], 1, 6, 73, "robot-grab", "Con algún impacto sin cancelar sobre un objetivo de su peso o menor, el atacante lo recoloca a alcance medio de donde estaba y lo encara como quiera. Abre ventana de colisión."),
   W("canon-125", "Cañón de 125 mm", "doble", 8, ["municion", "onda"], 3, 6, 74, "tank-top", "Si no va en un tanque, el vehículo gana 2 marcadores de peligro al dispararlo.", { ammo: 3 }),
   W("canon-gravitatorio", "Cañón gravitatorio", "doble", 3, ["electrico", "municion"], 1, 2, 74, "gravitation", "No daña. Con algún impacto sin cancelar, el objetivo cuenta como una categoría de peso más o menos (a elección del atacante) hasta el final de su siguiente activación.", { ammo: 1, noDamage: true, restricted: "mishkin" }),
   W("cohetes", "Cohetes", "doble", 6, ["municion"], 2, 5, 72, "missile-swarm", "", { ammo: 3 }),
   W("lanzachatarra", "Lanzachatarra", "doble", 0, ["municion"], 4, 4, 74, "catapult", "Catapulta: marca un punto a alcance doble y tira un dado de derrape. Cambio: la chatarra cae ahí; patinazo o trompo: la coloca el jugador de la izquierda a alcance corto del punto; peligro: la coloca en contacto con el atacante. Volquete: también vale como descarga trasera. Al chocar con chatarra puede recuperar 1 munición.", { ammo: 3, noDamage: true, area: true }),
   W("lanzallamas", "Lanzallamas", "grande", 6, ["indirecto", "fuego", "municion", "salpicadura"], 2, 4, 72, "flamethrower", "", { ammo: 3 }),
   W("laser-militar", "Láser militar", "doble", 3, ["salpicadura"], 1, 5, 72, "laser-turret"),
-  W("martilleador", "Martilleador", "medio", 0, ["electrico", "indirecto", "municion"], 2, 4, 75, "sonic-boom", "Todos los demás vehículos a alcance medio en 360º tiran para ver si vuelcan, tratando su marcha como 2 puntos superior (máximo 6ª).", { ammo: 1, noDamage: true, area: true, restricted: "mishkin", facings: ["torreta"] }),
+  W("martilleador", "Martilleador", "medio", 0, ["electrico", "indirecto", "municion"], 2, 4, 74, "sonic-boom", "Todos los demás vehículos a alcance medio en 360º tiran para ver si vuelcan, tratando su marcha como 2 puntos superior (máximo 6ª).", { ammo: 1, noDamage: true, area: true, restricted: "mishkin", facings: ["torreta"] }),
   W("mortero", "Mortero", "doble", 4, ["indirecto", "municion"], 1, 4, 72, "mortar", "", { ammo: 3 }),
   W("multiplicador-cinetico", "Multiplicador cinético", "doble", 6, ["electrico", "municion"], 2, 6, 75, "speedometer", "No daña: cada impacto sin cancelar sube 1 marcha al objetivo, sin peligro y sin pasar de su máxima.", { ammo: 1, noDamage: true, restricted: "mishkin" }),
   W("proyector-de-arcos", "Proyector de arcos", "doble", 6, ["electrico", "municion"], 2, 6, 75, "chain-lightning", "Tras dañar a un objetivo debe atacar a otro a alcance corto de él en 360º (incluido el atacante). Cada vehículo solo una vez por paso. La cadena sigue hasta no causar daño o quedarse sin objetivos.", { ammo: 1, restricted: "mishkin" }),
@@ -93,14 +93,14 @@ export const WEAPONS = [
   W("red-de-acero", "Red de acero", "corto", 3, ["onda", "personal"], 0, 2, 76, "fishing-net", "No daña: cada impacto sin cancelar da 1 marcador de peligro por Onda expansiva.", { kind: "personal", noDamage: true }),
   W("subfusil", "Subfusil", "medio", 3, ["personal"], 0, 5, 76, "thompson-m1", "", { kind: "personal" }),
   W("trabuco", "Trabuco", "pequena", 2, ["personal", "salpicadura"], 0, 2, 76, "blunderbuss", "", { kind: "personal" }),
-  W("abrojos", "Dispensador de abrojos", "descarga", 2, ["descarga", "municion"], 1, 1, 78, "caltrops", "Superficie traicionera. El primer vehículo afectado sufre un ataque de 2d6 y se retira la plantilla.", { ammo: 3, blast: "pequena", kind: "descarga" }),
-  W("aceite", "Dispensador de aceite", "descarga", 0, ["descarga", "municion"], 0, 2, 78, "barrel-leak", "Superficie traicionera.", { ammo: 3, blast: "grande", kind: "descarga", noDamage: true }),
-  W("humo", "Dispensador de humo", "descarga", 0, ["descarga", "municion"], 0, 1, 78, "fog", "Cuenta como obstrucción para la cobertura. Quien esté en contacto queda distraído y quien la atraviese gana 1 marcador de peligro al final de su paso de movimiento.", { ammo: 3, blast: "grande", kind: "descarga", noDamage: true }),
-  W("minas", "Dispensador de minas", "descarga", 4, ["descarga", "municion", "onda"], 1, 1, 78, "land-mine", "El primer vehículo afectado sufre 4d6 con Onda expansiva y se retira la plantilla.", { ammo: 3, blast: "pequena", kind: "descarga" }),
-  W("napalm", "Dispensador de napalm", "descarga", 4, ["descarga", "fuego", "municion"], 1, 1, 78, "small-fire", "El primer vehículo afectado sufre 4d6 con Fuego y se retira la plantilla.", { ammo: 3, blast: "pequena", kind: "descarga" }),
-  W("pegamento", "Dispensador de pegamento", "descarga", 0, ["descarga", "municion"], 1, 1, 78, "gooey-impact", "Superficie traicionera. Los afectados bajan 2 marchas al final de su paso de movimiento y quedan inmunes a más pegamento hasta el final de su siguiente activación.", { ammo: 1, blast: "grande", kind: "descarga", noDamage: true }),
-  W("sonda-cr", "Sonda explosiva por CR", "descarga", 4, ["descarga", "municion"], 0, 3, 78, "tracked-robot", "Coloca un coche de radiocontrol a alcance corto (abre ventana de colisión): ligero, 3ª, Tripulación 1, Maniobra 0 y 1 PC. Sufre 1 de daño antes de resolver cualquier colisión o pérdida de control. Al quedar siniestrado explota con 4d6.", { ammo: 3, kind: "descarga", deploy: "sonda" }),
-  W("torreta-centinela", "Torreta centinela", "descarga", 2, ["descarga", "municion"], 0, 3, 79, "walking-turret", "Coloca a alcance corto un obstáculo destructible ligero con 2 PC que ataca con 2d6 a los vehículos de otras escuderías que acaben su movimiento a alcance medio.", { ammo: 3, kind: "descarga", deploy: "centinela" })
+  W("abrojos", "Dispensador de abrojos", "descarga", 2, ["descarga", "municion"], 1, 1, 79, "caltrops", "Superficie traicionera. El primer vehículo afectado sufre un ataque de 2d6 y se retira la plantilla.", { ammo: 3, blast: "pequena", kind: "descarga" }),
+  W("aceite", "Dispensador de aceite", "descarga", 0, ["descarga", "municion"], 0, 2, 79, "barrel-leak", "Superficie traicionera.", { ammo: 3, blast: "grande", kind: "descarga", noDamage: true }),
+  W("humo", "Dispensador de humo", "descarga", 0, ["descarga", "municion"], 0, 1, 79, "fog", "Cuenta como obstrucción para la cobertura. Quien esté en contacto queda distraído y quien la atraviese gana 1 marcador de peligro al final de su paso de movimiento.", { ammo: 3, blast: "grande", kind: "descarga", noDamage: true }),
+  W("minas", "Dispensador de minas", "descarga", 4, ["descarga", "municion", "onda"], 1, 1, 79, "land-mine", "El primer vehículo afectado sufre 4d6 con Onda expansiva y se retira la plantilla.", { ammo: 3, blast: "pequena", kind: "descarga" }),
+  W("napalm", "Dispensador de napalm", "descarga", 4, ["descarga", "fuego", "municion"], 1, 1, 79, "small-fire", "El primer vehículo afectado sufre 4d6 con Fuego y se retira la plantilla.", { ammo: 3, blast: "pequena", kind: "descarga" }),
+  W("pegamento", "Dispensador de pegamento", "descarga", 0, ["descarga", "municion"], 1, 1, 79, "gooey-impact", "Superficie traicionera. Los afectados bajan 2 marchas al final de su paso de movimiento y quedan inmunes a más pegamento hasta el final de su siguiente activación.", { ammo: 1, blast: "grande", kind: "descarga", noDamage: true }),
+  W("sonda-cr", "Sonda explosiva por CR", "descarga", 4, ["descarga", "municion"], 0, 3, 79, "tracked-robot", "Coloca un coche de radiocontrol a alcance corto (abre ventana de colisión): ligero, 3ª, Tripulación 1, Maniobra 0 y 1 PC. Sufre 1 de daño antes de resolver cualquier colisión o pérdida de control. Al quedar siniestrado explota con 4d6.", { ammo: 3, kind: "descarga", deploy: "sonda" }),
+  W("torreta-centinela", "Torreta centinela", "descarga", 2, ["descarga", "municion"], 0, 3, 80, "walking-turret", "Coloca a alcance corto un obstáculo destructible ligero con 2 PC que ataca con 2d6 a los vehículos de otras escuderías que acaben su movimiento a alcance medio.", { ammo: 3, kind: "descarga", deploy: "centinela" })
 ];
 
 /* ───────── MEJORAS (pp. 83-85), remolques (p. 94), patrocinador ───────── */
@@ -117,8 +117,8 @@ export const UPGRADES = [
   U("tripulante-adicional", "Tripulante adicional", 0, 4, 85, "character", "+1 Tripulación. Como mucho, tantas veces como la Tripulación inicial.", { max: 0, mods: { crew: 1 } }),
   U("tubo-lanzamierdas", "Tubo lanzamierdas", 1, 2, 85, "transparent-tubes", "Coloca las plantillas de sus armas de descarga en cualquier punto a alcance medio en 360º."),
   U("vehiculo-carcelario", "Vehículo carcelario", 0, -4, 91, "imprisoned", "-4 bidones al coste del vehículo (mínimo 5) y -2 de Carrocería. Solo peso medio.", { mods: { hull: -2 }, sponsor: "alcaidesa", onlyWeight: 2 }),
-  U("sirena-mejorada", "Sirena mejorada", 0, 2, 100, "siren", "La regla Sirena afecta a cualquier vehículo enemigo, no solo al bandido.", { sponsor: "patrulla" }),
-  U("microplacas", "Blindaje de micro placas", 0, 6, 103, "layered-armor", "+2 de Carrocería.", { mods: { hull: 2 }, sponsor: "verney" }),
+  U("sirena-mejorada", "Sirena mejorada", 0, 2, 99, "siren", "La regla Sirena afecta a cualquier vehículo enemigo, no solo al bandido.", { sponsor: "patrulla" }),
+  U("microplacas", "Blindaje de micro placas", 0, 6, 103, "layered-armor", "+2 de Carrocería.", { max: 0, mods: { hull: 2 }, sponsor: "verney" }),
   U("remolque-ligero", "Remolque ligero", 0, 4, 94, "caravan", "Da Articulado, Martinete y Ponderoso.", { category: "remolque", sponsor: "rusty" }),
   U("remolque-mediano", "Remolque mediano", -1, 8, 94, "caravan", "Da Articulado, Martinete y Ponderoso, y 1 casilla más. Solo vehículos medios o pesados.", { category: "remolque", sponsor: "rusty", minWeight: 2 }),
   U("remolque-pesado", "Remolque pesado", -3, 12, 94, "caravan", "Da Articulado, Martinete y Ponderoso, y 3 casillas más. Solo vehículos pesados.", { category: "remolque", sponsor: "rusty", minWeight: 3 }),
@@ -143,8 +143,8 @@ export const PERKS = [
     ["lunatico-aterrador", "Lunático aterrador", 5, "Los vehículos de otros jugadores que acaben su movimiento a alcance corto ganan 1 marcador de peligro."],
     ["martillo-de-guerra", "Martillo de guerra", 4, "Al embestir, +1 dado por cada marcador de peligro propio."],
     ["peloton-de-abordaje", "Pelotón de abordaje", 2, "Ignora la regla Distraído."],
-    ["tractor-asesino", "Tractor asesino", 5, "Puede hacer ataques de martinete como un camión de guerra."],
-    ["trituradora", "Trituradora", 5, "Al embestir puede declarar que el daño cause marcadores de peligro en vez de quitar PC."]]),
+    ["tractor-asesino", "Tractor asesino", 5, "Puede hacer ataques de martinete como un camión de guerra.", { page: 105 }],
+    ["trituradora", "Trituradora", 5, "Al embestir puede declarar que el daño cause marcadores de peligro en vez de quitar PC.", { page: 105 }]]),
   ...P("aterrador", 105, [
     ["angel-de-la-muerte", "Ángel de la muerte", 4, "Antes de atacar puede sufrir hasta 3 de daño para sumar otros tantos dados a una sola arma."],
     ["autopista-al-infierno", "Autopista al infierno", 2, "Tras mover en recta puede sufrir 2 de daño con Fuego. Si pierde algún PC, la plantilla usada queda como descarga de napalm hasta su siguiente activación."],
@@ -218,10 +218,10 @@ export const PERKS = [
   ...P("velocidad", 114, [
     ["cambio-descendente", "Cambio descendente", 3, "Si bajó marchas en su paso de movimiento, al final puede hacer una Recta Corta forzada hacia delante."],
     ["alma-que-lleva-el-diablo", "Como alma que lleva el diablo", 5, "Recta Larga en cualquier marcha, nunca trivial ni peligrosa."],
-    ["rebufo", "Rebufo", 2, "En una colisión trasera durante su activación puede declarar rebufo: el otro no reacciona, él cambia una marcha y gana 1 marcador, y nadie más gana peligro."],
-    ["sobrepeso", "Sobrepeso", 2, "Puede lanzar un dado de derrape adicional; si lo hace y no sube al menos una marcha, gana 1 marcador de peligro."],
-    ["tiempo-extra", "¡Tiempo extra!", 3, "Al cruzar una meta volante puede quitarse todo el peligro que quiera al final de su movimiento."],
-    ["tomar-impulso", "Tomar impulso", 1, "Al empezar la partida tira 1d6: arranca en esa marcha (repite si supera su máxima)."]])
+    ["rebufo", "Rebufo", 2, "En una colisión trasera durante su activación puede declarar rebufo: el otro no reacciona, él cambia una marcha y gana 1 marcador, y nadie más gana peligro.", { page: 115 }],
+    ["sobrepeso", "Sobrepeso", 2, "Puede lanzar un dado de derrape adicional; si lo hace y no sube al menos una marcha, gana 1 marcador de peligro.", { page: 115 }],
+    ["tiempo-extra", "¡Tiempo extra!", 3, "Al cruzar una meta volante puede quitarse todo el peligro que quiera al final de su movimiento.", { page: 115 }],
+    ["tomar-impulso", "Tomar impulso", 1, "Al empezar la partida tira 1d6: arranca en esa marcha (repite si supera su máxima).", { page: 115 }]])
 ];
 
 /* ───────── PATROCINADORES (pp. 91-103) ───────── */

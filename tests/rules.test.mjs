@@ -324,3 +324,16 @@ test("los circuitos de ejemplo pasan centrados por sus metas", () => {
     }
   }
 });
+test("el ariete explosivo es uno por vehículo; el normal, uno por lado", () => {
+  const mk = (slug) =>
+    R.vehicleIssues({
+      items: ["frontal", "trasero"].map((facing) => ({ ...C.UPGRADES.find((u) => u.slug === slug), type: "upgrade", facingUp: true, facing })),
+      sponsorRules: () => false,
+      has: () => false,
+      slotsUsed: 0,
+      slotsMax: 9,
+      weight: 2,
+    });
+  assert.deepEqual(mk("ariete"), []);
+  assert.equal(mk("ariete-explosivo").length, 1);
+});

@@ -66,6 +66,10 @@
 
 El cuadro se coloca en píxeles de diseño sobre 720 × 400 con `--e`; escala hasta 800 px de ancho y la ventana no baja de 620.
 
+## Wiki
+
+Misma paleta y letras, otra escena: una carretera vista desde arriba (`asfalto.webp`). El índice va pintado en el asfalto y el coche aparca junto a tu página. Cada cabecera es un trozo de yermo con un retrato y el título en la estarcida. Los títulos evitan la L; si hace falta, esa letra va en `--rotulo`.
+
 ## Iconos
 
 game-icons.net (CC BY 3.0, autores en `icons/CREDITOS.md`), un solo set, en crema o ámbar.

@@ -157,7 +157,7 @@ export function vehicleIssues(v) {
   const seen = {};
   for (const i of items) {
     if (i.gift) continue;
-    const key = i.slug + (i.facingUp ? i.facing : "");
+    const key = i.slug + (i.facingUp && i.max !== 1 ? i.facing : ""); // el explosivo es uno por vehículo (p. 83)
     seen[key] = (seen[key] ?? 0) + 1;
     if (i.type === "perk") {
       if (seen[key] === 2) out.push(`${i.name}: cada ventaja solo se compra una vez por vehículo (p. 65).`);

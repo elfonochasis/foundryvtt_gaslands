@@ -105,7 +105,7 @@ export const PROPS = {
     "torreta",
     30,
     30,
-    { weight: 2, destructible: true, hull: { value: 4, max: 4 }, turret: { dice: 2, range: "medio", mode: "primero" }, page: 131 },
+    { weight: 2, destructible: true, hull: { value: 4, max: 4 }, turret: { dice: 2, range: "medio", mode: "primero" }, page: 130 },
   ],
   lanzacohetes: [
     "Torreta lanzacohetes",
@@ -127,7 +127,7 @@ export const PROPS = {
     "centinela",
     20,
     20,
-    { weight: 1, destructible: true, hull: { value: 2, max: 2 }, turret: { dice: 2, range: "medio", mode: "enemigos" }, page: 79 },
+    { weight: 1, destructible: true, hull: { value: 2, max: 2 }, turret: { dice: 2, range: "medio", mode: "enemigos" }, page: 80 },
   ],
   bandera: ["Bandera", "bandera", 20, 20, { weight: 1, destructible: true, pickup: true }],
   contenedor: ["Contenedor", "contenedor", 20, 20, { solid: false, pickup: true }],

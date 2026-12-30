@@ -380,6 +380,13 @@ Hooks.on("canvasReady", () => {
   V.clearPreview();
   V.hideRanges();
 });
+// Si otro acaba con tu vehículo mientras lo mueves, su ventana ya no tiene nada que hacer
+Hooks.on("deleteToken", (d) => {
+  for (const id of ["gas-maneuver", "gas-attack"]) {
+    const app = foundry.applications.instances.get(id);
+    if (app?.doc?.id === d.id) app.close();
+  }
+});
 Hooks.on("deleteToken", (d) => {
   if (game.users.activeGM?.id !== game.user.id) return;
   const tr = d.parent?.tokens.find((t) => t.flags?.[ID]?.cab === d.id);

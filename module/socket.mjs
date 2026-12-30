@@ -1,6 +1,7 @@
 /** Todo cambio sobre documentos ajenos pasa por el cliente del director de juego activo. */
 import { ID } from "./config.mjs";
 const wait = new Map();
+let queue = Promise.resolve();
 const HANDLERS = {
   actor: async ({ uuid, data }) => {
     const a = await fromUuid(uuid);
@@ -45,9 +46,12 @@ const HANDLERS = {
     const m = game.messages.get(id);
     if (m?.flags?.[ID]) await m.update(data);
   },
-  race: async ({ data }) => {
-    await game.settings.set(ID, "race", { ...game.settings.get(ID, "race"), ...data });
-  },
+  // de uno en uno: si dos personas cambian la carrera a la vez, ninguna pisa lo de la otra
+  race: ({ data }) =>
+    (queue = queue
+      .catch(() => {})
+      .then(() => game.settings.set(ID, "race", { ...game.settings.get(ID, "race"), ...data }))
+      .then(() => {})),
   vehicle: async ({ data, teamId, userId }) => {
     const team = game.actors.get(teamId),
       user = game.users.get(userId);
@@ -81,8 +85,10 @@ export function registerSocket() {
   });
 }
 export async function asGM(action, payload) {
-  if (game.user.isGM) return HANDLERS[action](payload);
-  if (!game.users.activeGM) {
+  const lead = game.users.activeGM;
+  // con dos directores, la carrera la escribe solo el activo
+  if (game.user.isGM && (action !== "race" || !lead || lead.id === game.user.id)) return HANDLERS[action](payload);
+  if (!lead) {
     ui.notifications.warn("Hace falta un director de juego conectado para aplicar este cambio.");
     return null;
   }

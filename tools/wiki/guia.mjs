@@ -220,4 +220,6 @@ export const CORREGIDO = [
   "Arrancar motores activa la pista, para que los jugadores la vean.",
   "Preparar un escenario ya solo cuenta las escuderías apuntadas a la carrera.",
   "Las ventanas se apartan mientras se coloca algo en la mesa.",
+  "Si varias personas cambiaban la carrera en el mismo instante, se podía perder algún cambio.",
+  "La ventana de movimiento se cierra si otro acaba con ese vehículo.",
 ];

@@ -20,7 +20,7 @@ import { registrarSoporte } from "./soporte.mjs";
 registrarSoporte({
   id: "gaslands",
   tipo: "system",
-  titulo: "Gaslands: Repostado (no oficial)",
+  titulo: "Gaslands: Repostado",
   repo: "https://github.com/elfonochasis/foundryvtt_gaslands",
 });
 

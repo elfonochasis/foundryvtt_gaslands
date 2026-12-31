@@ -906,7 +906,7 @@ export async function voteAction(t, key) {
   const i = fromUuidSync(id);
   if (key === "fuego")
     return async () => {
-      new AttackApp(P.tokenFor(i.actor), { only: i.id, extra: true }).render(true);
+      new AttackApp(P.tokenFor(i.actor), { only: i.id, extra: true }).render({ force: true });
       return `${i.actor.name} dispara otra vez.`;
     };
   const f = await choose(

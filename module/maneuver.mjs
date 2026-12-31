@@ -95,7 +95,7 @@ export class ManeuverApp extends Panel(HandlebarsApplicationMixin(ApplicationV2)
     foundry.applications.instances.get("gas-maneuver")?.close();
     const app = new ManeuverApp(doc);
     await R.startActivation(doc, { free });
-    if (a.running) app.render(true);
+    if (a.running) app.render({ force: true });
     else if (P.isActive(a)) await R.endActivation(doc); // el fuego puede acabar con él antes de moverse
     return app;
   }
@@ -1063,7 +1063,7 @@ export class ManeuverApp extends Panel(HandlebarsApplicationMixin(ApplicationV2)
   }
   async _attack() {
     if (!(await R.mayAttack(this.actor))) return;
-    new AttackApp(this.doc).render(true);
+    new AttackApp(this.doc).render({ force: true });
   }
   async _finish() {
     if (await R.finishTurn(this.doc)) this.close();

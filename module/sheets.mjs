@@ -30,7 +30,7 @@ class GasSheet extends Panel(HandlebarsApplicationMixin(ActorSheetV2)) {
         this.render();
       },
       itemEdit: function (e, t) {
-        this.document.items.get(t.closest("[data-item-id]").dataset.itemId)?.sheet.render(true);
+        this.document.items.get(t.closest("[data-item-id]").dataset.itemId)?.sheet.render({ force: true });
       },
       itemDel: async function (e, t) {
         const i = this.document.items.get(t.closest("[data-item-id]").dataset.itemId);
@@ -64,7 +64,7 @@ class GasSheet extends Panel(HandlebarsApplicationMixin(ActorSheetV2)) {
         if (top || both)
           for (const k of d.getActiveTokens(true, true)) if (!V.isTrailer(k) && k.texture.src === old) await k.update({ "texture.src": p });
       },
-    }).render(true);
+    }).render({ force: true });
   }
 }
 /** Cuerpo de letra para que un nombre pintado quepa en `room` px, entre 22 y `max`. */
@@ -129,7 +129,7 @@ export class VehicleSheet extends GasSheet {
       }),
       attack: function () {
         const t = tokenOf(this);
-        t ? new AttackApp(t).render(true) : ui.notifications.warn("Coloca la ficha en la escena.");
+        t ? new AttackApp(t).render({ force: true }) : ui.notifications.warn("Coloca la ficha en la escena.");
       },
       end: once(async function () {
         const t = tokenOf(this);
@@ -167,7 +167,7 @@ export class VehicleSheet extends GasSheet {
         if (t) await V.pivotTool(t);
       },
       shop: function (e, t) {
-        new ShopApp(this.document, t.dataset.kind).render(true);
+        new ShopApp(this.document, t.dataset.kind).render({ force: true });
       },
       restore: once(async function () {
         const a = this.document;
@@ -199,7 +199,7 @@ export class VehicleSheet extends GasSheet {
         await a.createEmbeddedDocuments("Item", [itemData("injury", j)]);
       }),
       team: function () {
-        this.document.team?.sheet.render(true);
+        this.document.team?.sheet.render({ force: true });
       },
     },
   };
@@ -374,7 +374,7 @@ export class TeamSheet extends GasSheet {
     position: { width: 680, height: 780 },
     actions: {
       openV: (e, t) => {
-        game.actors.get(t.closest("[data-id]").dataset.id)?.sheet.render(true);
+        game.actors.get(t.closest("[data-id]").dataset.id)?.sheet.render({ force: true });
       },
       dropV: async function (e, t) {
         const v = game.actors.get(t.closest("[data-id]").dataset.id);
@@ -382,7 +382,7 @@ export class TeamSheet extends GasSheet {
           await upActor(v, { "system.teamId": "" });
       },
       buy: function () {
-        new ShopApp(this.document, "vehicle").render(true);
+        new ShopApp(this.document, "vehicle").render({ force: true });
       },
       sponsor: async function (e, t) {
         await this.document.update({ "system.sponsor": this.document.system.sponsor === t.dataset.slug ? "" : t.dataset.slug });

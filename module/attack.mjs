@@ -233,7 +233,7 @@ registerCard("ataque", {
       await patch(m, s);
       await P.markUsed(t.actor, "back", "phase");
       await P.addHazards(t.actor, 2, { why: "Devolver el fuego" });
-      new AttackApp(t).render(true);
+      new AttackApp(t).render({ force: true });
     },
     evade: (m, s) => evade(m, s),
     aplica: (m, s) => applyHits(m, s, 0),
@@ -642,7 +642,7 @@ export class AttackApp extends Panel(HandlebarsApplicationMixin(ApplicationV2)) 
     }
     if (k === "rapid") {
       await P.markUsed(a, "rapid", "round");
-      return new AttackApp(this.doc, { only: a.system.used.act.lastWeapon, extra: true }).render(true);
+      return new AttackApp(this.doc, { only: a.system.used.act.lastWeapon, extra: true }).render({ force: true });
     }
     this.scan();
     this.render();

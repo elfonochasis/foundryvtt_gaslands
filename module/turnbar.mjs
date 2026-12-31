@@ -16,7 +16,7 @@ const ACT = {
   go: (id) => ManeuverApp.open(P.tokenFor(game.actors.get(id))),
   attack: async (id) => {
     const a = game.actors.get(id);
-    if (await R.mayAttack(a)) new AttackApp(P.tokenFor(a)).render(true);
+    if (await R.mayAttack(a)) new AttackApp(P.tokenFor(a)).render({ force: true });
   },
   end: async (id) => {
     const d = P.tokenFor(game.actors.get(id));

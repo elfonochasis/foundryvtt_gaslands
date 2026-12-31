@@ -963,7 +963,7 @@ export class RaceApp extends Panel(HandlebarsApplicationMixin(ApplicationV2)) {
         }
       },
       sheet: (e, t) => {
-        game.actors.get(t.dataset.id)?.sheet.render(true);
+        game.actors.get(t.dataset.id)?.sheet.render({ force: true });
       },
       move: once((e, t) => {
         const k = P.tokenFor(game.actors.get(t.dataset.id));
@@ -994,7 +994,7 @@ export class RaceApp extends Panel(HandlebarsApplicationMixin(ApplicationV2)) {
       grid: once(() => T.placeGrid()),
       newTeam: once(async () => {
         const t = await Actor.implementation.create({ name: "Escudería nueva", type: "team" });
-        t?.sheet.render(true);
+        t?.sheet.render({ force: true });
       }),
       prize: once(() => S.nextPrize()),
       prepare: once(async () => {
@@ -1025,7 +1025,7 @@ export class RaceApp extends Panel(HandlebarsApplicationMixin(ApplicationV2)) {
   static PARTS = { body: { template: `systems/${ID}/templates/race.hbs`, scrollable: [""] } };
   static toggle() {
     const a = foundry.applications.instances.get("gas-race");
-    return a ? a.close() : new RaceApp().render(true);
+    return a ? a.close() : new RaceApp().render({ force: true });
   }
   static refresh = foundry.utils.debounce(() => foundry.applications.instances.get("gas-race")?.render(), 80);
   tab = "carrera";

@@ -52,7 +52,7 @@ const act = {
     const t = selected();
     if (!t || t.actor?.type !== "vehicle") return ui.notifications.warn("Selecciona un vehículo.");
     if (!t.actor.isMine()) return ui.notifications.warn("No controlas ese vehículo.");
-    if (await R.mayAttack(t.actor)) new AttackApp(t).render(true);
+    if (await R.mayAttack(t.actor)) new AttackApp(t).render({ force: true });
   },
   end: async () => {
     const t = selected();
@@ -247,7 +247,7 @@ Hooks.once("ready", () => {
   registerSocket();
   registerFx();
   registerDice();
-  if (game.settings.get(ID, "openRace")) new R.RaceApp().render(true);
+  if (game.settings.get(ID, "openRace")) new R.RaceApp().render({ force: true });
   if (game.user.isGM && !game.actors.some((a) => a.type === "team"))
     ui.notifications.info("Gaslands: crea un actor de tipo «Escudería» por jugador y una pista desde la dirección de carrera (Mayús + G).");
 });

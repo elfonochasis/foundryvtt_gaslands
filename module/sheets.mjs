@@ -1025,6 +1025,7 @@ export class GasItemSheet extends Panel(HandlebarsApplicationMixin(ItemSheetV2))
       u: i.type === "upgrade",
       p: i.type === "perk",
       j: i.type === "injury",
+      regalo: "gift" in s,
       ammo: !!s.ammo,
       ranges: opt(C.RANGES, s.range),
       facings: opt({ "": "—", ...C.FACINGS }, s.facing),

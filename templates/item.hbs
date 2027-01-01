@@ -9,5 +9,5 @@
     {{#if p}}<label>{{localize "gaslands.UI.Clase"}}<select name="system.cls">{{#each classes}}<option value="{{k}}" {{gsel sel}}>{{l}}</option>{{/each}}</select></label>{{/if}}
     {{#if s.mods}}<label>{{localize "gaslands.UI.Carroceria"}}<input type="number" name="system.mods.hull" value="{{s.mods.hull}}"></label><label>{{localize "gaslands.UI.Maniobra"}}<input type="number" name="system.mods.handling" value="{{s.mods.handling}}"></label><label>{{localize "gaslands.UI.MarchaMax"}}<input type="number" name="system.mods.gear" value="{{s.mods.gear}}"></label><label>{{localize "gaslands.UI.Tripulacion2"}}<input type="number" name="system.mods.crew" value="{{s.mods.crew}}"></label>{{/if}}
   </div>
-  {{#unless j}}<div class="gchecks"><label><input type="checkbox" name="system.gift" {{gchk s.gift}}>{{localize "gaslands.UI.RegaloNoCuentaEnCosteNi"}}</label></div>{{/unless}}
+  {{#if regalo}}<div class="gchecks"><label><input type="checkbox" name="system.gift" {{gchk s.gift}}>{{localize "gaslands.UI.RegaloNoCuentaEnCosteNi"}}</label></div>{{/if}}
 </div>

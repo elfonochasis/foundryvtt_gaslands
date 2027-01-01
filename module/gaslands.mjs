@@ -172,7 +172,7 @@ Hooks.once("init", () => {
   CONFIG.Dice.terms.k = SkidDie;
   const font = (file, weight) => ({ urls: [`systems/${ID}/fonts/${file}-latin-${weight}-normal.woff2`], weight });
   CONFIG.fontDefinitions["Saira Condensed"] = { editor: true, fonts: [500, 600, 800].map((w) => font("saira-condensed", w)) };
-  for (const w of [trI18n("gaslands.UI.Display"), trI18n("gaslands.UI.Stencil")])
+  for (const w of ["Display", "Stencil"]) // nombres de la tipografía: no se traducen
     CONFIG.fontDefinitions[`Big Shoulders ${w}`] = { editor: true, fonts: [font(`big-shoulders-${w.toLowerCase()}`, 900)] };
   const { DocumentSheetConfig } = foundry.applications.apps,
     reg = (T, cls, types, label) =>

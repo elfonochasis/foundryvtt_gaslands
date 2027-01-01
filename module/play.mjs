@@ -331,7 +331,7 @@ const controlActions = {
       gear =
         (await choose(
           trI18n("gaslands.UI.MartilloDeMatadero"),
-          Array.from({ length: a.system.gear.max }, (_, i) => ({ value: i + 1, label: GEARS[i + 1] })),
+          Array.from({ length: Math.min(200, a.system.gear.max) }, (_, i) => ({ value: i + 1, label: GEARS[i + 1] })),
           { text: trI18n("gaslands.UI.QueMarchaCuentaEnEstePaso"), who: a },
         )) ?? gear;
     const [r] = await d6(1),

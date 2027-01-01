@@ -13,6 +13,7 @@ import { AttackApp } from "./attack.mjs";
 import { voteActions } from "./scenario.mjs";
 import { Panel, once } from "./ui.mjs";
 import { t as trI18n } from "./i18n.mjs";
+import { delFormulario } from "./guardado.mjs";
 const { HandlebarsApplicationMixin, ApplicationV2, DialogV2 } = foundry.applications.api;
 const { ActorSheetV2, ItemSheetV2 } = foundry.applications.sheets;
 const TPL = (n) => `systems/${ID}/templates/${n}.hbs`;
@@ -21,6 +22,8 @@ const tokenOf = (sheet) => (sheet.token?.object ? V.cabOf(sheet.token) : P.token
 const tip = (n, d, p) => `<b>${esc(n)}</b><br>${esc(d)}${p ? `<br><i>${trI18n("gaslands.UI.ManualPP", { p })}</i>` : ""}`;
 
 class GasSheet extends Panel(HandlebarsApplicationMixin(ActorSheetV2)) {
+  /** Lo que el esquema rechazaría se ajusta o se queda como estaba: un solo valor malo no puede dejar la hoja sin guardar. */
+  _processFormData(ev, form, fd) { return delFormulario(this, super._processFormData(ev, form, fd)); }
   static DEFAULT_OPTIONS = {
     classes: ["gaslands", "gsheet"],
     window: { resizable: true },
@@ -1000,6 +1003,8 @@ export class ShopApp extends Panel(HandlebarsApplicationMixin(ApplicationV2)) {
   }
 }
 export class GasItemSheet extends Panel(HandlebarsApplicationMixin(ItemSheetV2)) {
+  /** Lo que el esquema rechazaría se ajusta o se queda como estaba: un solo valor malo no puede dejar la hoja sin guardar. */
+  _processFormData(ev, form, fd) { return delFormulario(this, super._processFormData(ev, form, fd)); }
   static DEFAULT_OPTIONS = {
     classes: ["gaslands", "gsheet", "item"],
     position: { width: 480, height: 600 },

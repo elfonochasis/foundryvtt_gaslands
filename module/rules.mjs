@@ -1,6 +1,7 @@
 /** Reglas puras de Gaslands: Repostado. Sin dependencias de Foundry. Las páginas remiten al manual. */
 import { TEMPLATES, MOVES } from "./data/templates.mjs";
 import { WRECK_TABLE } from "./data/catalog.mjs";
+import { t as tr } from "./i18n.mjs";
 
 /** Legalidad de una plantilla: null si no se puede usar; si no "t" (trivial), "n" (normal) o "p" (peligrosa). pp. 18, 22, 38-40 */
 export function legality(id, gear, { has = () => false, crew = 1, reverse = false } = {}) {
@@ -85,7 +86,7 @@ export const effWeight = (v) => Math.max(1, Math.min(3, v.weight + (v.weightMod 
 /** Dados de embestida. a embiste a b. orientation: frontal | lateral | trasera. pp. 55-56 */
 export function smashDice(a, b, orientation, { control = false } = {}) {
   let n = orientation === "frontal" ? a.gear + b.gear : orientation === "lateral" ? a.gear : Math.abs(a.gear - b.gear);
-  const parts = [[`Colisión ${orientation}`, n]],
+  const parts = [[tr("gaslands.UI.ColisionOrientation", { orientation }), n]],
     add = (t, k) => {
       if (k) {
         parts.push([t, k]);
@@ -118,7 +119,7 @@ export function vehicleCost(v) {
   const lines = [];
   if (items.some((i) => i.slug === "vehiculo-carcelario")) base = Math.max(5, base - 4); // p. 91
   total += base;
-  lines.push(["Vehículo", base]);
+  lines.push([tr("gaslands.UI.Vehiculo"), base]);
   let freeTurret = v.has("torreta") ? 1 : 0;
   const weapons = items.filter((i) => i.type === "weapon"),
     turretCosts = weapons.filter((i) => i.facing === "torreta" && i.kind === "vehiculo" && !i.fixed360).sort((a, b) => b.cost - a.cost);
@@ -146,13 +147,13 @@ export function vehicleIssues(v) {
   const { items, sponsorRules: has, sponsor, perkClasses } = v,
     out = [],
     n = (s) => items.filter((i) => i.slug === s).length;
-  if (v.slotsUsed > v.slotsMax) out.push(`Ocupa ${v.slotsUsed} casillas y solo tiene ${v.slotsMax}.`);
+  if (v.slotsUsed > v.slotsMax) out.push(tr("gaslands.UI.OcupaSlotsusedCasillasYSoloTiene", { slotsUsed: v.slotsUsed, slotsMax: v.slotsMax }));
   if (sponsor) {
     if (v.has("restringido") && !has("equipamiento-militar"))
-      out.push(`${v.categoryName}: vehículo restringido para este patrocinador (p. 68).`);
-    if (has("poderio") && v.weight === 1) out.push("Rutherford no permite vehículos ligeros (p. 100).");
-    if (has("elegancia") && v.baseHandling <= 2) out.push("Miyazaki no permite vehículos con Maniobra 2 o menos (p. 98).");
-    if (has("besa-mi-asfalto") && v.category === "girocoptero") out.push("Idris no permite girocópteros (p. 95).");
+      out.push(tr("gaslands.UI.CategorynameVehiculoRestringidoParaEsteP", { categoryName: v.categoryName }));
+    if (has("poderio") && v.weight === 1) out.push(tr("gaslands.UI.RutherfordNoPermiteVehiculosLigerosP"));
+    if (has("elegancia") && v.baseHandling <= 2) out.push(tr("gaslands.UI.MiyazakiNoPermiteVehiculosConManiobra"));
+    if (has("besa-mi-asfalto") && v.category === "girocoptero") out.push(tr("gaslands.UI.IdrisNoPermiteGirocopterosP95"));
   }
   const seen = {};
   for (const i of items) {
@@ -160,45 +161,45 @@ export function vehicleIssues(v) {
     const key = i.slug + (i.facingUp && i.max !== 1 ? i.facing : ""); // el explosivo es uno por vehículo (p. 83)
     seen[key] = (seen[key] ?? 0) + 1;
     if (i.type === "perk") {
-      if (seen[key] === 2) out.push(`${i.name}: cada ventaja solo se compra una vez por vehículo (p. 65).`);
-      if (sponsor && !perkClasses.includes(i.cls)) out.push(`${i.name}: su patrocinador no da acceso a esa clase de ventajas.`);
-      if (i.maxWeight && v.weight > i.maxWeight) out.push(`${i.name}: solo vehículos ligeros o medios.`);
-      if (i.minHandling && v.handling < i.minHandling) out.push(`${i.name}: requiere Maniobra ${i.minHandling}.`);
+      if (seen[key] === 2) out.push(tr("gaslands.UI.NameCadaVentajaSoloSeCompra", { name: i.name }));
+      if (sponsor && !perkClasses.includes(i.cls)) out.push(tr("gaslands.UI.NameSuPatrocinadorNoDaAcceso", { name: i.name }));
+      if (i.maxWeight && v.weight > i.maxWeight) out.push(tr("gaslands.UI.NameSoloVehiculosLigerosOMedios", { name: i.name }));
+      if (i.minHandling && v.handling < i.minHandling) out.push(tr("gaslands.UI.NameRequiereManiobraMinhandling", { name: i.name, minHandling: i.minHandling }));
     }
     if (i.type === "upgrade") {
-      if (i.category === "mejora" && i.max === 1 && seen[key] === 2) out.push(`${i.name}: solo una vez por vehículo.`);
-      if (i.slug === "ariete" && seen[key] === 2) out.push("Solo un ariete por encaramiento (p. 83).");
-      if (i.minWeight && v.weight < i.minWeight) out.push(`${i.name}: el vehículo es demasiado ligero.`);
-      if (i.onlyWeight && v.weight !== i.onlyWeight) out.push(`${i.name}: solo vehículos de peso medio.`);
-      if (i.forbid?.includes(v.category)) out.push(`${i.name}: no se puede montar en ${v.categoryName}.`);
-      if (i.sponsor && sponsor !== i.sponsor) out.push(`${i.name}: exclusiva de otro patrocinador.`);
+      if (i.category === "mejora" && i.max === 1 && seen[key] === 2) out.push(tr("gaslands.UI.NameSoloUnaVezPorVehiculo", { name: i.name }));
+      if (i.slug === "ariete" && seen[key] === 2) out.push(tr("gaslands.UI.SoloUnArietePorEncaramientoP"));
+      if (i.minWeight && v.weight < i.minWeight) out.push(tr("gaslands.UI.NameElVehiculoEsDemasiadoLigero", { name: i.name }));
+      if (i.onlyWeight && v.weight !== i.onlyWeight) out.push(tr("gaslands.UI.NameSoloVehiculosDePesoMedio", { name: i.name }));
+      if (i.forbid?.includes(v.category)) out.push(tr("gaslands.UI.NameNoSePuedeMontarEn", { name: i.name, categoryName: v.categoryName }));
+      if (i.sponsor && sponsor !== i.sponsor) out.push(tr("gaslands.UI.NameExclusivaDeOtroPatrocinador", { name: i.name }));
     }
     if ((i.restricted || i.electric || i.traits?.includes("electrico")) && !has("locos-del-voltaje"))
-      out.push(`${i.name}: solo para escuderías de Mishkin.`);
+      out.push(tr("gaslands.UI.NameSoloParaEscuderiasDeMishkin", { name: i.name }));
     if (i.type === "weapon") {
-      if (i.kind === "descarga" && i.facing === "frontal") out.push(`${i.name}: un arma de descarga no puede ir al frente (p. 77).`);
+      if (i.kind === "descarga" && i.facing === "frontal") out.push(tr("gaslands.UI.NameUnArmaDeDescargaNo", { name: i.name }));
       if (i.slug === "ajg" && i.facing !== "frontal") out.push("AJG: solo montaje frontal (p. 73).");
     }
   }
-  if (n("tripulante-adicional") > v.baseCrew) out.push(`Tripulante adicional: como mucho ${v.baseCrew} veces (p. 85).`);
-  if (items.filter((i) => i.category === "remolque").length > 1) out.push("Solo un remolque por vehículo (p. 94).");
+  if (n("tripulante-adicional") > v.baseCrew) out.push(tr("gaslands.UI.TripulanteAdicionalComoMuchoBasecrewVece", { baseCrew: v.baseCrew }));
+  if (items.filter((i) => i.category === "remolque").length > 1) out.push(tr("gaslands.UI.SoloUnRemolquePorVehiculoP"));
   if (items.some((i) => i.category === "carga") && !v.has("articulado"))
-    out.push("Una carga necesita remolque o camión de guerra (p. 94).");
-  if (items.filter((i) => i.category === "carga").length > 1) out.push("Solo una carga por remolque (p. 94).");
+    out.push(tr("gaslands.UI.UnaCargaNecesitaRemolqueOCamion"));
+  if (items.filter((i) => i.category === "carga").length > 1) out.push(tr("gaslands.UI.SoloUnaCargaPorRemolqueP"));
   return [...new Set(out)];
 }
 /** Avisos de la escudería completa. vehicles: [{category, weight, has}] */
 export function teamIssues(sponsor, vehicles, cost, limit) {
   const out = [];
-  if (limit && cost > limit) out.push(`Gasta ${cost} bidones y el límite es ${limit}.`);
+  if (limit && cost > limit) out.push(tr("gaslands.UI.GastaCostBidonesYElLimite", { cost, limit }));
   if (sponsor === "rutherford")
     for (const [k, n] of [
       ["tanque", "tanque"],
-      ["helicoptero", "helicóptero"],
+      ["helicoptero", tr("gaslands.UI.Helicoptero")],
     ])
-      if (vehicles.filter((v) => v.category === k).length > 1) out.push(`Rutherford solo permite un ${n} (p. 100).`);
+      if (vehicles.filter((v) => v.category === k).length > 1) out.push(tr("gaslands.UI.RutherfordSoloPermiteUnNP", { n }));
   if (sponsor === "rusty" && vehicles.length && !vehicles.some((v) => v.category === "camion-de-guerra" || (v.weight > 1 && v.trailer)))
-    out.push("Rusty exige un vehículo medio o pesado con remolque, o un camión de guerra (p. 93).");
+    out.push(tr("gaslands.UI.RustyExigeUnVehiculoMedioO"));
   return out;
 }
 /** Tabla de vehículos siniestrados (p. 162): ligeros +1, pesados -1. */

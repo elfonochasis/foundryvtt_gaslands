@@ -1,21 +1,21 @@
 <div class="gscroll design">
-  <h3 class="gh">Carretera</h3>
-  <div class="gbtns seg" role="group" aria-label="Firme">{{#each kinds}}<button type="button" data-action="kind" data-kind="{{k}}" class="{{#if on}}on{{/if}}" aria-pressed="{{#if on}}true{{else}}false{{/if}}">{{name}}</button>{{/each}}</div>
-  <label class="gwidth"><span>Ancho</span><input type="range" name="w" min="80" max="600" step="5" value="{{w}}"><output>{{cm}} cm</output></label>
+  <h3 class="gh">{{localize "gaslands.UI.Carretera"}}</h3>
+  <div class="gbtns seg" role="group" aria-label="{{localize "gaslands.UI.Firme"}}">{{#each kinds}}<button type="button" data-action="kind" data-kind="{{k}}" class="{{#if on}}on{{/if}}" aria-pressed="{{#if on}}true{{else}}false{{/if}}">{{name}}</button>{{/each}}</div>
+  <label class="gwidth"><span>{{localize "gaslands.UI.Ancho"}}</span><input type="range" name="w" min="80" max="600" step="5" value="{{w}}"><output>{{localize "gaslands.UI.CmCm" cm=cm}}</output></label>
   <div class="gbtns">
-    <button type="button" data-action="hand" data-k="paint" class="{{#if on.paint}}on{{/if}}" aria-pressed="{{#if on.paint}}true{{else}}false{{/if}}">Pintar carretera</button>
-    <button type="button" data-action="hand" data-k="edit" class="{{#if on.edit}}on{{/if}}" aria-pressed="{{#if on.edit}}true{{else}}false{{/if}}" {{gdis has}}>Retocar el trazado</button>
+    <button type="button" data-action="hand" data-k="paint" class="{{#if on.paint}}on{{/if}}" aria-pressed="{{#if on.paint}}true{{else}}false{{/if}}">{{localize "gaslands.UI.PintarCarretera"}}</button>
+    <button type="button" data-action="hand" data-k="edit" class="{{#if on.edit}}on{{/if}}" aria-pressed="{{#if on.edit}}true{{else}}false{{/if}}" {{gdis has}}>{{localize "gaslands.UI.RetocarElTrazado"}}</button>
   </div>
-  <label class="gcheck"><input type="checkbox" name="pave" {{#if pave}}checked{{/if}}> <span>El asfalto cuenta como Pavimento (p. 86)</span></label>
-  <h3 class="gh">Salida y metas</h3>
-  <div class="gbtns"><button type="button" data-action="hand" data-k="gate" class="{{#if on.gate}}on{{/if}}" aria-pressed="{{#if on.gate}}true{{else}}false{{/if}}">{{#if lines}}Añadir meta{{else}}Poner la salida{{/if}}</button></div>
-  <h3 class="gh">Arcenes</h3>
-  <div class="props two" role="group" aria-label="Pieza del arcén">{{#each rails}}<button type="button" data-action="rail" data-kind="{{kind}}" class="{{#if on}}on{{/if}}" aria-pressed="{{#if on}}true{{else}}false{{/if}}"><img src="{{img}}" alt=""><span>{{name}}</span></button>{{/each}}</div>
+  <label class="gcheck"><input type="checkbox" name="pave" {{#if pave}}checked{{/if}}> <span>{{localize "gaslands.UI.ElAsfaltoCuentaComoPavimentoP"}}</span></label>
+  <h3 class="gh">{{localize "gaslands.UI.SalidaYMetas"}}</h3>
+  <div class="gbtns"><button type="button" data-action="hand" data-k="gate" class="{{#if on.gate}}on{{/if}}" aria-pressed="{{#if on.gate}}true{{else}}false{{/if}}">{{#if lines}}{{localize "gaslands.UI.AnadirMeta"}}{{else}}{{localize "gaslands.UI.PonerLaSalida"}}{{/if}}</button></div>
+  <h3 class="gh">{{localize "gaslands.UI.Arcenes"}}</h3>
+  <div class="props two" role="group" aria-label="{{localize "gaslands.UI.PiezaDelArcen"}}">{{#each rails}}<button type="button" data-action="rail" data-kind="{{kind}}" class="{{#if on}}on{{/if}}" aria-pressed="{{#if on}}true{{else}}false{{/if}}"><img src="{{img}}" alt=""><span>{{name}}</span></button>{{/each}}</div>
   <div class="gbtns">
-    <button type="button" data-action="hand" data-k="rails" class="{{#if on.rails}}on{{/if}}" aria-pressed="{{#if on.rails}}true{{else}}false{{/if}}" {{gdis has}}>De un punto a otro</button>
-    <button type="button" data-action="curves" {{gdis has}}>Proteger las curvas</button>
+    <button type="button" data-action="hand" data-k="rails" class="{{#if on.rails}}on{{/if}}" aria-pressed="{{#if on.rails}}true{{else}}false{{/if}}" {{gdis has}}>{{localize "gaslands.UI.DeUnPuntoAOtro"}}</button>
+    <button type="button" data-action="curves" {{gdis has}}>{{localize "gaslands.UI.ProtegerLasCurvas"}}</button>
   </div>
-  <h3 class="gh">Obstáculos</h3>
+  <h3 class="gh">{{localize "gaslands.UI.Obstaculos"}}</h3>
   <div class="props">{{#each props}}<button type="button" data-action="hand" data-k="prop" data-kind="{{kind}}" class="{{#if on}}on{{/if}}" aria-pressed="{{#if on}}true{{else}}false{{/if}}"><img src="{{img}}" alt=""><span>{{name}}</span></button>{{/each}}</div>
-  <div class="dock"><button type="button" data-action="undo" {{gdis undo}}>Deshacer</button><button type="button" data-action="hand" data-k="erase" class="{{#if on.erase}}on{{/if}}" aria-pressed="{{#if on.erase}}true{{else}}false{{/if}}">Borrar</button></div>
+  <div class="dock"><button type="button" data-action="undo" {{gdis undo}}>{{localize "gaslands.UI.Deshacer"}}</button><button type="button" data-action="hand" data-k="erase" class="{{#if on.erase}}on{{/if}}" aria-pressed="{{#if on.erase}}true{{else}}false{{/if}}">{{localize "gaslands.UI.Borrar"}}</button></div>
 </div>

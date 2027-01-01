@@ -10,6 +10,7 @@ import * as P from "./play.mjs";
 import { postCollision } from "./collision.mjs";
 import * as S from "./scenario.mjs";
 import { Panel, once } from "./ui.mjs";
+import { t as trI18n } from "./i18n.mjs";
 const { ApplicationV2, HandlebarsApplicationMixin } = foundry.applications.api;
 
 /** groups: [{ name, slug, n, bonus, crit, onda, fire, noDamage, hits? }] */
@@ -86,7 +87,7 @@ export async function evadeRoll(doc, { rear = false } = {}) {
     if (a.has("escurridizo")) {
       const k = await askNumber("Escurridizo", {
         max: 6,
-        text: "¿Cuántos marcadores de peligro ganas? Cada uno suma +1 a tus dados de evasión.",
+        text: trI18n("gaslands.UI.CuantosMarcadoresDePeligroGanasCada"),
         who: a,
       });
       if (k) {
@@ -98,9 +99,9 @@ export async function evadeRoll(doc, { rear = false } = {}) {
       const L = V.within(doc, "medio", (x) => x.system.teamId === a.system.teamId);
       if (L.length) {
         const id = await choose(
-          "Simpatía por el diablo",
+          trI18n("gaslands.UI.SimpatiaPorElDiablo"),
           [
-            { value: null, label: "No usarla" },
+            { value: null, label: trI18n("gaslands.UI.NoUsarla") },
             ...L.map((t) => ({ value: t.uuid, label: `${t.name} (${GEARS[t.actor.system.gear.value]})` })),
           ],
           { who: a },
@@ -140,7 +141,7 @@ async function applyHits(m, s, evades) {
   if (left && left <= 2 && a.has?.("no-hay-dolor") && by && V.enemyOf(by, a)) {
     s.groups.forEach((g) => (g.unsaved = 0));
     left = 0;
-    s.out.push("No hay dolor: cancela los impactos restantes.");
+    s.out.push(trI18n("gaslands.UI.NoHayDolorCancelaLosImpactos"));
   }
   let dmg = 0,
     fire = 0,
@@ -151,7 +152,7 @@ async function applyHits(m, s, evades) {
     if (!u) continue;
     if (g.onda) hz += u;
     if (g.slug === "rayo-de-la-muerte" && a.id === S.sc().truck) {
-      s.out.push("El camión de los viajeros es inmune al rayo de la muerte.");
+      s.out.push(trI18n("gaslands.UI.ElCamionDeLosViajerosEs"));
       g.unsaved = 0;
       left -= u;
       continue;
@@ -167,37 +168,37 @@ async function applyHits(m, s, evades) {
     if (a.type !== "vehicle") continue;
     if (g.slug === "granadas-de-gas") {
       await upActor(a, { "system.crewPhaseLoss": Math.min(a.system.crewMax, a.system.crewPhaseLoss + u) });
-      s.out.push(`-${u} Tripulación hasta el final de la fase.`);
+      s.out.push(trI18n("gaslands.UI.UTripulacionHastaElFinalDe", { u }));
     }
     if (g.slug === "multiplicador-cinetico") {
       await P.setGear(a, a.system.gear.value + u);
       s.out.push(`Sube ${u} marcha(s).`);
     }
-    if (g.slug === "canon-gravitatorio") s.after.push(["peso", "Más pesado", who, { v: 1 }], ["peso", "Más ligero", who, { v: -1 }]);
+    if (g.slug === "canon-gravitatorio") s.after.push(["peso", trI18n("gaslands.UI.MasPesado"), who, { v: 1 }], ["peso", trI18n("gaslands.UI.MasLigero"), who, { v: -1 }]);
     if (g.slug === "bateria-de-amplificadores")
       s.after.push(["amplifica", "+1 peligro", who, { v: 1 }], ["amplifica", "-1 peligro", who, { v: -1 }]);
     if (g.slug === "brazo-articulado" && by && a.weight <= by.weight)
-      s.after.push(["recoloca", "Recolocar a alcance medio", who, { r: "medio" }]);
-    if (g.slug === "arpon") s.after.push(["arpon", `Recoger la cadena (${u})`, who, { n: u }]);
+      s.after.push(["recoloca", trI18n("gaslands.UI.RecolocarAAlcanceMedio"), who, { r: "medio" }]);
+    if (g.slug === "arpon") s.after.push(["arpon", trI18n("gaslands.UI.RecogerLaCadenaU", { u }), who, { n: u }]);
     if (g.slug === "proyector-de-arcos") {
       const vis = new Set([...(s.visited ?? []), a.id]);
       s.visited = [...vis];
       const next = V.vehicleTokens().filter((t) => !vis.has(t.actor.id) && !t.actor.system.ghost && V.tokenGap(t, tgt) <= G.RANGE_MM.corto);
-      if (next.length) s.after.push(["cadena", "Salta el arco", who, {}]);
+      if (next.length) s.after.push(["cadena", trI18n("gaslands.UI.SaltaElArco"), who, {}]);
     }
   }
   if (by && s.ranged && a.has?.("devolver-el-fuego") && !P.used(a, "back", "phase") && a.system.hull.value > dmg + fire)
-    s.after.push(["devuelve", "Devolver el fuego (+2 peligro)", a.uuid, {}]);
-  if (dmg + fire) s.out.push(`<b>${dmg + fire} de daño</b>${fire ? " (Fuego)" : ""}`);
-  if (hz) s.out.push(`+${hz} peligro (Onda expansiva)`);
-  if (!left) s.out.push("Sin daño.");
-  if (s.dead) s.out.push("¡Desintegrado!");
+    s.after.push(["devuelve", trI18n("gaslands.UI.DevolverElFuego2Peligro"), a.uuid, {}]);
+  if (dmg + fire) s.out.push(`<b>${trI18n("gaslands.UI.FireDeDano", { fire: dmg + fire })}</b>${fire ? " (Fuego)" : ""}`);
+  if (hz) s.out.push(trI18n("gaslands.UI.HzPeligroOndaExpansiva", { hz }));
+  if (!left) s.out.push(trI18n("gaslands.UI.SinDano"));
+  if (s.dead) s.out.push(trI18n("gaslands.UI.Desintegrado"));
   await patch(m, s);
   const both = [tgt, s.ally ? docOf(s.ally) : null].filter(Boolean);
   for (const t of both) {
     if (hz) {
       await P.addHazards(t.actor, hz);
-      if (t.actor.type === "vehicle") await S.loseUpgrade(t, "mecanico", "Gana peligro por Onda expansiva: el mecánico cae.");
+      if (t.actor.type === "vehicle") await S.loseUpgrade(t, "mecanico", trI18n("gaslands.UI.GanaPeligroPorOndaExpansivaEl"));
     }
     if (dmg + fire) await P.damage(t, dmg, { fire, by: s.att, ranged: s.ranged });
   }
@@ -209,7 +210,7 @@ async function applyHits(m, s, evades) {
   }
   if (left && by?.has?.("guerrero-de-la-carretera") && V.enemyOf(by, a) && !P.used(by, "guerrero")) {
     await P.markUsed(by, "guerrero");
-    await P.addHazards(by, -1, { why: "Guerrero de la carretera" });
+    await P.addHazards(by, -1, { why: trI18n("gaslands.UI.GuerreroDeLaCarretera") });
   }
 }
 async function harpoon(att, tgt, n) {
@@ -232,7 +233,7 @@ registerCard("ataque", {
       s.after = s.after.filter((x) => x[0] !== "devuelve");
       await patch(m, s);
       await P.markUsed(t.actor, "back", "phase");
-      await P.addHazards(t.actor, 2, { why: "Devolver el fuego" });
+      await P.addHazards(t.actor, 2, { why: trI18n("gaslands.UI.DevolverElFuego") });
       new AttackApp(t).render({ force: true });
     },
     evade: (m, s) => evade(m, s),
@@ -241,7 +242,7 @@ registerCard("ataque", {
       const a = docOf(s.tgt).actor;
       await upActor(a, { "system.weightMod": Number(d.v), "system.used.grav": 2 });
       s.after = s.after.filter((x) => x[0] !== "peso");
-      s.out.push(Number(d.v) > 0 ? "Cuenta como más pesado." : "Cuenta como más ligero.");
+      s.out.push(Number(d.v) > 0 ? trI18n("gaslands.UI.CuentaComoMasPesado") : trI18n("gaslands.UI.CuentaComoMasLigero"));
       await patch(m, s);
     },
     amplifica: async (m, s, d) => {
@@ -273,9 +274,9 @@ registerCard("ataque", {
         L.length === 1
           ? L[0].uuid
           : await choose(
-              "Proyector de arcos",
+              trI18n("gaslands.UI.ProyectorDeArcos"),
               L.map((t) => ({ value: t.uuid, label: t.name })),
-              { text: "El arco salta a otro objetivo." },
+              { text: trI18n("gaslands.UI.ElArcoSaltaAOtroObjetivo") },
             );
       if (!id) return;
       s.after = [];
@@ -283,8 +284,8 @@ registerCard("ataque", {
       await postAttack({
         attacker: docOf(s.att),
         target: docOf(id),
-        label: "Proyector de arcos: salto",
-        groups: [{ name: "Proyector de arcos", slug: "proyector-de-arcos", n: 6 }],
+        label: trI18n("gaslands.UI.ProyectorDeArcosSalto"),
+        groups: [{ name: trI18n("gaslands.UI.ProyectorDeArcos"), slug: "proyector-de-arcos", n: 6 }],
         visited: s.visited,
         ic: "chain-lightning",
       });
@@ -300,16 +301,16 @@ registerCard("ataque", {
       )
       .join("");
     const ev = s.ev
-      ? `<div class="ghit save"><span class="gname">Evasión</span>${evadeDice(s.ev.dice, s.ev.bonus)}<b class="gn">${s.ev.n ? `-${s.ev.n}` : 0}</b></div>`
+      ? `<div class="ghit save"><span class="gname">${trI18n("gaslands.UI.Evasion")}</span>${evadeDice(s.ev.dice, s.ev.bonus)}<b class="gn">${s.ev.n ? `-${s.ev.n}` : 0}</b></div>`
       : "";
     const bt =
       s.stage === "evade"
         ? btn("evade", "Evadir", { who: t?.actor?.uuid, ic: "speedometer" }) +
-          btn("aplica", "Encajar los impactos", { who: t?.actor?.uuid, ic: "broken-shield" })
+          btn("aplica", trI18n("gaslands.UI.EncajarLosImpactos"), { who: t?.actor?.uuid, ic: "broken-shield" })
         : s.after.map(([act, label, who, data]) => btn(act, label, { who, data })).join("");
     return shell(
       s.label,
-      `<p class="gvs">${a ? `<b>${esc(a.name)}</b> → ` : ""}<b>${esc(t?.name ?? "?")}</b></p>${rows}${ev}${s.out?.length ? `<div class="gout">${s.out.map((x) => `<span>${x}</span>`).join("")}</div>` : s.total ? "" : `<div class="gout"><span>Ni un rasguño.</span></div>`}${bt}`,
+      `<p class="gvs">${a ? `<b>${esc(a.name)}</b> → ` : ""}<b>${esc(t?.name ?? "?")}</b></p>${rows}${ev}${s.out?.length ? `<div class="gout">${s.out.map((x) => `<span>${x}</span>`).join("")}</div>` : s.total ? "" : `<div class="gout"><span>${trI18n("gaslands.UI.NiUnRasguno")}</span></div>`}${bt}`,
       { ic: s.ic, color: a?.actor?.team?.system.color, sub: `${s.total} ${s.total === 1 ? "impacto" : "impactos"}` },
     );
   },
@@ -322,7 +323,7 @@ export class AttackApp extends Panel(HandlebarsApplicationMixin(ApplicationV2)) 
     id: "gas-attack",
     classes: ["gaslands", "gpanel"],
     tag: "div",
-    window: { title: "Paso de ataque", icon: "fa-solid fa-crosshairs", resizable: true },
+    window: { title: "gaslands.UI.PasoDeAtaque", icon: "fa-solid fa-crosshairs", resizable: true },
     position: { width: 560, height: 640 },
     actions: {
       fire: once(function () {
@@ -514,7 +515,7 @@ export class AttackApp extends Panel(HandlebarsApplicationMixin(ApplicationV2)) 
     add("board", "al-abordaje", "¡Al abordaje!", a.system.crew > 0);
     add("cover", "cubreme", "¡Cúbreme!", !P.used(a, "cover") && a.system.hazards.value > 0);
     if (a.has("fuego-rapido") && !P.used(a, "rapid", "round") && P.used(a, "lastWeapon"))
-      L.push({ key: "rapid", label: "Fuego rápido", tip: "Segundo paso de ataque solo con el último arma usada." });
+      L.push({ key: "rapid", label: trI18n("gaslands.UI.FuegoRapido"), tip: trI18n("gaslands.UI.SegundoPasoDeAtaqueSoloCon") });
     return L;
   }
   _onRender(ctx, opts) {
@@ -563,7 +564,7 @@ export class AttackApp extends Panel(HandlebarsApplicationMixin(ApplicationV2)) 
       });
     }
     if (k === "quick") {
-      const w = await this.pickWeapon("Cargador rápido: ¿qué arma?");
+      const w = await this.pickWeapon(trI18n("gaslands.UI.CargadorRapidoQueArma"));
       this.mods.quick = w;
       if (w) {
         await P.markUsed(a, "quick", "game");
@@ -571,16 +572,16 @@ export class AttackApp extends Panel(HandlebarsApplicationMixin(ApplicationV2)) 
       }
     }
     if (k === "angel") {
-      const n = await askNumber("Ángel de la muerte", { max: 3, text: "Sufre daño para sumar esos dados a un arma." }),
-        w = n ? await this.pickWeapon("¿Qué arma?") : null;
+      const n = await askNumber(trI18n("gaslands.UI.AngelDeLaMuerte"), { max: 3, text: trI18n("gaslands.UI.SufreDanoParaSumarEsosDados") }),
+        w = n ? await this.pickWeapon(trI18n("gaslands.UI.QueArma")) : null;
       this.mods.angel = w ? { w, n } : null;
       if (w) await P.damage(this.doc, n);
     }
     if (k === "eureka") {
-      this.mods.eureka = await this.pickWeapon("¡Eureka!: arma aún no usada");
+      this.mods.eureka = await this.pickWeapon(trI18n("gaslands.UI.EurekaArmaAunNoUsada"));
       if (this.mods.eureka) await P.markUsed(a, "eureka", "game");
     }
-    if (k === "bullet") this.mods.bullet = await this.pickWeapon("Tiempo bala: ¿qué arma va en torreta?");
+    if (k === "bullet") this.mods.bullet = await this.pickWeapon(trI18n("gaslands.UI.TiempoBalaQueArmaVaEn"));
     if (k === "syphon") {
       await P.markUsed(a, "syphon");
       for (const t of near("corto", (x) => x.system.hazards.value > 0)) {
@@ -596,19 +597,19 @@ export class AttackApp extends Panel(HandlebarsApplicationMixin(ApplicationV2)) 
       await P.markUsed(a, "taunt");
       const [r] = await d6(1, "derrape");
       const face = { 1: "peligro", 2: "trompo", 3: "patinazo" }[r];
-      if (!face) await notice(`${a.name}: Provocar`, "Sale un cambio: sin efecto.", { ic: "police-badge" });
+      if (!face) await notice(`${a.name}: Provocar`, trI18n("gaslands.UI.SaleUnCambioSinEfecto"), { ic: "police-badge" });
       else {
         const L = near("corto"),
           id = L.length
             ? await choose(
-                `Provocar: ${face}`,
+                trI18n("gaslands.UI.ProvocarFace", { face }),
                 L.map((t) => ({ value: t.uuid, label: t.name })),
               )
             : null;
         if (id) {
           const v = docOf(id).actor;
           await upActor(v, { "system.used.taunt": face });
-          await notice(`${a.name} provoca a ${v.name}`, `Resolverá un <b>${face}</b> en su siguiente movimiento.`, { ic: "police-badge" });
+          await notice(`${a.name} provoca a ${v.name}`, `${trI18n("gaslands.UI.ResolveraUn")} <b>${face}</b> ${trI18n("gaslands.UI.EnSuSiguienteMovimiento")}`, { ic: "police-badge" });
         }
       }
     }
@@ -616,7 +617,7 @@ export class AttackApp extends Panel(HandlebarsApplicationMixin(ApplicationV2)) 
       const L = near("doble", (x) => x.system.teamId === a.system.teamId),
         id = L.length
           ? await choose(
-              "¡Cúbreme!",
+              trI18n("gaslands.UI.Cubreme"),
               L.map((t) => ({ value: t.uuid, label: t.name })),
             )
           : null;
@@ -630,11 +631,11 @@ export class AttackApp extends Panel(HandlebarsApplicationMixin(ApplicationV2)) 
       const L = V.vehicleTokens().filter((t) => t.id !== this.doc.id && V.tokenGap(t, this.doc) <= G.CONTACT),
         id = L.length
           ? await choose(
-              "¡Al abordaje!",
+              trI18n("gaslands.UI.AlAbordaje"),
               L.map((t) => ({ value: t.uuid, label: t.name })),
             )
-          : (ui.notifications.warn("No hay vehículos en contacto."), null),
-        n = id ? await askNumber("¿Cuánta tripulación salta?", { max: a.system.crew }) : 0;
+          : (ui.notifications.warn(trI18n("gaslands.UI.NoHayVehiculosEnContacto")), null),
+        n = id ? await askNumber(trI18n("gaslands.UI.CuantaTripulacionSalta"), { max: a.system.crew }) : 0;
       if (n) {
         await upActor(a, { "system.crewLoss": a.system.crewLoss + n });
         await P.damage(docOf(id), n, { by: this.doc.uuid });
@@ -654,7 +655,7 @@ export class AttackApp extends Panel(HandlebarsApplicationMixin(ApplicationV2)) 
     const t = this.actor.team;
     if (t?.sponsorHas("todos-los-juguetes") && i.system.restricted && !t.system.toys.includes(i.system.slug)) {
       await upActor(t, { "system.toys": [...t.system.toys, i.system.slug] });
-      await P.addVotes(t, 1, `Todos los juguetes: ${i.name}`);
+      await P.addVotes(t, 1, trI18n("gaslands.UI.TodosLosJuguetesName", { name: i.name }));
     }
   }
   async fire() {
@@ -663,19 +664,19 @@ export class AttackApp extends Panel(HandlebarsApplicationMixin(ApplicationV2)) 
       by = {};
     let personal = 0,
       total = 0;
-    if (this.distracted || this.inactive || a.system.ghost) return ui.notifications.warn("Este vehículo no puede atacar ahora.");
-    if (this.spent > a.system.crew && !this.extra) return ui.notifications.warn(`Solo puede hacer ${a.system.crew} ataques.`);
+    if (this.distracted || this.inactive || a.system.ghost) return ui.notifications.warn(trI18n("gaslands.UI.EsteVehiculoNoPuedeAtacarAhora"));
+    if (this.spent > a.system.crew && !this.extra) return ui.notifications.warn(trI18n("gaslands.UI.SoloPuedeHacerCrewAtaques", { crew: a.system.crew }));
     await P.setStep(2);
     const rows = this.rows.filter((r) => r.on && r.target && !r.item.system.area && r.item.system.kind !== "descarga");
-    if (!rows.length) return ui.notifications.warn("Marca al menos un arma con objetivo.");
+    if (!rows.length) return ui.notifications.warn(trI18n("gaslands.UI.MarcaAlMenosUnArmaCon"));
     if (a.system.jammed && rows.some((r) => r.item.system.traits.includes("municion")))
-      return ui.notifications.warn("Bloqueador magnético: no puede gastar munición en esta activación.");
+      return ui.notifications.warn(trI18n("gaslands.UI.BloqueadorMagneticoNoPuedeGastarMunicion"));
     for (const r of rows) {
       const i = r.item,
         s = i.system,
         shot = r.shots.find((x) => x.uuid === r.target);
       if (!i.canFire) {
-        ui.notifications.warn(`${i.name}: sin munición.`);
+        ui.notifications.warn(trI18n("gaslands.UI.NameSinMunicion", { name: i.name }));
         continue;
       }
       const full = a.has("carga-completa") && s.ammo.value >= 3,
@@ -685,8 +686,8 @@ export class AttackApp extends Panel(HandlebarsApplicationMixin(ApplicationV2)) 
       if (s.slug === "bloqueador-magnetico") {
         await upActor(docOf(r.target).actor, { "system.jammed": true });
         await notice(
-          `${a.name}: bloqueador magnético`,
-          `${esc(docOf(r.target).name)} no puede gastar munición en su siguiente activación.`,
+          trI18n("gaslands.UI.NameBloqueadorMagnetico", { name: a.name }),
+          trI18n("gaslands.UI.NameNoPuedeGastarMunicionEn", { name: esc(docOf(r.target).name) }),
           { ic: "magnet", color: a.team?.system.color },
         );
         await this.toy(i);
@@ -724,7 +725,7 @@ export class AttackApp extends Panel(HandlebarsApplicationMixin(ApplicationV2)) 
       }
       if (s.slug === "ajg") this.recoil = true;
       if (s.slug === "canon-125" && a.system.category !== "tanque" && !a.system.traits.includes("invulnerable"))
-        await P.addHazards(a, 2, { why: "Cañón de 125 mm" });
+        await P.addHazards(a, 2, { why: trI18n("gaslands.UI.CanonDe125Mm") });
       await upActor(a, { "system.used.act.lastWeapon": i.id });
       await this.toy(i);
     }
@@ -743,22 +744,22 @@ export class AttackApp extends Panel(HandlebarsApplicationMixin(ApplicationV2)) 
       const p = V.poseOf(doc),
         q = V.poseOf(me),
         rear = Math.abs(G.norm(G.angleTo([p.x, p.y], [q.x, q.y]) - p.a)) > 135;
-      total += (await postAttack({ attacker: me, target: doc, label: "Ataque", groups: merged, rear, ranged: true })).total;
+      total += (await postAttack({ attacker: me, target: doc, label: trI18n("gaslands.UI.Ataque"), groups: merged, rear, ranged: true })).total;
       await S.openShots(
         doc,
         merged.reduce((n, g) => n + g.open, 0),
       );
     }
-    if (total >= 6 && a.sponsorHas("masacre-televisada")) await P.addVotes(a.team, 1, "Masacre televisada");
+    if (total >= 6 && a.sponsorHas("masacre-televisada")) await P.addVotes(a.team, 1, trI18n("gaslands.UI.MasacreTelevisada"));
     if (this.recoil) {
       await P.forcedMove(me, "media", { back: true });
       await upActor(a, { "system.gear.value": 1 });
-      await P.addHazards(a, 3, { why: "Retroceso del AJG" });
+      await P.addHazards(a, 3, { why: trI18n("gaslands.UI.RetrocesoDelAjg") });
     }
     await this.crewBack();
     this.close();
     if (a.has("fuego-rapido") && !P.used(a, "rapid", "round"))
-      ui.notifications.info("Fuego rápido disponible: vuelve a abrir el panel de ataque.");
+      ui.notifications.info(trI18n("gaslands.UI.FuegoRapidoDisponibleVuelveAAbrir"));
   }
   async crewBack() {
     const a = this.actor,
@@ -791,11 +792,11 @@ export class AttackApp extends Panel(HandlebarsApplicationMixin(ApplicationV2)) 
       i = r.item,
       s = i.system,
       name = i.name;
-    if (this.distracted || a.system.ghost || this.inactive) return ui.notifications.warn("Este vehículo no puede atacar ahora.");
-    if (!i.canFire) return ui.notifications.warn(`${name}: sin munición.`);
-    if (a.system.jammed && s.traits.includes("municion")) return ui.notifications.warn("Bloqueador magnético activo.");
+    if (this.distracted || a.system.ghost || this.inactive) return ui.notifications.warn(trI18n("gaslands.UI.EsteVehiculoNoPuedeAtacarAhora"));
+    if (!i.canFire) return ui.notifications.warn(trI18n("gaslands.UI.NameSinMunicion", { name }));
+    if (a.system.jammed && s.traits.includes("municion")) return ui.notifications.warn(trI18n("gaslands.UI.BloqueadorMagneticoActivo"));
     if (s.kind === "descarga" && P.used(a, "dropped") && !a.has("bombas-fuera") && !a.has("maletero"))
-      return ui.notifications.warn("Solo una arma de descarga por paso de ataque.");
+      return ui.notifications.warn(trI18n("gaslands.UI.SoloUnaArmaDeDescargaPor"));
     const all = V.within(me, s.range === "corto" ? "corto" : "medio", (x) => !x.system.ghost);
     if (s.slug === "bateria-de-amplificadores")
       for (const t of all)
@@ -812,13 +813,13 @@ export class AttackApp extends Panel(HandlebarsApplicationMixin(ApplicationV2)) 
         const g = Math.min(6, t.actor.system.gear.value + 2),
           [d] = await d6(1),
           flip = d < g;
-        await notice(`${t.name}: martilleador`, `${d} contra ${GEARS[g]}: ${flip ? "<b>¡vuelca!</b>" : "aguanta."}`, {
+        await notice(`${t.name}: martilleador`, `${d} contra ${GEARS[g]}: ${flip ? `<b>${trI18n("gaslands.UI.Vuelca")}</b>` : "aguanta."}`, {
           ic: "sonic-boom",
           color: t.actor.team?.system.color,
         });
         if (flip) {
           if (t.actor.has("articulado"))
-            await postAttack({ attacker: null, target: t, label: "Crujido", groups: [{ name: "Efecto tijera", n: 4 }], noEvade: true });
+            await postAttack({ attacker: null, target: t, label: trI18n("gaslands.UI.Crujido"), groups: [{ name: trI18n("gaslands.UI.EfectoTijera"), n: 4 }], noEvade: true });
           else {
             await P.forcedMove(t, "media", { ignore: true });
             if (!t.actor.has("jaula-de-seguridad")) await P.damage(t, 2, { by: me.uuid });
@@ -849,7 +850,7 @@ export class AttackApp extends Panel(HandlebarsApplicationMixin(ApplicationV2)) 
         home = V.boxOf(base);
       const q = await V.pickPose({
         start: { x: p.x, y: p.y, a: p.a },
-        hint: "Coloca la pieza a alcance corto. Rueda para girar.",
+        hint: trI18n("gaslands.UI.ColocaLaPiezaAAlcanceCorto"),
         valid: (x) => G.gap(home, G.box(x, z.l, z.w)) <= G.RANGE_MM.corto && !G.overlap(home, G.box(x, z.l, z.w)),
         draw: (x, ok) => [
           { poly: V.ring(p, l, w, G.RANGE_MM.corto), color: "#f2b705", alpha: 0.06 },
@@ -867,7 +868,7 @@ export class AttackApp extends Panel(HandlebarsApplicationMixin(ApplicationV2)) 
       const home = V.boxOf(base),
         q = await V.pickPose({
           start: { ...p },
-          hint: "Coloca la plantilla a alcance medio como máximo.",
+          hint: trI18n("gaslands.UI.ColocaLaPlantillaAAlcanceMedio"),
           valid: (x) => G.gap(home, G.toWorld(shape, x)) <= G.RANGE_MM.medio,
           draw: (x, ok) => [{ poly: G.toWorld(shape, x), color: ok ? "#7ab51d" : "#c4261d", alpha: 0.45 }],
         });
@@ -892,7 +893,7 @@ export class AttackApp extends Panel(HandlebarsApplicationMixin(ApplicationV2)) 
       const start = center(opts[Math.floor(opts.length / 2)]),
         q = await V.pickPose({
           start: { x: start[0], y: start[1], a: 0 },
-          hint: "Mueve el ratón para elegir el punto del borde y haz clic.",
+          hint: trI18n("gaslands.UI.MueveElRatonParaElegirEl"),
           who: a,
           draw: (x) => [{ poly: near(x), color: "#f2b705", alpha: 0.45 }],
         });
@@ -908,8 +909,8 @@ export class AttackApp extends Panel(HandlebarsApplicationMixin(ApplicationV2)) 
       p = V.poseOf(me),
       { w, l } = V.sizeOf(me),
       mode = await choose("Lanzachatarra", [
-        { value: "cata", label: "Catapulta" },
-        { value: "volq", label: "Volquete (descarga trasera)" },
+        { value: "cata", label: trI18n("gaslands.UI.Catapulta") },
+        { value: "volq", label: trI18n("gaslands.UI.VolqueteDescargaTrasera") },
       ]);
     if (!mode) return false;
     const put = (x, y, ang) => spawnWreck({ x, y, a: ang });
@@ -920,7 +921,7 @@ export class AttackApp extends Panel(HandlebarsApplicationMixin(ApplicationV2)) 
     }
     const q = await V.pickPose({
       start: { x: p.x, y: p.y, a: p.a },
-      hint: "Marca el punto de caída a alcance doble.",
+      hint: trI18n("gaslands.UI.MarcaElPuntoDeCaidaA"),
       valid: (x) => {
         const c = G.circle([x.x, x.y], 10);
         return G.findShot({ pose: p, l, w, facing: r.facing, range: "doble", target: c, indirect: true }).ok;
@@ -933,7 +934,7 @@ export class AttackApp extends Panel(HandlebarsApplicationMixin(ApplicationV2)) 
       left = P.leftOf(a.team);
     await notice(
       `${a.name}: lanzachatarra`,
-      `${face}. ${d >= 4 ? "La chatarra cae en el punto marcado." : `${esc(left?.name ?? "El jugador de la izquierda")} coloca la chatarra ${d === 1 ? "en contacto con el atacante" : "a alcance corto del punto"} (arrastra la ficha).`}`,
+      `${face}. ${d >= 4 ? trI18n("gaslands.UI.LaChatarraCaeEnElPunto") : trI18n("gaslands.UI.PColocaLaChatarraP2Arrastra", { p: esc(left?.name ?? trI18n("gaslands.UI.ElJugadorDeLaIzquierda")), p2: d === 1 ? trI18n("gaslands.UI.EnContactoConElAtacante") : trI18n("gaslands.UI.AAlcanceCortoDelPunto") })}`,
       { ic: "catapult", color: a.team?.system.color },
     );
     await put(q.x, q.y, q.a);
@@ -943,7 +944,7 @@ export class AttackApp extends Panel(HandlebarsApplicationMixin(ApplicationV2)) 
 const folder = async () =>
   game.folders.find((f) => f.type === "Actor" && f.flags?.[ID]?.props) ??
   (game.user.isGM
-    ? await Folder.implementation.create({ name: "Gaslands: escenografía", type: "Actor", flags: { [ID]: { props: true } } })
+    ? await Folder.implementation.create({ name: trI18n("gaslands.UI.GaslandsEscenografia"), type: "Actor", flags: { [ID]: { props: true } } })
     : null);
 /** Coloca una pieza de escenografía creando su actor base la primera vez. */
 export async function spawnProp(kind, pose, { teamId = "", overrides = {}, flags = {} } = {}) {
@@ -985,7 +986,7 @@ export async function spawnWreck(pose) {
     const t = u?.[0] ? await fromUuid(u[0]) : null;
     if (t && game.user.isGM)
       await t.update({
-        name: "Chatarra",
+        name: trI18n("gaslands.UI.Chatarra"),
         width: 3,
         height: 6,
         ...V.docFrom({ width: 3, height: 6 }, pose),
@@ -998,7 +999,7 @@ export async function spawnWreck(pose) {
 async function deployPiece(kind, pose, team) {
   if (kind === "centinela") return spawnProp("centinela", pose, { teamId: team?.id ?? "" });
   const data = {
-    name: "Sonda explosiva",
+    name: trI18n("gaslands.UI.SondaExplosiva"),
     type: "vehicle",
     img: `systems/${ID}/assets/retratos/sonda.webp`,
     prototypeToken: { texture: { src: `systems/${ID}/assets/tokens/sonda.webp` } },
@@ -1011,7 +1012,7 @@ async function deployPiece(kind, pose, team) {
       size: { w: 10, l: 20 },
       traits: ["sonda"],
       teamId: "",
-      notes: "<p>Sonda por control remoto (p. 78).</p>",
+      notes: `<p>${trI18n("gaslands.UI.SondaPorControlRemotoP78")}</p>`,
     },
   };
   const u = await asGM("vehicle", { data, teamId: team?.id ?? "", userId: game.user.id }),

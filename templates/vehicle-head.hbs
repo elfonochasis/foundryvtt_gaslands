@@ -1,41 +1,41 @@
 <div class="gfixed">
 <header class="vcard">
   <div class="cuadro"><i class="pintura" aria-hidden="true"></i>
-    <div class="parasol" style="--t:{{nameSize}}"><input name="name" value="{{a.name}}" aria-label="Nombre" {{gdis editable}}><span class="weight {{#if weightOdd}}odd{{/if}}">Peso {{weight}}</span></div>
+    <div class="parasol" style="--t:{{nameSize}}"><input name="name" value="{{a.name}}" aria-label="{{localize "gaslands.UI.Nombre"}}" {{gdis editable}}><span class="weight {{#if weightOdd}}odd{{/if}}">{{localize "gaslands.UI.PesoWeight" weight=weight}}</span></div>
     <div class="pegatinas">
-      <select data-category aria-label="Categoría" {{gdis editable}}>{{#each cats}}<option value="{{slug}}" {{gsel sel}}>{{name}}</option>{{/each}}</select>
-      {{#if team}}<button type="button" class="plain crew" data-action="team">{{team.name}}</button>{{else}}<span class="crew none">Sin escudería</span>{{/if}}
-      <label class="driver">Piloto <input name="system.driver" value="{{s.driver}}" placeholder="Nombre artístico" {{gdis editable}}></label>
+      <select data-category aria-label="{{localize "gaslands.UI.Categoria"}}" {{gdis editable}}>{{#each cats}}<option value="{{slug}}" {{gsel sel}}>{{name}}</option>{{/each}}</select>
+      {{#if team}}<button type="button" class="plain crew" data-action="team">{{team.name}}</button>{{else}}<span class="crew none">{{localize "gaslands.UI.SinEscuderia"}}</span>{{/if}}
+      <label class="driver">{{localize "gaslands.UI.Piloto"}} <input name="system.driver" value="{{s.driver}}" placeholder="{{localize "gaslands.UI.NombreArtistico"}}" {{gdis editable}}></label>
     </div>
-    <button type="button" class="plain retrovisor" data-action="img" data-tooltip="Cambiar el retrato" aria-label="Cambiar el retrato"><img src="{{a.img}}" alt=""></button>
-    <span class="testigo pista {{#if now}}on{{/if}}" role="img" data-tooltip="{{#if now}}En plena activación{{else}}No es su activación{{/if}}" aria-label="{{#if now}}En plena activación{{else}}No es su activación{{/if}}"></span>
-    <span class="testigo fuego {{#if s.onFire}}on{{/if}}" role="img" data-tooltip="{{#if s.onFire}}En llamas{{else}}Sin fuego{{/if}}" aria-label="{{#if s.onFire}}En llamas{{else}}Sin fuego{{/if}}"></span>
-    <section class="esfera hull{{#if hull.hot}} hot{{/if}}" style="--aguja:{{hull.at}}deg;--de:{{hull.from}}deg;--r0:{{hull.r0}}deg;--r1:{{hull.r1}}deg" aria-label="Carrocería">
+    <button type="button" class="plain retrovisor" data-action="img" data-tooltip="{{localize "gaslands.UI.CambiarElRetrato"}}" aria-label="{{localize "gaslands.UI.CambiarElRetrato"}}"><img src="{{a.img}}" alt=""></button>
+    <span class="testigo pista {{#if now}}on{{/if}}" role="img" data-tooltip="{{#if now}}{{localize "gaslands.UI.EnPlenaActivacion"}}{{else}}{{localize "gaslands.UI.NoEsSuActivacion"}}{{/if}}" aria-label="{{#if now}}{{localize "gaslands.UI.EnPlenaActivacion"}}{{else}}{{localize "gaslands.UI.NoEsSuActivacion"}}{{/if}}"></span>
+    <span class="testigo fuego {{#if s.onFire}}on{{/if}}" role="img" data-tooltip="{{#if s.onFire}}{{localize "gaslands.UI.EnLlamas"}}{{else}}{{localize "gaslands.UI.SinFuego"}}{{/if}}" aria-label="{{#if s.onFire}}{{localize "gaslands.UI.EnLlamas"}}{{else}}{{localize "gaslands.UI.SinFuego"}}{{/if}}"></span>
+    <section class="esfera hull{{#if hull.hot}} hot{{/if}}" style="--aguja:{{hull.at}}deg;--de:{{hull.from}}deg;--r0:{{hull.r0}}deg;--r1:{{hull.r1}}deg" aria-label="{{localize "gaslands.UI.Carroceria2"}}">
       <i class="zona"></i>{{#each hull.marks}}<i class="raya{{#if big}} g{{/if}}" style="--a:{{a}}deg"></i>{{/each}}
       <i class="aguja"></i>
-      {{#each hull.nums}}{{#if off}}<span class="num{{#if n}} off{{/if}}" style="--a:{{a}}deg">{{n}}</span>{{else}}<button type="button" class="plain num{{#if on}} on{{/if}}" aria-pressed="{{#if on}}true{{else}}false{{/if}}" data-action="hull" data-n="{{n}}" style="--a:{{a}}deg" aria-label="PC {{n}}">{{n}}</button>{{/if}}{{/each}}
-      <h4>Carrocería</h4><button type="button" class="pomo menos" id="{{a.id}}-hull-menos" data-action="hull" data-n="{{hull.less}}" aria-label="Bajar carrocería" {{gdis hull.canLess}}>−</button><output>{{hull.value}}</output><button type="button" class="pomo mas" id="{{a.id}}-hull-mas" data-action="hull" data-n="{{hull.more}}" aria-label="Subir carrocería" {{gdis hull.canMore}}>+</button>
+      {{#each hull.nums}}{{#if off}}<span class="num{{#if n}} off{{/if}}" style="--a:{{a}}deg">{{n}}</span>{{else}}<button type="button" class="plain num{{#if on}} on{{/if}}" aria-pressed="{{#if on}}true{{else}}false{{/if}}" data-action="hull" data-n="{{n}}" style="--a:{{a}}deg" aria-label="{{localize "gaslands.UI.PcN" n=n}}">{{n}}</button>{{/if}}{{/each}}
+      <h4>{{localize "gaslands.UI.Carroceria2"}}</h4><button type="button" class="pomo menos" id="{{a.id}}-hull-menos" data-action="hull" data-n="{{hull.less}}" aria-label="{{localize "gaslands.UI.BajarCarroceria"}}" {{gdis hull.canLess}}>−</button><output>{{hull.value}}</output><button type="button" class="pomo mas" id="{{a.id}}-hull-mas" data-action="hull" data-n="{{hull.more}}" aria-label="{{localize "gaslands.UI.SubirCarroceria"}}" {{gdis hull.canMore}}>+</button>
     </section>
-    <section class="esfera gear{{#if gear.hot}} hot{{/if}}" style="--aguja:{{gear.at}}deg;--de:{{gear.from}}deg;--r0:{{gear.r0}}deg;--r1:{{gear.r1}}deg" aria-label="Marcha">
+    <section class="esfera gear{{#if gear.hot}} hot{{/if}}" style="--aguja:{{gear.at}}deg;--de:{{gear.from}}deg;--r0:{{gear.r0}}deg;--r1:{{gear.r1}}deg" aria-label="{{localize "gaslands.UI.Marcha2"}}">
       <i class="zona"></i>{{#each gear.marks}}<i class="raya{{#if big}} g{{/if}}" style="--a:{{a}}deg"></i>{{/each}}
       <i class="aguja"></i>
-      {{#each gear.nums}}{{#if off}}<span class="num{{#if n}} off{{/if}}" style="--a:{{a}}deg">{{n}}</span>{{else}}<button type="button" class="plain num{{#if on}} on{{/if}}" aria-pressed="{{#if on}}true{{else}}false{{/if}}" data-action="gear" data-n="{{n}}" style="--a:{{a}}deg" aria-label="Marcha {{n}}">{{n}}</button>{{/if}}{{/each}}
-      <h4>Marcha</h4><button type="button" class="pomo menos" id="{{a.id}}-gear-menos" data-action="gear" data-n="{{gear.less}}" aria-label="Bajar marcha" {{gdis gear.canLess}}>−</button><output>{{gear.value}}</output><button type="button" class="pomo mas" id="{{a.id}}-gear-mas" data-action="gear" data-n="{{gear.more}}" aria-label="Subir marcha" {{gdis gear.canMore}}>+</button>
+      {{#each gear.nums}}{{#if off}}<span class="num{{#if n}} off{{/if}}" style="--a:{{a}}deg">{{n}}</span>{{else}}<button type="button" class="plain num{{#if on}} on{{/if}}" aria-pressed="{{#if on}}true{{else}}false{{/if}}" data-action="gear" data-n="{{n}}" style="--a:{{a}}deg" aria-label="{{localize "gaslands.UI.MarchaN" n=n}}">{{n}}</button>{{/if}}{{/each}}
+      <h4>{{localize "gaslands.UI.Marcha2"}}</h4><button type="button" class="pomo menos" id="{{a.id}}-gear-menos" data-action="gear" data-n="{{gear.less}}" aria-label="{{localize "gaslands.UI.BajarMarcha"}}" {{gdis gear.canLess}}>−</button><output>{{gear.value}}</output><button type="button" class="pomo mas" id="{{a.id}}-gear-mas" data-action="gear" data-n="{{gear.more}}" aria-label="{{localize "gaslands.UI.SubirMarcha"}}" {{gdis gear.canMore}}>+</button>
     </section>
-    <section class="esfera haz{{#if haz.hot}} hot{{/if}}" style="--aguja:{{haz.at}}deg;--de:{{haz.from}}deg;--r0:{{haz.r0}}deg;--r1:{{haz.r1}}deg" aria-label="Peligro">
+    <section class="esfera haz{{#if haz.hot}} hot{{/if}}" style="--aguja:{{haz.at}}deg;--de:{{haz.from}}deg;--r0:{{haz.r0}}deg;--r1:{{haz.r1}}deg" aria-label="{{localize "gaslands.UI.Peligro"}}">
       <i class="zona"></i>{{#each haz.marks}}<i class="raya{{#if big}} g{{/if}}" style="--a:{{a}}deg"></i>{{/each}}
       <i class="aguja"></i>
-      {{#each haz.nums}}{{#if off}}<span class="num{{#if n}} off{{/if}}" style="--a:{{a}}deg">{{n}}</span>{{else}}<button type="button" class="plain num{{#if on}} on{{/if}}" aria-pressed="{{#if on}}true{{else}}false{{/if}}" data-action="hazard" data-n="{{n}}" style="--a:{{a}}deg" aria-label="Peligro {{n}}">{{n}}</button>{{/if}}{{/each}}
-      <h4>Peligro</h4><button type="button" class="pomo menos" id="{{a.id}}-haz-menos" data-action="hazard" data-n="{{haz.less}}" aria-label="Bajar peligro" {{gdis haz.canLess}}>−</button><output>{{haz.value}}</output><button type="button" class="pomo mas" id="{{a.id}}-haz-mas" data-action="hazard" data-n="{{haz.more}}" aria-label="Subir peligro" {{gdis haz.canMore}}>+</button>
+      {{#each haz.nums}}{{#if off}}<span class="num{{#if n}} off{{/if}}" style="--a:{{a}}deg">{{n}}</span>{{else}}<button type="button" class="plain num{{#if on}} on{{/if}}" aria-pressed="{{#if on}}true{{else}}false{{/if}}" data-action="hazard" data-n="{{n}}" style="--a:{{a}}deg" aria-label="{{localize "gaslands.UI.PeligroN" n=n}}">{{n}}</button>{{/if}}{{/each}}
+      <h4>{{localize "gaslands.UI.Peligro"}}</h4><button type="button" class="pomo menos" id="{{a.id}}-haz-menos" data-action="hazard" data-n="{{haz.less}}" aria-label="{{localize "gaslands.UI.BajarPeligro"}}" {{gdis haz.canLess}}>−</button><output>{{haz.value}}</output><button type="button" class="pomo mas" id="{{a.id}}-haz-mas" data-action="hazard" data-n="{{haz.more}}" aria-label="{{localize "gaslands.UI.SubirPeligro"}}" {{gdis haz.canMore}}>+</button>
     </section>
-    <div class="vstat"><span>Maniobra <b>{{s.handling}}</b></span><span>Tripulación <b>{{crew}}{{#unless (eq crew crewMax)}}/{{crewMax}}{{/unless}}</b></span><span class="{{#if build.issues.length}}bad{{/if}}" data-tooltip="Coste total del vehículo">Bidones <b>{{build.total}}</b></span></div>
+    <div class="vstat"><span>{{localize "gaslands.UI.Maniobra2"}} <b>{{s.handling}}</b></span><span>{{localize "gaslands.UI.Tripulacion3"}} <b>{{crew}}{{#unless (eq crew crewMax)}}/{{crewMax}}{{/unless}}</b></span><span class="{{#if build.issues.length}}bad{{/if}}" data-tooltip="{{localize "gaslands.UI.CosteTotalDelVehiculo"}}">{{localize "gaslands.UI.Bidones2"}} <b>{{build.total}}</b></span></div>
     {{#if dead}}<div class="stamp">{{status}}</div>{{/if}}
   </div>
 </header>
 <nav class="gtabs">
-  <button type="button" data-action="gtab" data-tab="combate" class="{{#if (eq tab 'combate')}}on{{/if}}">Combate</button>
-  <button type="button" data-action="gtab" data-tab="taller" class="{{#if (eq tab 'taller')}}on{{/if}}">Taller{{#if build.issues.length}} <em>{{build.issues.length}}</em>{{/if}}</button>
-  <button type="button" data-action="gtab" data-tab="reglas" class="{{#if (eq tab 'reglas')}}on{{/if}}">Reglas</button>
-  <button type="button" data-action="gtab" data-tab="historial" class="{{#if (eq tab 'historial')}}on{{/if}}">Historial</button>
+  <button type="button" data-action="gtab" data-tab="combate" class="{{#if (eq tab 'combate')}}on{{/if}}">{{localize "gaslands.UI.Combate"}}</button>
+  <button type="button" data-action="gtab" data-tab="taller" class="{{#if (eq tab 'taller')}}on{{/if}}">{{localize "gaslands.UI.Taller"}}{{#if build.issues.length}} <em>{{build.issues.length}}</em>{{/if}}</button>
+  <button type="button" data-action="gtab" data-tab="reglas" class="{{#if (eq tab 'reglas')}}on{{/if}}">{{localize "gaslands.UI.Reglas"}}</button>
+  <button type="button" data-action="gtab" data-tab="historial" class="{{#if (eq tab 'historial')}}on{{/if}}">{{localize "gaslands.UI.Historial"}}</button>
 </nav>
 </div>

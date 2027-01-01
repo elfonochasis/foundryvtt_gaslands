@@ -11,6 +11,7 @@ import { postAttack, spawnProp } from "./attack.mjs";
 import { postCollision } from "./collision.mjs";
 import * as S from "./scenario.mjs";
 import { crossed } from "./plan.mjs";
+import { t as trI18n } from "./i18n.mjs";
 
 export const race = () => setting("race");
 export const tokenFor = (a) => (canvas.ready ? (canvas.scene.tokens.find((t) => t.actor?.id === a.id && !V.isTrailer(t)) ?? null) : null);
@@ -37,7 +38,7 @@ export async function addVotes(team, n, why, { force = false } = {}) {
   if (car) V.floatText(car, `${n > 0 ? "+" : ""}${n} ${Math.abs(n) === 1 ? "voto" : "votos"}`, "#5cc8ff");
   await notice(
     `${team.name}: ${n > 0 ? "+" : ""}${n} ${Math.abs(n) === 1 ? "voto" : "votos"}`,
-    `${esc(why)}${vp ? ` · también +${n} PV (lleva ${team.system.vp})` : ""}`,
+    `${esc(why)}${vp ? trI18n("gaslands.UI.TambienNPvLlevaVp", { n, vp: team.system.vp }) : ""}`,
     { ic: n > 0 ? "thumb-up" : "tv", color: team.system.color },
   );
   if (vp) await S.check();
@@ -95,7 +96,7 @@ export async function damage(doc, n, { fire = 0, collision = false, by = null, r
   if (fire > 0 && !s.onFire) u["system.onFire"] = true;
   await upActor(a, u);
   V.floatText(V.cabOf(doc), `-${total} PC`, "#ff5b2e");
-  if (u["system.onFire"]) V.floatText(V.cabOf(doc), "¡EN LLAMAS!", "#e2571e");
+  if (u["system.onFire"]) V.floatText(V.cabOf(doc), trI18n("gaslands.UI.EnLlamas2"), "#e2571e");
   await S.onDamage(V.cabOf(doc), total, { by });
   if (v > 0 && a.has("contraataque") && s.used?.counter !== stepKey()) {
     await upActor(a, { "system.used.counter": stepKey() });
@@ -103,8 +104,8 @@ export async function damage(doc, n, { fire = 0, collision = false, by = null, r
   }
   if (!v && a.tough) {
     await notice(
-      `${a.name}: resistencia increíble`,
-      "Está a 0 PC, pero no queda siniestrado mientras conserve alguna mejora especial (p. 168).",
+      trI18n("gaslands.UI.NameResistenciaIncreible", { name: a.name }),
+      trI18n("gaslands.UI.EstaA0PcPeroNo"),
       { ic: "armor-upgrade" },
     );
     return total;
@@ -117,8 +118,8 @@ async function destroyProp(doc, by) {
   const a = doc.actor,
     s = a.system;
   await notice(`${doc.name}: destruido`, "", { ic: "bright-explosion" });
-  if (s.explodes || s.volatile) await blast(doc, s.weight, "Explosión");
-  if (s.kind === "lanzacohetes" && by) await addVotes(docOf(by)?.actor?.team, 2, "Espectáculo de fuegos artificiales");
+  if (s.explodes || s.volatile) await blast(doc, s.weight, trI18n("gaslands.UI.Explosion"));
+  if (s.kind === "lanzacohetes" && by) await addVotes(docOf(by)?.actor?.team, 2, trI18n("gaslands.UI.EspectaculoDeFuegosArtificiales"));
   await asGM("removeToken", { uuid: doc.uuid });
 }
 /** Explosión: ataque con Onda expansiva contra todo vehículo a alcance medio (pp. 44 y 87). */
@@ -189,7 +190,7 @@ const wreckActions = {
     const r = await forcedMove(doc, "corta");
     s.step = 2;
     s.wait = r.hits.length > 0 || !setting("autoWreck"); // le toca a alguien pulsar
-    s.log.push(r.hits.length ? "Derrapa y choca: resuelve antes esa colisión." : "Derrapa hasta frenar.");
+    s.log.push(r.hits.length ? trI18n("gaslands.UI.DerrapaYChocaResuelveAntesEsa") : trI18n("gaslands.UI.DerrapaHastaFrenar"));
     s.collision ||= r.hits.length > 0;
     await patch(m, s);
     if (!r.hits.length && setting("autoWreck")) await wreckActions.explota(m, s);
@@ -210,8 +211,8 @@ const wreckActions = {
     if (bonus) w = Math.min(3, w + 1);
     s.log.push(
       auto
-        ? "Explota automáticamente."
-        : `¿Explota? ${r} + ${ammo} de munición${bonus ? " + 1" : ""} = <b>${total}</b>: ${boom ? "¡BOOM!" : "se queda en chatarra."}`,
+        ? trI18n("gaslands.UI.ExplotaAutomaticamente")
+        : `${trI18n("gaslands.UI.ExplotaRAmmoDeMunicionP", { r, ammo, p: bonus ? " + 1" : "" })} <b>${total}</b>: ${boom ? trI18n("gaslands.UI.Boom") : trI18n("gaslands.UI.SeQuedaEnChatarra")}`,
     );
     s.boom = boom;
     await upActor(a, {
@@ -226,7 +227,7 @@ const wreckActions = {
     if (boom) await S.event("explosion", doc);
     await wreckVotes(doc, { boom, w, by: s.by });
     if (boom) {
-      await blast(doc, w, "Explosión");
+      await blast(doc, w, trI18n("gaslands.UI.Explosion"));
       if (a.sponsorHas("fuegos-artificiales"))
         for (const i of a.items) if (i.system.ammo?.value) await upItem(i, { "system.ammo.value": 0 });
     }
@@ -237,10 +238,10 @@ export async function wreckVotes(doc, { boom = false, w = 2, by = null } = {}) {
   const a = doc.actor,
     t = a.team;
   await addVotes(t, 1, `${a.name} queda siniestrado`);
-  if (boom && a.sponsorHas("fuegos-artificiales") && w > 1) await addVotes(t, w === 3 ? 2 : 1, "Fuegos artificiales");
-  if (a.system.favourite) await addVotes(t, -3, "Favorito de los telespectadores");
+  if (boom && a.sponsorHas("fuegos-artificiales") && w > 1) await addVotes(t, w === 3 ? 2 : 1, trI18n("gaslands.UI.FuegosArtificiales"));
+  if (a.system.favourite) await addVotes(t, -3, trI18n("gaslands.UI.FavoritoDeLosTelespectadores"));
   for (const o of teams()) {
-    if (o.system.bandit === a.id && o.sponsorHas("justicia-acerada")) await addVotes(o, 4, `Justicia acerada: ${a.name} siniestrado`);
+    if (o.system.bandit === a.id && o.sponsorHas("justicia-acerada")) await addVotes(o, 4, trI18n("gaslands.UI.JusticiaAceradaNameSiniestrado", { name: a.name }));
   }
   for (const x of V.vehicleTokens())
     if (x.actor.sponsorHas("unete-a-nosotros") && x.actor.id !== a.id && V.tokenGap(x, doc) <= G.CONTACT)
@@ -270,33 +271,33 @@ registerCard("siniestro", {
     const d = docOf(s.t),
       a = d?.actor;
     return shell(
-      `¡${a?.name ?? s.name ?? "Vehículo"} siniestrado!`,
-      `<ol class="gsteps">${s.log.map((x) => `<li>${x}</li>`).join("")}</ol>${s.step === 1 ? btn("derrapa", "Derrapa hasta frenar", { who: a?.uuid, ic: "tire-tracks" }) : s.step === 2 ? btn("explota", "Reinicio y ¿explota?", { who: a?.uuid, ic: "bright-explosion" }) : ""}`,
-      { ic: "skull-crossed-bones", color: a?.team?.system.color, sub: "Siniestro (p. 43)" },
+      trI18n("gaslands.UI.PSiniestrado", { p: a?.name ?? s.name ?? trI18n("gaslands.UI.Vehiculo") }),
+      `<ol class="gsteps">${s.log.map((x) => `<li>${x}</li>`).join("")}</ol>${s.step === 1 ? btn("derrapa", trI18n("gaslands.UI.DerrapaHastaFrenar2"), { who: a?.uuid, ic: "tire-tracks" }) : s.step === 2 ? btn("explota", trI18n("gaslands.UI.ReinicioYExplota"), { who: a?.uuid, ic: "bright-explosion" }) : ""}`,
+      { ic: "skull-crossed-bones", color: a?.team?.system.color, sub: trI18n("gaslands.UI.SiniestroP43") },
     );
   },
 });
 registerCard("unete", {
   render: (s) =>
     shell(
-      "¡Únete a nosotros o te pasamos por la quilla!",
+      trI18n("gaslands.UI.UneteANosotrosOTePasamos"),
       s.done
         ? `<p>${s.done}</p>`
-        : `<p>${esc(s.victim)} cae junto a tu vehículo. Elige:</p>${btn("crew", "+1 Tripulación temporal", { who: docOf(s.t)?.actor?.uuid, ic: "character" })}${btn("votes", "2 votos", { who: docOf(s.t)?.actor?.uuid, ic: "thumb-up" })}`,
+        : `<p>${trI18n("gaslands.UI.VictimCaeJuntoATuVehiculo", { victim: esc(s.victim) })}</p>${btn("crew", trI18n("gaslands.UI.N1TripulacionTemporal"), { who: docOf(s.t)?.actor?.uuid, ic: "character" })}${btn("votes", "2 votos", { who: docOf(s.t)?.actor?.uuid, ic: "thumb-up" })}`,
       { ic: "pirate-skull" },
     ),
   actions: {
     crew: async (m, s) => {
       const a = docOf(s.t).actor;
       await upActor(a, { "system.crewExtra": a.system.crewExtra + 1 });
-      s.done = `${esc(a.name)}: +1 Tripulación.`;
+      s.done = trI18n("gaslands.UI.Name1Tripulacion", { name: esc(a.name) });
       await patch(m, s);
     },
     votes: async (m, s) => {
       const a = docOf(s.t).actor;
       s.done = "+2 votos.";
       await patch(m, s);
-      await addVotes(a.team, 2, "¡Únete a nosotros!");
+      await addVotes(a.team, 2, trI18n("gaslands.UI.UneteANosotros"));
     },
   },
 });
@@ -329,15 +330,15 @@ const controlActions = {
     if (a.has("martillo-matadero"))
       gear =
         (await choose(
-          "Martillo de matadero",
+          trI18n("gaslands.UI.MartilloDeMatadero"),
           Array.from({ length: a.system.gear.max }, (_, i) => ({ value: i + 1, label: GEARS[i + 1] })),
-          { text: "¿Qué marcha cuenta en este paso?", who: a },
+          { text: trI18n("gaslands.UI.QueMarchaCuentaEnEstePaso"), who: a },
         )) ?? gear;
     const [r] = await d6(1),
       flip = r < gear,
       rig = a.has("articulado");
     s.log.push(
-      `Tirada de vuelco: ${die(r, flip ? "miss" : "save")} contra ${GEARS[gear]}. ${flip ? (rig ? "<b>¡Efecto tijera!</b>" : "<b>¡Vuelca!</b>") : "Aguanta."}`,
+      trI18n("gaslands.UI.TiradaDeVuelcoPContraGear", { p: die(r, flip ? "miss" : "save"), gear: GEARS[gear], p2: flip ? (rig ? `<b>${trI18n("gaslands.UI.EfectoTijera2")}</b>` : `<b>${trI18n("gaslands.UI.Vuelca2")}</b>`) : "Aguanta." }),
     );
     s.step = 2;
     s.flip = flip;
@@ -361,16 +362,16 @@ const controlActions = {
       "system.swagger": false,
       ...(fire ? { "system.onFire": false } : {}),
     });
-    s.log.push(`Reinicio: 1ª marcha y sin peligro.${s.step === 4 ? " Ponderoso: conserva su encaramiento." : ""}`);
+    s.log.push(trI18n("gaslands.UI.Reinicio1MarchaYSinPeligro", { p: s.step === 4 ? trI18n("gaslands.UI.PonderosoConservaSuEncaramiento") : "" }));
     await patch(m, s);
   },
   pivota: async (m, s) => {
     const doc = docOf(s.t);
     if (!doc) return;
-    const hits = await V.pivotTool(doc, { hint: `Encara ${doc.name} hacia donde quieras.`, who: leftOf(doc.actor.team) ?? doc.actor });
+    const hits = await V.pivotTool(doc, { hint: trI18n("gaslands.UI.EncaraNameHaciaDondeQuieras", { name: doc.name }), who: leftOf(doc.actor.team) ?? doc.actor });
     if (!hits) return;
     s.step = 4;
-    s.log.push("Cambio de dirección.");
+    s.log.push(trI18n("gaslands.UI.CambioDeDireccion"));
     await patch(m, s);
     for (const h of hits) await postCollision(doc, h, { control: true });
   },
@@ -385,7 +386,7 @@ const controlActions = {
     const r = await V.pickPose({
       start: { ...V.poseOf(tr) },
       fixed: true,
-      hint: "Gira el remolque sin soltarlo de la cabina.",
+      hint: trI18n("gaslands.UI.GiraElRemolqueSinSoltarloDe"),
       draw: (p) => [{ poly: G.box(G.attachTrailer(p0, cs.l, ts.l, p.a), ts.l, ts.w), color: "#f2b705", alpha: 0.45 }],
       valid: (p) => Math.abs(G.norm(p.a - p0.a)) <= 100,
     });
@@ -393,7 +394,7 @@ const controlActions = {
     const q = G.attachTrailer(p0, cs.l, ts.l, r.a);
     await V.placeToken(tr, q);
     s.jack = true;
-    s.log.push("Giro del remolque.");
+    s.log.push(trI18n("gaslands.UI.GiroDelRemolque"));
     await patch(m, s);
     const b = G.box(q, ts.l, ts.w);
     for (const o of others) if (!o.touch && G.overlap(b, o.poly)) await postCollision(cab, o.id, { control: true });
@@ -401,17 +402,17 @@ const controlActions = {
   tijera: async (m, s) => {
     const doc = docOf(s.t);
     if (!doc) return;
-    const hits = await V.pivotTool(doc, { hint: "Encara todo el conjunto.", who: leftOf(doc.actor.team) ?? doc.actor });
+    const hits = await V.pivotTool(doc, { hint: trI18n("gaslands.UI.EncaraTodoElConjunto"), who: leftOf(doc.actor.team) ?? doc.actor });
     if (!hits) return;
     s.crunch = true;
-    s.log.push("El conjunto gira.");
+    s.log.push(trI18n("gaslands.UI.ElConjuntoGira"));
     await patch(m, s);
     for (const h of hits) await postCollision(doc, h, { control: true });
     await postAttack({
       attacker: null,
       target: doc,
-      label: "Crujido",
-      groups: [{ name: "Efecto tijera", n: 4 }],
+      label: trI18n("gaslands.UI.Crujido"),
+      groups: [{ name: trI18n("gaslands.UI.EfectoTijera"), n: 4 }],
       noEvade: true,
       ic: "broken-shield",
     });
@@ -420,7 +421,7 @@ const controlActions = {
 async function doFlip(m, s, doc) {
   const a = doc.actor;
   if (a.has("motor-nuclear")) {
-    s.log.push("El motor nuclear revienta.");
+    s.log.push(trI18n("gaslands.UI.ElMotorNuclearRevienta"));
     s.step = 9;
     await patch(m, s);
     return startWreck(doc, { auto: true, weight: 3 });
@@ -433,30 +434,30 @@ async function doFlip(m, s, doc) {
   if (a.has("cohetes-propulsores"))
     id =
       (await choose(
-        "Cohetes propulsores",
+        trI18n("gaslands.UI.CohetesPropulsores"),
         [
-          { value: "media", label: "Recta Media" },
-          { value: "larga", label: "Recta Larga" },
-          { value: "suave", label: "Suave" },
-          { value: "viraje", label: "Viraje" },
+          { value: "media", label: trI18n("gaslands.UI.RectaMedia") },
+          { value: "larga", label: trI18n("gaslands.UI.RectaLarga") },
+          { value: "suave", label: trI18n("gaslands.UI.Suave") },
+          { value: "viraje", label: trI18n("gaslands.UI.Viraje") },
         ],
         { who: a },
       )) ?? id;
   if (!["media", "larga"].includes(id))
     mirror =
-      (await choose("¿Hacia qué lado?", [
-        { value: false, label: "Uno" },
-        { value: true, label: "El otro" },
+      (await choose(trI18n("gaslands.UI.HaciaQueLado"), [
+        { value: false, label: trI18n("gaslands.UI.Uno") },
+        { value: true, label: trI18n("gaslands.UI.ElOtro") },
       ])) ?? false;
   if (a.has("barrena")) {
     const side =
       (await choose(
         "Barrena",
         [
-          { value: 0, label: "De frente" },
-          { value: 90, label: "Lateral derecho" },
-          { value: -90, label: "Lateral izquierdo" },
-          { value: 180, label: "Hacia atrás" },
+          { value: 0, label: trI18n("gaslands.UI.DeFrente") },
+          { value: 90, label: trI18n("gaslands.UI.LateralDerecho") },
+          { value: -90, label: trI18n("gaslands.UI.LateralIzquierdo") },
+          { value: 180, label: trI18n("gaslands.UI.HaciaAtras") },
         ],
         { who: a },
       )) ?? 0;
@@ -464,13 +465,13 @@ async function doFlip(m, s, doc) {
   }
   // 3.1: primero los 2 impactos (sin evasión) y después el movimiento forzado (pp. 34-35)
   const cage = a.has("jaula-de-seguridad");
-  s.log.push(cage ? "La jaula de seguridad absorbe los 2 impactos." : "Pierde 2 PC (sin evasión).");
+  s.log.push(cage ? trI18n("gaslands.UI.LaJaulaDeSeguridadAbsorbeLos") : trI18n("gaslands.UI.Pierde2PcSinEvasion"));
   await patch(m, s);
   if (!cage) {
     await damage(doc, 2);
     if (!a.alive || !a.running) {
       s.step = 9;
-      s.log.push("Queda siniestrado.");
+      s.log.push(trI18n("gaslands.UI.QuedaSiniestrado"));
       return patch(m, s);
     }
   }
@@ -489,17 +490,17 @@ async function doFlip(m, s, doc) {
     for (const h of hits) await postCollision(doc, h, { control: true });
   } else hits = (await forcedMove(doc, id, { mirror, reverse, ignore: true, control: true })).hits;
   if (hits.length) {
-    s.log.push("Choca al volcar: resuelve la colisión antes de seguir.");
+    s.log.push(trI18n("gaslands.UI.ChocaAlVolcarResuelveLaColision"));
     await patch(m, s);
   }
 }
 registerCard("contra", {
   render: (s) =>
     shell(
-      `${docOf(s.t)?.name ?? s.name ?? "Vehículo"}: Contraataque`,
+      `${docOf(s.t)?.name ?? s.name ?? trI18n("gaslands.UI.Vehiculo")}: Contraataque`,
       s.done
-        ? "<p>Resuelto.</p>"
-        : `<p>Ha perdido PC. Al final de este paso puede atacar con 1d6 a todos los vehículos a alcance medio (una vez por paso).</p>${btn("go", "Contraatacar", { who: docOf(s.t)?.actor?.uuid, ic: "anvil" })}`,
+        ? `<p>${trI18n("gaslands.UI.Resuelto")}</p>`
+        : `<p>${trI18n("gaslands.UI.HaPerdidoPcAlFinalDe")}</p>${btn("go", "Contraatacar", { who: docOf(s.t)?.actor?.uuid, ic: "anvil" })}`,
       { ic: "anvil", color: docOf(s.t)?.actor?.team?.system.color },
     ),
   actions: {
@@ -508,7 +509,7 @@ registerCard("contra", {
       s.done = true;
       await patch(m, s);
       for (const t of V.within(d, "medio", (x) => !x.system.ghost))
-        await postAttack({ attacker: d, target: t, label: "Contraataque", groups: [{ name: "Contraataque", n: 1 }], ic: "anvil" });
+        await postAttack({ attacker: d, target: t, label: trI18n("gaslands.UI.Contraataque"), groups: [{ name: trI18n("gaslands.UI.Contraataque"), n: 1 }], ic: "anvil" });
     },
   },
 });
@@ -520,18 +521,18 @@ registerCard("control", {
       who = left?.uuid ?? "",
       w = a?.uuid;
     let b = "";
-    if (s.step === 1) b = btn("vuelco", "Tirada de vuelco", { who: w, ic: "rolling-dices" });
+    if (s.step === 1) b = btn("vuelco", trI18n("gaslands.UI.TiradaDeVuelco"), { who: w, ic: "rolling-dices" });
     else if (s.step === 2) {
       if (s.rig && s.flip && !s.crunch)
         b =
-          (s.jack ? "" : btn("remolque", "Girar el remolque", { who, ic: "caravan" })) +
-          btn("tijera", "Pivotar y crujido", { who, ic: "clockwise-rotation" });
+          (s.jack ? "" : btn("remolque", trI18n("gaslands.UI.GirarElRemolque"), { who, ic: "caravan" })) +
+          btn("tijera", trI18n("gaslands.UI.PivotarYCrujido"), { who, ic: "clockwise-rotation" });
       else b = btn("reinicio", "Reinicio", { who: w, ic: "gear-stick" });
-    } else if (s.step === 3) b = btn("pivota", `Cambio de dirección${left ? ` (${left.name})` : ""}`, { who, ic: "clockwise-rotation" });
+    } else if (s.step === 3) b = btn("pivota", trI18n("gaslands.UI.CambioDeDireccionP", { p: left ? ` (${left.name})` : "" }), { who, ic: "clockwise-rotation" });
     return shell(
-      `${a?.name ?? s.name ?? "Vehículo"} pierde el control`,
+      trI18n("gaslands.UI.PPierdeElControl", { p: a?.name ?? s.name ?? trI18n("gaslands.UI.Vehiculo") }),
       `<ol class="gsteps">${s.log.map((x) => `<li>${x}</li>`).join("")}</ol>${b}`,
-      { ic: "tire-tracks", color: a?.team?.system.color, sub: `${s.haz} marcadores de peligro (p. 34)` },
+      { ic: "tire-tracks", color: a?.team?.system.color, sub: trI18n("gaslands.UI.HazMarcadoresDePeligroP34", { haz: s.haz }) },
     );
   },
 });
@@ -548,10 +549,10 @@ export async function controlStep(activeDoc) {
       continue;
     } // p. 79
     await startWipeout(t);
-    if (a.has("manipular-audiencia")) await addVotes(a.team, 1, "Manipular a la audiencia");
+    if (a.has("manipular-audiencia")) await addVotes(a.team, 1, trI18n("gaslands.UI.ManipularALaAudiencia"));
     for (const o of teams())
       if (o.system.bandit === a.id && o.sponsorHas("justicia-acerada"))
-        await addVotes(o, 2, `Justicia acerada: ${a.name} pierde el control`);
+        await addVotes(o, 2, trI18n("gaslands.UI.JusticiaAceradaNamePierdeElControl", { name: a.name }));
     for (const x of all)
       if (x.id !== t.id && x.actor.has("regodearse") && x.actor.system.hazards.value && V.tokenGap(x, t) <= G.RANGE_MM.corto) {
         await addHazards(x.actor, -x.actor.system.hazards.value, { why: "Regodearse" });
@@ -586,12 +587,12 @@ export async function terrain(doc, { zone, slidePoly, final }) {
     }
     if (s.kind === "humo") {
       hz++;
-      log.push("Humo: +1");
+      log.push(trI18n("gaslands.UI.Humo1"));
     }
     if (s.def.glue && !a.system.glued) {
       await setGear(a, a.system.gear.value - 2);
       await upActor(a, { "system.glued": true });
-      log.push("Pegamento: -2 marchas");
+      log.push(trI18n("gaslands.UI.Pegamento2Marchas"));
     }
     if (s.def.dice)
       await postAttack({
@@ -604,7 +605,7 @@ export async function terrain(doc, { zone, slidePoly, final }) {
     if (s.def.once) {
       await asGM("removeDrawing", { uuid: s.uuid });
       const t = game.actors.get(s.flags.teamId);
-      if (t?.sponsorHas("esto-si-es-espectaculo")) await addVotes(t, 1, "¡Esto sí que es espectáculo!");
+      if (t?.sponsorHas("esto-si-es-espectaculo")) await addVotes(t, 1, trI18n("gaslands.UI.EstoSiQueEsEspectaculo"));
     }
   }
   const road = S.filter((s) => s.kind === "pavimento").map((s) => s.poly),
@@ -616,16 +617,16 @@ export async function terrain(doc, { zone, slidePoly, final }) {
     a.system.hazards.value + hz > 0
   ) {
     hz--;
-    log.push("Pavimento: -1");
+    log.push(trI18n("gaslands.UI.Pavimento1"));
   } // p. 86
   for (const t of V.vehicleTokens())
     if (t.id !== doc.id && V.enemyOf(t.actor, a) && t.actor.has("lunatico-aterrador") && V.tokenGap(t, doc) <= G.RANGE_MM.corto) {
       hz++;
-      log.push(`Lunático aterrador (${t.name}): +1`);
+      log.push(trI18n("gaslands.UI.LunaticoAterradorName1", { name: t.name }));
     }
   if (hz) await addHazards(a, hz);
   const ramp = S.find((s) => s.kind === "rampa" && hit(s));
-  if (ramp && !a.flying) log.push("Rampa: si la plantilla sale por otro borde que no sea el de entrada, usa <b>Salto</b> en la ficha.");
+  if (ramp && !a.flying) log.push(`${trI18n("gaslands.UI.RampaSiLaPlantillaSalePor")} <b>${trI18n("gaslands.UI.Salto")}</b> ${trI18n("gaslands.UI.EnLaFicha")}`);
   return log;
 }
 export async function turrets(doc, mode) {
@@ -653,22 +654,22 @@ export async function offTable(doc, { zone, slidePoly }) {
 registerCard("fuera", {
   render: (s) =>
     shell(
-      `${docOf(s.t)?.name ?? s.name ?? "Vehículo"} abandona la mesa`,
+      trI18n("gaslands.UI.PAbandonaLaMesa", { p: docOf(s.t)?.name ?? s.name ?? trI18n("gaslands.UI.Vehiculo") }),
       s.done
         ? `<p>${s.done}</p>`
-        : `<p>La plantilla sale del área de juego: el vehículo queda descalificado, salvo que el escenario diga otra cosa. No cuenta como siniestrado.</p>${btn("out", "Descalificar", { who: docOf(s.t)?.actor?.uuid, ic: "return-arrow" })}${btn("stay", "El escenario lo permite", { who: docOf(s.t)?.actor?.uuid })}`,
-      { ic: "hazard-sign", color: docOf(s.t)?.actor?.team?.system.color, sub: "Borde de la mesa (p. 86)" },
+        : `<p>${trI18n("gaslands.UI.LaPlantillaSaleDelAreaDe")}</p>${btn("out", "Descalificar", { who: docOf(s.t)?.actor?.uuid, ic: "return-arrow" })}${btn("stay", trI18n("gaslands.UI.ElEscenarioLoPermite"), { who: docOf(s.t)?.actor?.uuid })}`,
+      { ic: "hazard-sign", color: docOf(s.t)?.actor?.team?.system.color, sub: trI18n("gaslands.UI.BordeDeLaMesaP86") },
     ),
   actions: {
     stay: async (m, s) => {
-      s.done = "Sigue en juego.";
+      s.done = trI18n("gaslands.UI.SigueEnJuego");
       await patch(m, s);
     },
     out: async (m, s) => {
       const d = docOf(s.t),
         a = d.actor,
         tr = V.trailerOf(d);
-      s.done = `<b>${esc(d.name)}</b> queda descalificado.`;
+      s.done = `<b>${esc(d.name)}</b> ${trI18n("gaslands.UI.QuedaDescalificado")}`;
       await patch(m, s);
       await upActor(a, { "system.status": "fuera" });
       if (tr) await asGM("removeToken", { uuid: tr.uuid });
@@ -690,7 +691,7 @@ export async function pickups(doc, { zone, slidePoly, final }) {
   const kind = L[0].actor.system.kind,
     log = [];
   await upActor(a, { "system.cargo": a.system.cargo + L.length, "system.cargoKind": kind });
-  log.push(`Recoge ${L.length} × ${L[0].name.toLowerCase()} (lleva ${a.system.cargo}).`);
+  log.push(trI18n("gaslands.UI.RecogeLengthPLlevaCargo", { length: L.length, p: L[0].name.toLowerCase(), cargo: a.system.cargo }));
   for (const t of L) {
     if (t.actor.system.kind === "contenedor") log.push(await gift(a));
     await asGM("removeToken", { uuid: t.uuid });
@@ -714,11 +715,11 @@ async function gift(a) {
     ...(facing ? { facing } : {}),
   });
   await asGM("give", { uuid: a.uuid, item: { ...d, flags: { [ID]: { game: true } } } });
-  await notice(`${a.name}: caja de botín`, `Sale ${r}: <b>${esc(d.name)}</b> con Munición 1.`, {
+  await notice(trI18n("gaslands.UI.NameCajaDeBotin", { name: a.name }), `${trI18n("gaslands.UI.SaleR2", { r })} <b>${esc(d.name)}</b> ${trI18n("gaslands.UI.ConMunicion1")}`, {
     ic: "swap-bag",
     color: a.team?.system.color,
   });
-  return `Regalo: ${esc(d.name)}.`;
+  return trI18n("gaslands.UI.RegaloName", { name: esc(d.name) });
 }
 /** Salto o voltereta desde una rampa (p. 87). */
 export async function jump(doc) {
@@ -727,8 +728,8 @@ export async function jump(doc) {
     ok = r <= a.system.gear.value,
     id = ok ? (a.system.gear.value >= 5 ? "larga" : "media") : "corta";
   await notice(
-    ok ? `¡${a.name} salta!` : `${a.name} da una voltereta`,
-    `${die(r, ok ? "save" : "miss")} con marcha ${GEARS[a.system.gear.value]}.`,
+    ok ? trI18n("gaslands.UI.NameSalta", { name: a.name }) : trI18n("gaslands.UI.NameDaUnaVoltereta", { name: a.name }),
+    trI18n("gaslands.UI.PConMarchaValue", { p: die(r, ok ? "save" : "miss"), value: GEARS[a.system.gear.value] }),
     { ic: ok ? "arrow-up" : "broken-shield", color: a.team?.system.color },
   );
   const pose = V.poseOf(doc),
@@ -742,9 +743,9 @@ export async function jump(doc) {
   if (k < steps.length - 1) for (const o of obs) if (G.gap(G.box(steps[k], l, w), o.poly) <= 6 && !o.touch) await postCollision(doc, o.id);
   if (ok) {
     await addHazards(a, 2);
-    await addVotes(a.team, 1, "Salto espectacular");
+    await addVotes(a.team, 1, trI18n("gaslands.UI.SaltoEspectacular"));
   } else {
-    await postAttack({ attacker: null, target: doc, label: "Voltereta", groups: [{ name: "Voltereta", n: 4 }], ic: "broken-shield" });
+    await postAttack({ attacker: null, target: doc, label: trI18n("gaslands.UI.Voltereta"), groups: [{ name: trI18n("gaslands.UI.Voltereta"), n: 4 }], ic: "broken-shield" });
     await addHazards(a, 6);
   }
 }
@@ -761,47 +762,47 @@ export async function gates(doc, path) {
   const last = G0.at(-1).gate,
     win = n >= last && !a.flying;
   await notice(
-    win ? `¡${a.name} cruza la línea de meta!` : `${a.name} cruza la meta volante ${n}`,
+    win ? trI18n("gaslands.UI.NameCruzaLaLineaDeMeta", { name: a.name }) : trI18n("gaslands.UI.NameCruzaLaMetaVolanteN", { name: a.name, n }),
     win
-      ? `Victoria de <b>${esc(a.team?.name ?? a.name)}</b>. Bandera a cuadros.`
+      ? `${trI18n("gaslands.UI.VictoriaDe")} <b>${esc(a.team?.name ?? a.name)}</b>${trI18n("gaslands.UI.BanderaACuadros")}`
       : a.has("tiempo-extra")
-        ? "¡Tiempo extra!: puede quitarse todo el peligro que quiera."
+        ? trI18n("gaslands.UI.TiempoExtraPuedeQuitarseTodoEl")
         : "",
     { ic: "checkered-flag", color: a.team?.system.color },
   );
   if (win) {
-    await S.finish([a.system.teamId], `${a.name} cruza la meta final.`);
+    await S.finish([a.system.teamId], trI18n("gaslands.UI.NameCruzaLaMetaFinal", { name: a.name }));
     return;
   }
-  if (a.has("tiempo-extra")) await addHazards(a, -a.system.hazards.value, { why: "¡Tiempo extra!" });
+  if (a.has("tiempo-extra")) await addHazards(a, -a.system.hazards.value, { why: trI18n("gaslands.UI.TiempoExtra") });
   if (first && setting("votes"))
     for (const t of teams().filter((t) => t.id !== a.system.teamId)) {
       // p. 128
       const best = Math.max(0, ...t.vehicles.filter((v) => v.alive).map((v) => v.system.gates)),
         behind = Math.max(0, n - best),
         [r] = await d6(1);
-      if (r + behind >= 6) await addVotes(t, 1, `Mecánica de igualación: ${r} + ${behind}`);
+      if (r + behind >= 6) await addVotes(t, 1, trI18n("gaslands.UI.MecanicaDeIgualacionRBehind", { r, behind }));
     }
   if (race().pole === a.system.teamId && race().scenario === "carrera-mortal") await post("pole", { t: a.team.uuid }, { actor: a });
 }
 registerCard("sirena", {
   render: (s) =>
     shell(
-      "¡Sirena!",
+      trI18n("gaslands.UI.Sirena"),
       s.done
         ? `<p>${s.done}</p>`
-        : `<p>${esc(s.by)} acosa a <b>${esc(docOf(s.t)?.name)}</b>. Elige:</p>${btn("slow", "Bajar una marcha", { who: docOf(s.t)?.actor?.uuid, ic: "gear-stick" })}${btn("haz", "+2 marcadores de peligro", { who: docOf(s.t)?.actor?.uuid, ic: "hazard-sign" })}`,
-      { ic: "siren", sub: "La Patrulla de la Autopista (p. 100)" },
+        : `<p>${trI18n("gaslands.UI.ByAcosaA", { by: esc(s.by) })} <b>${esc(docOf(s.t)?.name)}</b>${trI18n("gaslands.UI.Elige")}</p>${btn("slow", trI18n("gaslands.UI.BajarUnaMarcha"), { who: docOf(s.t)?.actor?.uuid, ic: "gear-stick" })}${btn("haz", trI18n("gaslands.UI.N2MarcadoresDePeligro"), { who: docOf(s.t)?.actor?.uuid, ic: "hazard-sign" })}`,
+      { ic: "siren", sub: trI18n("gaslands.UI.LaPatrullaDeLaAutopistaP") },
     ),
   actions: {
     slow: async (m, s) => {
       const a = docOf(s.t).actor;
-      s.done = "Baja una marcha.";
+      s.done = trI18n("gaslands.UI.BajaUnaMarcha");
       await patch(m, s);
       await setGear(a, a.system.gear.value - 1);
     },
     haz: async (m, s) => {
-      s.done = "+2 marcadores de peligro.";
+      s.done = trI18n("gaslands.UI.N2MarcadoresDePeligro2");
       await patch(m, s);
       await addHazards(docOf(s.t).actor, 2, { why: "Sirena" });
     },
@@ -810,19 +811,19 @@ registerCard("sirena", {
 registerCard("pole", {
   render: (s) =>
     shell(
-      "Cambio de pole",
+      trI18n("gaslands.UI.CambioDePole"),
       s.done
         ? `<p>${s.done}</p>`
-        : `<p><b>${esc(docOf(s.t)?.name)}</b> cruza una meta con la pole: se la entrega a quien elija.</p>${teams()
+        : `<p><b>${esc(docOf(s.t)?.name)}</b> ${trI18n("gaslands.UI.CruzaUnaMetaConLaPole")}</p>${teams()
             .filter((t) => t.uuid !== s.t)
             .map((t) => btn("go", t.name, { who: s.t, data: { id: t.id }, ic: "flag-objective" }))
             .join("")}`,
-      { ic: "flag-objective", color: docOf(s.t)?.system.color, sub: "Carrera mortal (p. 127)" },
+      { ic: "flag-objective", color: docOf(s.t)?.system.color, sub: trI18n("gaslands.UI.CarreraMortalP127") },
     ),
   actions: {
     go: async (m, s, d) => {
       if (s.done) return;
-      s.done = `La pole es de <b>${esc(game.actors.get(d.id)?.name)}</b>.`;
+      s.done = `${trI18n("gaslands.UI.LaPoleEsDe")} <b>${esc(game.actors.get(d.id)?.name)}</b>.`;
       await patch(m, s);
       await asGM("race", { data: { pole: d.id } });
     },

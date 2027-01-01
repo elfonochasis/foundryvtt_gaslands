@@ -6,6 +6,7 @@ import * as V from "./canvas.mjs";
 import * as T from "./track.mjs";
 import { spawnProp } from "./attack.mjs";
 import { Panel } from "./ui.mjs";
+import { t as tr } from "./i18n.mjs";
 
 const { ApplicationV2, HandlebarsApplicationMixin } = foundry.applications.api;
 const DOT = 9; // mm de radio de los tiradores
@@ -108,8 +109,8 @@ function paintRoad(app) {
           return true;
         },
       },
-      "Pinta la carretera: arrastra a pulso o ve marcando puntos. Vuelve al primero para cerrar el circuito.",
-      [["Doble clic", "terminar"], ["Clic derecho", "quitar un punto"], ["Rueda", "ancho"], ["Esc", "cancelar"]], // prettier-ignore
+      tr("gaslands.UI.PintaLaCarreteraArrastraAPulso"),
+      [[tr("gaslands.UI.DobleClic"), "terminar"], [tr("gaslands.UI.ClicDerecho"), tr("gaslands.UI.QuitarUnPunto")], ["Rueda", "ancho"], ["Esc", "cancelar"]], // prettier-ignore
     );
   });
 }
@@ -192,8 +193,8 @@ function editRoad() {
           finish([c.road, { ...c.road, w: Math.max(80, Math.min(600, c.road.w - Math.sign(e.deltaY) * 10)) }]);
         },
       },
-      "Arrastra un punto para mover la carretera; clic en el asfalto para añadir otro.",
-      [["Clic derecho", "quitar un punto"], ["Rueda sobre un punto", "ancho"], ["Esc", "terminar"]], // prettier-ignore
+      tr("gaslands.UI.ArrastraUnPuntoParaMoverLa"),
+      [[tr("gaslands.UI.ClicDerecho"), tr("gaslands.UI.QuitarUnPunto")], [tr("gaslands.UI.RuedaSobreUnPunto"), "ancho"], ["Esc", "terminar"]], // prettier-ignore
     );
     draw();
   });
@@ -216,7 +217,7 @@ async function railsBetween(kind) {
     near = (p) => K.closest(roads, [p.x, p.y]);
   const a = await V.pickPose({
     step: 0,
-    hint: "Dónde empieza el quitamiedos: acércate al arcén que quieras.",
+    hint: tr("gaslands.UI.DondeEmpiezaElQuitamiedosAcercateAl"),
     valid: (p) => near(p)?.gap < 80,
     draw: (p) => {
       const q = near(p)?.gap < 80 && T.toShoulder(kind, p, { others, reach: 80 });
@@ -227,7 +228,7 @@ async function railsBetween(kind) {
   const from = near(a),
     run = (p) =>
       K.railRun(roads, from.road, from.side, from.s, K.nearest(K.axis(from.road), [p.x, p.y]).s, { ...RAIL(kind), others }).filter(inTable(kind)); // prettier-ignore
-  const b = await V.pickPose({ start: a, step: 0, hint: "Y dónde acaba.", draw: (p) => run(p).map((q) => T.railShape(kind, q)) });
+  const b = await V.pickPose({ start: a, step: 0, hint: tr("gaslands.UI.YDondeAcaba"), draw: (p) => run(p).map((q) => T.railShape(kind, q)) });
   return b ? spawnRails(kind, run(b)) : false;
 }
 /** Protege el exterior de todas las curvas que aún no lo estén. */
@@ -241,7 +242,7 @@ async function railCurves(kind) {
         others.push(G.box(p, PROPS[kind][3], PROPS[kind][2]));
         all.push(p);
       }
-  if (!all.length) ui.notifications.info(roads.length ? "No queda ninguna curva por proteger." : "Pinta antes una carretera.");
+  if (!all.length) ui.notifications.info(roads.length ? tr("gaslands.UI.NoQuedaNingunaCurvaPorProteger") : tr("gaslands.UI.PintaAntesUnaCarretera"));
   return spawnRails(kind, all);
 }
 
@@ -270,7 +271,7 @@ async function erase() {
   let hit = null;
   const p = await V.pickPose({
     step: 0,
-    hint: "Clic en lo que quieras quitar: una pieza, una línea, una superficie o una carretera entera.",
+    hint: tr("gaslands.UI.ClicEnLoQueQuierasQuitar"),
     valid: () => !!hit,
     draw: (p) => {
       hit = find([p.x, p.y]);
@@ -337,7 +338,7 @@ export class DesignApp extends Panel(HandlebarsApplicationMixin(ApplicationV2)) 
     id: "gas-design",
     classes: ["gaslands", "gpanel", "gdesign"],
     tag: "div",
-    window: { title: "Diseñar circuito", icon: "fa-solid fa-road", resizable: true },
+    window: { title: "gaslands.UI.DisenarCircuito", icon: "fa-solid fa-road", resizable: true },
     position: { width: 430, height: 760, left: 120, top: 80 },
     actions: {
       hand(e, t) {
@@ -367,7 +368,7 @@ export class DesignApp extends Panel(HandlebarsApplicationMixin(ApplicationV2)) 
   static PARTS = { body: { template: `systems/${ID}/templates/design.hbs`, scrollable: [""] } };
   static open() {
     if (!game.user.isGM) return;
-    if (!canvas.ready || !canvas.scene) return ui.notifications.warn("Abre una escena.");
+    if (!canvas.ready || !canvas.scene) return ui.notifications.warn(tr("gaslands.UI.AbreUnaEscena"));
     return (foundry.applications.instances.get("gas-design") ?? new DesignApp()).render({ force: true });
   }
   kind = "asfalto";

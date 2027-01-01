@@ -2,6 +2,7 @@
 import { ID, icon, esc } from "./config.mjs";
 import { upMessage } from "./socket.mjs";
 import { auto } from "./machine.mjs";
+import { t as tr } from "./i18n.mjs";
 const TYPES = {};
 /** Juegos de color de Dice So Nice para cada tirada. */
 const DSN = { derrape: "gas-derrape", ataque: "gas-ataque", evasion: "gas-evasion" };
@@ -67,7 +68,7 @@ export async function post(type, state, { actor, whisper } = {}) {
   if (actor) state.name ??= actor.name; // la tarjeta conserva el nombre cuando la ficha ya no está
   return ChatMessage.implementation.create({
     content: render(type, state),
-    speaker: { alias: actor?.name ?? "Gaslands TV" },
+    speaker: { alias: actor?.name ?? tr("gaslands.UI.GaslandsTv") },
     whisper: whisper ?? [],
     flags: { [ID]: { type, state } },
   });
@@ -89,7 +90,7 @@ export async function skidRoll(n = 3, actor = null) {
   return post(
     "aviso",
     {
-      title: "Dados de derrape",
+      title: tr("gaslands.UI.DadosDeDerrape"),
       ic: "tire-tracks",
       color: actor?.team?.system.color,
       sub: Object.entries(r.reduce((o, f) => ((o[f] = (o[f] ?? 0) + 1), o), {}))
@@ -112,7 +113,7 @@ export function registerChatHooks() {
       if (b.dataset.who === "gm") {
         if (!game.user.isGM) {
           b.disabled = true;
-          b.title = "Lo decide el director";
+          b.title = tr("gaslands.UI.LoDecideElDirector");
           continue;
         }
         b.dataset.who = "";
@@ -122,7 +123,7 @@ export function registerChatHooks() {
         actor = a?.actor ?? a;
       if (who && actor && !(actor.isMine?.() ?? actor.isOwner)) {
         b.disabled = true;
-        b.title = `Lo decide ${actor.team?.name ?? actor.name}`;
+        b.title = tr("gaslands.UI.LoDecideName", { name: actor.team?.name ?? actor.name });
         continue;
       }
       b.addEventListener("click", async (ev) => {
@@ -136,7 +137,7 @@ export function registerChatHooks() {
           await TYPES[f.type].actions[b.dataset.gas]?.(m, foundry.utils.deepClone(m.flags[ID].state), b.dataset, ev);
         } catch (e) {
           console.error("Gaslands |", e);
-          ui.notifications.error("Gaslands: no se pudo completar la acción. Mira la consola (F12).");
+          ui.notifications.error(tr("gaslands.UI.GaslandsNoSePudoCompletarLa"));
         } finally {
           busy.delete(msg.id);
           b.disabled = false;
@@ -173,11 +174,11 @@ export async function askNumber(title, { min = 0, max = 10, value = min, text = 
     classes: ["gaslands", "gdialog"],
     window: { title },
     rejectClose: false,
-    content: `${text ? `<p>${text}</p>` : ""}<div class="form-group"><label>Cantidad</label><input type="number" name="n" min="${min}" max="${max}" value="${value}" autofocus></div>`,
+    content: `${text ? `<p>${text}</p>` : ""}<div class="form-group"><label>${tr("gaslands.UI.Cantidad")}</label><input type="number" name="n" min="${min}" max="${max}" value="${value}" autofocus></div>`,
     buttons: [
       {
         action: "ok",
-        label: "Aceptar",
+        label: tr("gaslands.UI.Aceptar"),
         default: true,
         callback: (e, b) => Math.max(min, Math.min(max, Number(b.form.elements.n.value) || 0)),
       },

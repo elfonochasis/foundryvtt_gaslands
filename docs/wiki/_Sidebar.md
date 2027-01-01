@@ -1,0 +1,16 @@
+**[Gaslands: Repostado (no oficial)](Home)**
+
+- [Instalación y primeros pasos](Instalacion)
+- [Wiki](Wiki)
+- [Capturas](Capturas)
+- [Instalar](Instalar)
+- [Primera partida](Primera-partida)
+- [Qué automatiza](Que-automatiza)
+- [Escenarios](Escenarios)
+- [Qué resuelve la mesa](Que-resuelve-la-mesa)
+- [Erratas y lecturas del manual](Erratas-y-lecturas-del-manual)
+- [Ajustes](Ajustes)
+- [Atajos de teclado](Atajos-de-teclado)
+- [Compendios](Compendios)
+- [Traducir](Traducir)
+- [Avisar de un error](Soporte)

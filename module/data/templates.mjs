@@ -1,3 +1,4 @@
+import { registraDatos } from "../i18n.mjs";
 /** Plantillas del apéndice del manual (pp. 189-191) en milímetros. Origen: centro del extremo que toca el vehículo, avance hacia +x.
  * end = [x, y, rumbo] del extremo final; notch = [x, y, dirección] del punto de desvío. gears: t trivial, n normal, p peligrosa (tabla de la p. 18). */
 export const TEMPLATES = {
@@ -28,3 +29,5 @@ export const MOVES = ["corta", "media", "larga", "suave", "giro", "dificil", "ce
 /** Plantilla de patinazo: arranca en el punto de desvío (punta de la flecha); el cuerpo mide 58,9 × 59,8 mm. */
 export const SLIDE = { tip: 5.1, length: 58.9, width: 59.8, get reach() { return this.tip + this.length; } };
 export const TEMPLATE_WIDTH = 30;
+
+registraDatos({ TEMPLATES });

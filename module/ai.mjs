@@ -12,6 +12,7 @@ import { asGM } from "./socket.mjs";
 import { auto, brain } from "./machine.mjs";
 import { goalSides } from "./scenario-rules.mjs";
 import { LEVELS, AI_SPONSORS, pickMove, pickSpread, goalCost, smash, draftTeam } from "./plan.mjs";
+import { t as tr } from "./i18n.mjs";
 
 const sleep = (ms) => new Promise((ok) => setTimeout(ok, ms));
 const BEAT = 700; // pausa entre pasos para que la mesa pueda seguir la jugada
@@ -131,7 +132,7 @@ async function play(doc, { free = false } = {}) {
   } catch (e) {
     if (e instanceof Stop) return;
     console.error("Gaslands |", e);
-    ui.notifications.error(`${a.name}: la máquina no ha podido terminar su jugada y pasa el turno. Mira la consola (F12).`);
+    ui.notifications.error(tr("gaslands.UI.NameLaMaquinaNoHaPodido", { name: a.name }));
     if (P.isActive(a)) await R.closeActivation(doc);
   }
 }
@@ -360,7 +361,7 @@ async function addRival({ level = "normal", budget = 50, sponsor = null } = {}) 
     used = new Set(game.actors.filter((a) => a.type === "team").map((a) => a.system.color)),
     color = TEAM_COLORS.find((c) => !used.has(c)) ?? TEAM_COLORS[n % TEAM_COLORS.length],
     team = await Actor.implementation.create({
-      name: `Rival ${n}`,
+      name: tr("gaslands.UI.RivalN", { n }),
       type: "team",
       system: { sponsor: SPONSOR(slug) ? slug : "", color, limit: budget, ai: level },
       flags: { [ID]: { rival: true } },
@@ -421,7 +422,7 @@ async function deploy(team, only = null) {
     }
     const at = spots.find(free);
     if (!at) {
-      ui.notifications.warn(`No hay sitio para ${v.name}.`);
+      ui.notifications.warn(tr("gaslands.UI.NoHaySitioParaName", { name: v.name }));
       continue;
     }
     await V.spawnVehicle(v, at);

@@ -1,12 +1,12 @@
 <div class="gfixed">
 <header class="thead">
-  <button type="button" class="plain tlogo" data-action="img" data-tooltip="Cambiar imagen" aria-label="Cambiar imagen"><img src="{{img}}" alt=""></button>
-  <div class="tid"><input class="tname" style="--t:{{nameSize}}" name="name" value="{{a.name}}" aria-label="Nombre de la escudería" {{gdis editable}}><input class="tmotto" name="system.motto" value="{{s.motto}}" placeholder="Grito de guerra" aria-label="Grito de guerra" {{gdis editable}}>
-    <div class="vsub">{{#if sponsor}}<span class="tag">{{sponsor.name}}</span><small>{{perks}}</small>{{else}}<span class="tag">Sin patrocinador</span>{{/if}}</div></div>
-  <div class="tnum {{#if over}}bad{{/if}}"><b>{{build.cost}}</b><span>de <input type="number" name="system.limit" value="{{s.limit}}" min="0" aria-label="Límite de bidones"> bidones</span></div>
-  <div class="tnum votes"><b>{{s.votes}}</b><span>votos</span></div>
+  <button type="button" class="plain tlogo" data-action="img" data-tooltip="{{localize "gaslands.UI.CambiarImagen"}}" aria-label="{{localize "gaslands.UI.CambiarImagen"}}"><img src="{{img}}" alt=""></button>
+  <div class="tid"><input class="tname" style="--t:{{nameSize}}" name="name" value="{{a.name}}" aria-label="{{localize "gaslands.UI.NombreDeLaEscuderia"}}" {{gdis editable}}><input class="tmotto" name="system.motto" value="{{s.motto}}" placeholder="{{localize "gaslands.UI.GritoDeGuerra"}}" aria-label="{{localize "gaslands.UI.GritoDeGuerra"}}" {{gdis editable}}>
+    <div class="vsub">{{#if sponsor}}<span class="tag">{{sponsor.name}}</span><small>{{perks}}</small>{{else}}<span class="tag">{{localize "gaslands.UI.SinPatrocinador"}}</span>{{/if}}</div></div>
+  <div class="tnum {{#if over}}bad{{/if}}"><b>{{build.cost}}</b><span>{{localize "gaslands.UI.De"}} <input type="number" name="system.limit" value="{{s.limit}}" min="0" aria-label="{{localize "gaslands.UI.LimiteDeBidones"}}"> {{localize "gaslands.UI.Bidones"}}</span></div>
+  <div class="tnum votes"><b>{{s.votes}}</b><span>{{localize "gaslands.UI.Votos"}}</span></div>
 </header>
 <nav class="gtabs">
-  <button type="button" data-action="gtab" data-tab="garaje" class="{{#if (eq tab 'garaje')}}on{{/if}}">Garaje</button><button type="button" data-action="gtab" data-tab="votos" class="{{#if (eq tab 'votos')}}on{{/if}}">Votos</button><button type="button" data-action="gtab" data-tab="patrocinio" class="{{#if (eq tab 'patrocinio')}}on{{/if}}">Patrocinio</button><button type="button" data-action="gtab" data-tab="campana" class="{{#if (eq tab 'campana')}}on{{/if}}">Campaña</button>
+  <button type="button" data-action="gtab" data-tab="garaje" class="{{#if (eq tab 'garaje')}}on{{/if}}">{{localize "gaslands.UI.Garaje"}}</button><button type="button" data-action="gtab" data-tab="votos" class="{{#if (eq tab 'votos')}}on{{/if}}">{{localize "gaslands.UI.Votos2"}}</button><button type="button" data-action="gtab" data-tab="patrocinio" class="{{#if (eq tab 'patrocinio')}}on{{/if}}">{{localize "gaslands.UI.Patrocinio"}}</button><button type="button" data-action="gtab" data-tab="campana" class="{{#if (eq tab 'campana')}}on{{/if}}">{{localize "gaslands.UI.Campana"}}</button>
 </nav>
 </div>

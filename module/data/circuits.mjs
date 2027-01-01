@@ -1,3 +1,4 @@
+import { registraDatos } from "../i18n.mjs";
 /**
  * Circuitos de ejemplo del manual (p. 125), en mm sobre un tablero de 954 mm: es lo que mide el dibujo cuando el hueco
  * de sus metas volantes es una Recta Larga. Carreteras: puntos del eje, trazado propio entre las metas
@@ -97,3 +98,5 @@ export const CIRCUITS = {
 };
 /** El tablero del dibujo va centrado en la mesa de 120 cm: queda sitio para la parrilla. */
 export const OFF = (1200 - 954) / 2;
+
+registraDatos({ CIRCUITS });

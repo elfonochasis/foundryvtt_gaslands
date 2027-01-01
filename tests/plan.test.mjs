@@ -1,3 +1,4 @@
+import "./i18n-simulado.mjs";
 import test from "node:test";
 import assert from "node:assert/strict";
 import * as G from "../module/geometry.mjs";

@@ -1,5 +1,6 @@
 /** Todo cambio sobre documentos ajenos pasa por el cliente del director de juego activo. */
 import { ID } from "./config.mjs";
+import { t as tr } from "./i18n.mjs";
 const wait = new Map();
 let queue = Promise.resolve();
 const HANDLERS = {
@@ -34,7 +35,7 @@ const HANDLERS = {
     if (a?.documentName === "Actor") await a.createEmbeddedDocuments("Item", [item]);
   },
   spawn: async ({ sceneId, type, data }) => {
-    if (!["Drawing", "Token"].includes(type)) return;
+    if (![tr("gaslands.UI.Drawing"), tr("gaslands.UI.Token")].includes(type)) return;
     const d = await game.scenes.get(sceneId)?.createEmbeddedDocuments(type, data);
     return d?.map((x) => x.uuid);
   },
@@ -89,7 +90,7 @@ export async function asGM(action, payload) {
   // con dos directores, la carrera la escribe solo el activo
   if (game.user.isGM && (action !== "race" || !lead || lead.id === game.user.id)) return HANDLERS[action](payload);
   if (!lead) {
-    ui.notifications.warn("Hace falta un director de juego conectado para aplicar este cambio.");
+    ui.notifications.warn(tr("gaslands.UI.HaceFaltaUnDirectorDeJuego"));
     return null;
   }
   const id = foundry.utils.randomID();

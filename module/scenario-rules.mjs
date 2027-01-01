@@ -1,3 +1,4 @@
+import { t as tr, registraDatos } from "./i18n.mjs";
 /** Reglas puras de los escenarios: premios especiales, final de partida, bordes y botín. Sin dependencias de Foundry. */
 const top = (T, f) => {
   const m = Math.max(0, ...T.map(f));
@@ -17,7 +18,7 @@ export function verdict(id, { teams: T, when = "ahora", boxes = 0, zombies = 99,
     most = (f, why) => ({ win: top(T, f), why });
   const last =
       when !== "ahora" && multi && alive.length === 1
-        ? { win: alive.map((t) => t.id), why: "Es la única escudería con vehículos en juego." }
+        ? { win: alive.map((t) => t.id), why: tr("gaslands.UI.EsLaUnicaEscuderiaConVehiculos") }
         : null,
     end = when === "fin";
   switch (id) {
@@ -25,53 +26,53 @@ export function verdict(id, { teams: T, when = "ahora", boxes = 0, zombies = 99,
     case "carrera-mortal":
       return last;
     case "arena-mortal": // sin reapariciones (p. 130): si caen todos a la vez, no puede ganar nadie
-      return when !== "ahora" && !alive.length ? { win: [], why: "No queda ningún vehículo en juego." } : last;
+      return when !== "ahora" && !alive.length ? { win: [], why: tr("gaslands.UI.NoQuedaNingunVehiculoEnJuego") } : last;
     case "capturar-bandera": {
       const L = T.filter((t) => t.best >= 2);
-      return L.length ? { win: L.map((t) => t.id), why: "Uno de sus vehículos lleva dos banderas." } : null;
+      return L.length ? { win: L.map((t) => t.id), why: tr("gaslands.UI.UnoDeSusVehiculosLlevaDos") } : null;
     }
     case "banderas-movedizas":
-      return reach(3, "Llega a 3 puntos de victoria.");
+      return reach(3, tr("gaslands.UI.LlegaA3PuntosDeVictoria"));
     case "directo":
-      return reach(15, "Llega a 15 puntos de victoria.");
+      return reach(15, tr("gaslands.UI.LlegaA15PuntosDeVictoria"));
     case "salvamento":
       return end || (when === "fase" && T.reduce((n, t) => n + t.alive, 0) <= 1)
-        ? most((t) => t.cargo, "Reúne más puntos de reciclaje.")
+        ? most((t) => t.cargo, tr("gaslands.UI.ReuneMasPuntosDeReciclaje"))
         : null;
     case "entrega":
       return when === "vacia" && T.some((t) => t.vp >= 2)
-        ? { win: T.filter((t) => t.first).map((t) => t.id), why: "Fue la primera en sumar 2 puntos de victoria." }
+        ? { win: T.filter((t) => t.first).map((t) => t.id), why: tr("gaslands.UI.FueLaPrimeraEnSumar2") }
         : null;
     case "carroneros":
-      return end || (boxes && T.some((t) => t.cargo > boxes / 2)) ? most((t) => t.cargo, "Tiene más contenedores.") : null;
+      return end || (boxes && T.some((t) => t.cargo > boxes / 2)) ? most((t) => t.cargo, tr("gaslands.UI.TieneMasContenedores")) : null;
     case "revolucion":
-      return reach(3, "Llega a 3 puntos de victoria.") ?? (end ? most((t) => t.vp, "Tiene más puntos de victoria.") : null);
+      return reach(3, tr("gaslands.UI.LlegaA3PuntosDeVictoria")) ?? (end ? most((t) => t.vp, tr("gaslands.UI.TieneMasPuntosDeVictoria")) : null);
     case "zombis":
-      return end || zombies < 10 || T.some((t) => t.cargo >= 20) || last ? most((t) => t.cargo, "Ha capturado más zombis.") : null;
+      return end || zombies < 10 || T.some((t) => t.cargo >= 20) || last ? most((t) => t.cargo, tr("gaslands.UI.HaCapturadoMasZombis")) : null;
     case "caza-mayor": {
-      if (!beasts) return most((t) => t.vp, "No quedan criaturas y tiene más trofeos.");
+      if (!beasts) return most((t) => t.vp, tr("gaslands.UI.NoQuedanCriaturasYTieneMas"));
       const L = T.filter((t) => t.near >= Math.min(2, beasts));
-      return L.length ? { win: L.map((t) => t.id), why: "Ha llevado a las criaturas hasta su punto de reaparición." } : null;
+      return L.length ? { win: L.map((t) => t.id), why: tr("gaslands.UI.HaLlevadoALasCriaturasHasta") } : null;
     }
     case "incursion": {
       const L = T.filter((t) => t.near >= 2);
       return L.length
-        ? { win: L.map((t) => t.id), why: "Tiene dos banderas a alcance corto de su punto." }
+        ? { win: L.map((t) => t.id), why: tr("gaslands.UI.TieneDosBanderasAAlcanceCorto") }
         : end
-          ? most((t) => t.far, "Tiene más banderas a alcance medio de su punto o a bordo.")
+          ? most((t) => t.far, tr("gaslands.UI.TieneMasBanderasAAlcanceMedio"))
           : null;
     }
     case "choque-monster":
       return (
-        (when !== "ahora" ? reach(5, "Llega a 5 puntos de victoria.") : null) ??
-        (end ? most((t) => t.vp, "Tiene más puntos de victoria.") : null)
+        (when !== "ahora" ? reach(5, tr("gaslands.UI.LlegaA5PuntosDeVictoria")) : null) ??
+        (end ? most((t) => t.vp, tr("gaslands.UI.TieneMasPuntosDeVictoria")) : null)
       );
     case "comandante":
-      return reach(3, "Reúne tres trofeos.");
+      return reach(3, tr("gaslands.UI.ReuneTresTrofeos"));
     case "camionsaurio":
       return (
-        reach(T.length === 2 ? 3 : 5, `Llega a ${T.length === 2 ? 3 : 5} puntos de victoria.`) ??
-        (end ? most((t) => t.vp, "Tiene más puntos de victoria.") : null)
+        reach(T.length === 2 ? 3 : 5, tr("gaslands.UI.LlegaAPPuntosDeVictoria", { p: T.length === 2 ? 3 : 5 })) ??
+        (end ? most((t) => t.vp, tr("gaslands.UI.TieneMasPuntosDeVictoria")) : null)
       );
   }
   return null;
@@ -151,3 +152,5 @@ export function gridPoints(R, n, rnd = Math.random) {
     return [R.x0 + (W * ((i % c) + 0.5 + (rnd() - 0.5) * 0.5)) / k, R.y0 + (H * (row + 0.5 + (rnd() - 0.5) * 0.5)) / f];
   });
 }
+
+registraDatos({ SIDES });

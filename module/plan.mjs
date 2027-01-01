@@ -3,6 +3,7 @@ import * as G from "./geometry.mjs";
 import { MOVES, TEMPLATES } from "./data/templates.mjs";
 import { VEHICLES, WEAPONS, UPGRADES, SPONSORS } from "./data/catalog.mjs";
 import { legality, templateHazard, spendShift, diceHazards, smashDice } from "./rules.mjs";
+import { registraDatos } from "./i18n.mjs";
 
 /** noise: error al valorar (mm). look: mira también su siguiente movimiento. cap: marcha que busca. focus: concentra el fuego. threat: teme los disparos ajenos. */
 export const LEVELS = {
@@ -274,3 +275,5 @@ export function draftTeam(budget, sponsor = "", rnd = Math.random) {
   }
   return out;
 }
+
+registraDatos({ LEVELS });

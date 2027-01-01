@@ -16,11 +16,12 @@ import "./collision.mjs";
 import "./ai.mjs";
 import { TurnBar } from "./turnbar.mjs";
 import { registrarSoporte } from "./soporte.mjs";
+import { t as trI18n, registraDatos, D as Dtxt } from "./i18n.mjs";
 
 registrarSoporte({
   id: "gaslands",
   tipo: "system",
-  titulo: "Gaslands: Repostado",
+  titulo: Dtxt("gaslands.Datos._.GaslandsRepostado", "Gaslands: Repostado"),
   repo: "https://github.com/elfonochasis/foundryvtt_gaslands",
 });
 
@@ -44,14 +45,14 @@ const pulse = foundry.utils.debounce(() => {
 const selected = () => canvas.tokens?.controlled[0]?.document ?? P.tokenFor(game.user.character ?? {}) ?? null;
 const act = {
   dice: async () => {
-    const n = await askNumber("Dados de derrape", { min: 1, max: 10, value: 3 });
+    const n = await askNumber(trI18n("gaslands.UI.DadosDeDerrape"), { min: 1, max: 10, value: 3 });
     if (n) await skidRoll(n, selected()?.actor);
   },
   move: () => ManeuverApp.open(selected()),
   attack: async () => {
     const t = selected();
-    if (!t || t.actor?.type !== "vehicle") return ui.notifications.warn("Selecciona un vehículo.");
-    if (!t.actor.isMine()) return ui.notifications.warn("No controlas ese vehículo.");
+    if (!t || t.actor?.type !== "vehicle") return ui.notifications.warn(trI18n("gaslands.UI.SeleccionaUnVehiculo"));
+    if (!t.actor.isMine()) return ui.notifications.warn(trI18n("gaslands.UI.NoControlasEseVehiculo"));
     if (await R.mayAttack(t.actor)) new AttackApp(t).render({ force: true });
   },
   end: async () => {
@@ -85,51 +86,51 @@ Hooks.once("init", () => {
   });
   S(
     "votes",
-    "Votos de la audiencia",
-    "Usa la regla opcional de votos (p. 88): se ganan automáticamente y se gastan desde la dirección de carrera.",
+    trI18n("gaslands.UI.VotosDeLaAudiencia"),
+    trI18n("gaslands.UI.UsaLaReglaOpcionalDeVotos"),
     Boolean,
     true,
     { onChange: () => R.RaceApp.refresh() },
   );
   S(
     "touchUse",
-    "«Si la tocas, la usas»",
-    "Al elegir plantilla ya no se puede cambiar por otra (p. 38). Si la desactivas, además se ve cada plantilla sobre la pista antes de elegirla. El director siempre puede volver atrás.",
+    trI18n("gaslands.UI.SiLaTocasLaUsas"),
+    trI18n("gaslands.UI.AlElegirPlantillaYaNoSe"),
     Boolean,
     true,
   );
   S(
     "autoEvade",
-    "Evasión automática",
-    "Tira la evasión del objetivo al momento, salvo que tenga ventajas que exijan decidir.",
+    trI18n("gaslands.UI.EvasionAutomatica"),
+    trI18n("gaslands.UI.TiraLaEvasionDelObjetivoAl"),
     Boolean,
     true,
   );
   S(
     "autoWreck",
-    "Siniestros automáticos",
-    "Encadena los pasos de un siniestro (derrape, reinicio y explosión) si no hay colisiones que resolver entre medias.",
+    trI18n("gaslands.UI.SiniestrosAutomaticos"),
+    trI18n("gaslands.UI.EncadenaLosPasosDeUnSiniestro"),
     Boolean,
     true,
   );
   S(
     "autoPass",
-    "Pasar turno automáticamente",
-    "Salta a las escuderías sin vehículos por activar aunque tengan votos para gastar.",
+    trI18n("gaslands.UI.PasarTurnoAutomaticamente"),
+    trI18n("gaslands.UI.SaltaALasEscuderiasSinVehiculos"),
     Boolean,
     false,
   );
-  S("showIntro", "Presentar el escenario", "Publica en el chat el objetivo del escenario al empezar.", Boolean, true);
+  S("showIntro", trI18n("gaslands.UI.PresentarElEscenario"), trI18n("gaslands.UI.PublicaEnElChatElObjetivo"), Boolean, true);
   S(
     "resistSwap",
-    "Revolución en directo: cambiar puntos por resistencia",
-    "En una temporada televisada, cada PV de ese escenario puede cambiarse por 1 punto de resistencia (p. 141).",
+    trI18n("gaslands.UI.RevolucionEnDirectoCambiarPuntosPor"),
+    trI18n("gaslands.UI.EnUnaTemporadaTelevisadaCadaPv"),
     Boolean,
     false,
   );
   game.settings.register(ID, "badges", {
-    name: "Indicadores sobre las fichas",
-    hint: "Marcha, PC y peligro encima de cada vehículo.",
+    name: trI18n("gaslands.UI.IndicadoresSobreLasFichas"),
+    hint: trI18n("gaslands.UI.MarchaPcYPeligroEncimaDe"),
     scope: "client",
     config: true,
     type: Boolean,
@@ -137,8 +138,8 @@ Hooks.once("init", () => {
     onChange: () => canvas.tokens?.placeables.forEach(V.drawBadge),
   });
   game.settings.register(ID, "turnBar", {
-    name: "Barra de turno",
-    hint: "Muestra arriba a quién le toca, qué falta por resolver y los botones de tu turno.",
+    name: trI18n("gaslands.UI.BarraDeTurno"),
+    hint: trI18n("gaslands.UI.MuestraArribaAQuienLeToca"),
     scope: "client",
     config: true,
     type: Boolean,
@@ -146,8 +147,8 @@ Hooks.once("init", () => {
     onChange: () => TurnBar.refresh(),
   });
   game.settings.register(ID, "rotatedShape", {
-    name: "Silueta girada",
-    hint: "El borde y la zona pulsable de la ficha giran con el vehículo. Desactívalo si algún módulo de fichas da problemas.",
+    name: trI18n("gaslands.UI.SiluetaGirada"),
+    hint: trI18n("gaslands.UI.ElBordeYLaZonaPulsable"),
     scope: "client",
     config: true,
     type: Boolean,
@@ -155,7 +156,7 @@ Hooks.once("init", () => {
     requiresReload: true,
   });
   game.settings.register(ID, "openRace", {
-    name: "Abrir la dirección de carrera al entrar",
+    name: trI18n("gaslands.UI.AbrirLaDireccionDeCarreraAl"),
     scope: "client",
     config: true,
     type: Boolean,
@@ -171,7 +172,7 @@ Hooks.once("init", () => {
   CONFIG.Dice.terms.k = SkidDie;
   const font = (file, weight) => ({ urls: [`systems/${ID}/fonts/${file}-latin-${weight}-normal.woff2`], weight });
   CONFIG.fontDefinitions["Saira Condensed"] = { editor: true, fonts: [500, 600, 800].map((w) => font("saira-condensed", w)) };
-  for (const w of ["Display", "Stencil"])
+  for (const w of [trI18n("gaslands.UI.Display"), trI18n("gaslands.UI.Stencil")])
     CONFIG.fontDefinitions[`Big Shoulders ${w}`] = { editor: true, fonts: [font(`big-shoulders-${w.toLowerCase()}`, 900)] };
   const { DocumentSheetConfig } = foundry.applications.apps,
     reg = (T, cls, types, label) =>
@@ -182,10 +183,10 @@ Hooks.once("init", () => {
   } catch {
     /* sin hojas clásicas */
   }
-  reg(Actor, VehicleSheet, ["vehicle"], "Ficha de vehículo");
-  reg(Actor, TeamSheet, ["team"], "Escudería");
-  reg(Actor, PropSheet, ["prop"], "Escenografía");
-  reg(Item, GasItemSheet, null, "Equipo de Gaslands");
+  reg(Actor, VehicleSheet, ["vehicle"], trI18n("gaslands.UI.FichaDeVehiculo"));
+  reg(Actor, TeamSheet, ["team"], trI18n("gaslands.UI.Escuderia"));
+  reg(Actor, PropSheet, ["prop"], trI18n("gaslands.UI.Escenografia"));
+  reg(Item, GasItemSheet, null, trI18n("gaslands.UI.EquipoDeGaslands"));
   const H = Handlebars.helpers,
     h = (n, f) => {
       if (!H[n]) Handlebars.registerHelper(n, f);
@@ -196,18 +197,18 @@ Hooks.once("init", () => {
   h("gdis", (v) => (v ? "" : "disabled"));
   const key = (k, name, code, mod = ["Shift"]) =>
     game.keybindings.register(ID, k, {
-      name: `Gaslands: ${name}`,
+      name: trI18n("gaslands.UI.GaslandsName", { name }),
       editable: [{ key: code, modifiers: mod }],
       onDown: () => {
         act[k]();
         return true;
       },
     });
-  key("move", "paso de movimiento", "KeyM");
-  key("attack", "paso de ataque", "KeyA");
-  key("end", "fin de activación", "KeyF");
-  key("ranges", "mostrar alcances y arcos", "KeyR");
-  key("race", "dirección de carrera", "KeyG");
+  key("move", trI18n("gaslands.UI.PasoDeMovimiento"), "KeyM");
+  key("attack", trI18n("gaslands.UI.PasoDeAtaque2"), "KeyA");
+  key("end", trI18n("gaslands.UI.FinDeActivacion2"), "KeyF");
+  key("ranges", trI18n("gaslands.UI.MostrarAlcancesYArcos"), "KeyR");
+  key("race", trI18n("gaslands.UI.DireccionDeCarrera"), "KeyG");
   key("undo", "deshacer movimiento", "KeyZ");
   registerChatHooks();
   game.gaslands = {
@@ -249,10 +250,10 @@ Hooks.once("ready", () => {
   registerDice();
   if (game.settings.get(ID, "openRace")) new R.RaceApp().render({ force: true });
   if (game.user.isGM && !game.actors.some((a) => a.type === "team"))
-    ui.notifications.info("Gaslands: crea un actor de tipo «Escudería» por jugador y una pista desde la dirección de carrera (Mayús + G).");
+    ui.notifications.info(trI18n("gaslands.UI.GaslandsCreaUnActorDeTipo"));
 });
 Hooks.once("diceSoNiceReady", (d) => {
-  d.addSystem({ id: ID, name: "Gaslands: Repostado" }, "preferred");
+  d.addSystem({ id: ID, name: trI18n("gaslands.Datos._.GaslandsRepostado") }, "preferred");
   const f = (n) => `systems/${ID}/assets/dados/${n.slice(5)}.png`,
     img = FACE.slice(1).map(f);
   const set = (name, description, background, foreground) =>
@@ -279,12 +280,12 @@ Hooks.once("diceSoNiceReady", (d) => {
 });
 Hooks.on("getSceneControlButtons", (c) => {
   const tools = {
-    gasMove: ["Paso de movimiento (Mayús + M)", "fa-solid fa-road", act.move],
-    gasAttack: ["Paso de ataque (Mayús + A)", "fa-solid fa-crosshairs", act.attack],
-    gasRanges: ["Alcances y arcos (Mayús + R)", "fa-solid fa-bullseye", act.ranges],
-    gasDice: ["Tirar dados de derrape", "fa-solid fa-dice", act.dice],
-    ...(game.user.isGM ? { gasDesign: ["Diseñar circuito", "fa-solid fa-pen-ruler", () => DesignApp.open()] } : {}),
-    gasRace: ["Dirección de carrera (Mayús + G)", "fa-solid fa-flag-checkered", act.race],
+    gasMove: [trI18n("gaslands.UI.PasoDeMovimientoMayusM"), "fa-solid fa-road", act.move],
+    gasAttack: [trI18n("gaslands.UI.PasoDeAtaqueMayusA"), "fa-solid fa-crosshairs", act.attack],
+    gasRanges: [trI18n("gaslands.UI.AlcancesYArcosMayusR"), "fa-solid fa-bullseye", act.ranges],
+    gasDice: [trI18n("gaslands.UI.TirarDadosDeDerrape"), "fa-solid fa-dice", act.dice],
+    ...(game.user.isGM ? { gasDesign: [trI18n("gaslands.UI.DisenarCircuito"), "fa-solid fa-pen-ruler", () => DesignApp.open()] } : {}),
+    gasRace: [trI18n("gaslands.UI.DireccionDeCarreraMayusG"), "fa-solid fa-flag-checkered", act.race],
   };
   const t = c.tokens?.tools;
   if (!t) return;
@@ -302,7 +303,7 @@ Hooks.on("renderTokenHUD", (hud, html) => {
     ["move", "steering-wheel", "Mover"],
     ["attack", "targeting", "Atacar"],
     ["ranges", "archery-target", "Alcances"],
-    ["end", "checkered-flag", "Fin de activación"],
+    ["end", "checkered-flag", trI18n("gaslands.UI.FinDeActivacion")],
   ]) {
     const b = document.createElement("button");
     b.type = "button";
@@ -429,3 +430,5 @@ Hooks.on("updateActor", (a, c) => {
       if (t.texture.src !== src) t.update({ "texture.src": src });
     }
 });
+
+registraDatos({ NAME });

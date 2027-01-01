@@ -10,6 +10,7 @@ import * as V from "./canvas.mjs";
 import * as P from "./play.mjs";
 import { evadeRoll } from "./attack.mjs";
 import * as S from "./scenario.mjs";
+import { t as tr, registraDatos } from "./i18n.mjs";
 
 const SIDES = { frontal: "su frontal", lateral: "su lateral", trasero: "su trasera" };
 const isProp = (d) => d?.actor?.type === "prop" || d?.actor?.system.status === "siniestro";
@@ -63,8 +64,8 @@ export async function postCollision(aDoc, bId, { control = false, ball = false, 
   if (b.type === "prop" && b.system.volatile) {
     const [r] = await d6(1);
     if (r >= 4) {
-      await notice(`${bDoc.name}: ¡estalla!`, `Sale ${r}.`, { ic: "bright-explosion" });
-      await P.blast(bDoc, b.system.weight, "Obstáculo volátil");
+      await notice(tr("gaslands.UI.NameEstalla", { name: bDoc.name }), tr("gaslands.UI.SaleR", { r }), { ic: "bright-explosion" });
+      await P.blast(bDoc, b.system.weight, tr("gaslands.UI.ObstaculoVolatil"));
       await asGM("removeToken", { uuid: bDoc.uuid });
       if (move) await post("sigue", { t: aDoc.uuid, move }, { actor: a });
       return;
@@ -98,7 +99,7 @@ function autoReact(s) {
       back = front === a ? b : a;
     if (!s.exA && !s.exB && front.system.gear.value > back.system.gear.value) {
       s.ra = s.rb = "evade";
-      s.log.push("El vehículo de delante se aleja: ambos evaden.");
+      s.log.push(tr("gaslands.UI.ElVehiculoDeDelanteSeAleja"));
       return;
     }
   }
@@ -119,14 +120,14 @@ function options(s, k) {
       ["evade", "Evadir", "speedometer"],
     ],
     lighter = (ot?.weight ?? s.bWeight) < me.weight;
-  if (me.has("trituradora")) L.push(["tritura", "Embestir con Trituradora", "spiked-wall"]);
+  if (me.has("trituradora")) L.push(["tritura", tr("gaslands.UI.EmbestirConTrituradora"), "spiked-wall"]);
   if (k === "a" && s.active) {
     if (me.has("martinete") && lighter && !s.prop) L.push(["martinete", "Martinete", "warhammer"]);
     if (me.has("tip") && s.ori !== "frontal" && V.enemyOf(me, ot)) L.push(["tip", "TIP", "police-badge"]);
     if (me.has("rebufo") && s.ori === "trasera") L.push(["rebufo", "Rebufo", "fast-forward-button"]);
     if (me.has("pasar-por-encima") && lighter && !ot?.has?.("pasar-por-encima") && s.move)
-      L.push(["encima", "Pasar por encima", "car-wheel"]);
-    if (me.has("conductor-especialista") && s.move) L.push(["ignora", "Conductor especialista: ignorar (+3 peligro)", "wingfoot"]);
+      L.push(["encima", tr("gaslands.UI.PasarPorEncima"), "car-wheel"]);
+    if (me.has("conductor-especialista") && s.move) L.push(["ignora", tr("gaslands.UI.ConductorEspecialistaIgnorar3Peligro"), "wingfoot"]);
   }
   return L;
 }
@@ -146,11 +147,11 @@ async function react(m, s, d) {
   if (s[`r${k}`] || s.done) return;
   if (["encima", "ignora"].includes(r)) {
     s.done = true;
-    s.log.push(r === "encima" ? "Pasa por encima: ignora la obstrucción." : "Ignora la obstrucción.");
+    s.log.push(r === "encima" ? tr("gaslands.UI.PasaPorEncimaIgnoraLaObstruccion") : tr("gaslands.UI.IgnoraLaObstruccion"));
     await patch(m, s);
     if (r === "ignora" && !P.used(docOf(s.a).actor, "stunt")) {
       await P.markUsed(docOf(s.a).actor, "stunt");
-      await P.addHazards(docOf(s.a).actor, 3, { why: "Conductor especialista" });
+      await P.addHazards(docOf(s.a).actor, 3, { why: tr("gaslands.UI.ConductorEspecialista") });
     }
     return continueMove(docOf(s.a), s.move, [docOf(s.b)?.id]);
   }
@@ -161,14 +162,14 @@ async function react(m, s, d) {
       L = MOVES.filter((t) => TEMPLATES[t].gears[g] === "p");
     s.tip = L.length
       ? await choose(
-          "TIP: plantilla peligrosa para el rival",
+          tr("gaslands.UI.TipPlantillaPeligrosaParaElRival"),
           L.map((t) => ({ value: t, label: TEMPLATES[t].name })),
         )
       : null;
     s.tipM = s.tip
-      ? await choose("¿Hacia qué lado?", [
-          { value: false, label: "Un lado" },
-          { value: true, label: "El otro" },
+      ? await choose(tr("gaslands.UI.HaciaQueLado"), [
+          { value: false, label: tr("gaslands.UI.UnLado") },
+          { value: true, label: tr("gaslands.UI.ElOtro") },
         ])
       : false;
   }
@@ -198,10 +199,10 @@ async function deflect(s, a, b) {
   if (!s.prop || !s.active || !a.has("deflector-delantero") || P.used(a, "deflect", "round")) return false;
   if (
     !(await choose(
-      "Deflector delantero",
+      tr("gaslands.UI.DeflectorDelantero"),
       [
-        { value: true, label: `Tratar ${b.name} como destructible` },
-        { value: false, label: "Reservarlo" },
+        { value: true, label: tr("gaslands.UI.TratarNameComoDestructible", { name: b.name }) },
+        { value: false, label: tr("gaslands.UI.Reservarlo") },
       ],
       { who: a },
     ))
@@ -236,7 +237,7 @@ async function resolve(m, s) {
     const c = smashDice(me, ot, s.ori, { control: s.control && k === "a" });
     if (s.ball && k === "a") {
       c.dice += 2;
-      c.parts.push(["Bola de demolición", 2]);
+      c.parts.push([tr("gaslands.UI.BolaDeDemolicion"), 2]);
     }
     s[`n${k.toUpperCase()}`] = c.dice;
     const dice = await d6(c.dice, "ataque"),
@@ -274,7 +275,7 @@ async function resolve(m, s) {
   if (smashA && a.has("depresivos") && !s.prop && s.active) {
     hb = -2;
     await upActor(b, { "system.crewPhaseLoss": b.system.crewPhaseLoss + 1 });
-    s.log.push(`Depresivos: ${s.bName} pierde 1 de Tripulación en esta fase.`);
+    s.log.push(tr("gaslands.UI.DepresivosBnamePierde1DeTripulacion", { bName: s.bName }));
   }
   if (a.system.flimsy) ha++;
   if (b.system.flimsy) hb++;
@@ -294,15 +295,15 @@ async function resolve(m, s) {
         .filter(Boolean)
         .join(" · "),
     );
-  s.log.push(`Peligro: ${s.aName} ${ha >= 0 ? "+" : ""}${ha}${s.prop ? "" : `, ${s.bName} ${hb >= 0 ? "+" : ""}${hb}`}.`);
+  s.log.push(tr("gaslands.UI.PeligroAnamePHaP2", { aName: s.aName, p: ha >= 0 ? "+" : "", ha, p2: s.prop ? "" : `, ${s.bName} ${hb >= 0 ? "+" : ""}${hb}` }));
   if (["martinete"].includes(s.ra) && !s.prop) s.follow = "martinete";
   if (s.tip) s.follow = "tip";
   if (s.ra === "rebufo") s.follow = "rebufo";
   const lateral = !s.prop && s.sideA === "lateral" && s.sideB === "lateral" && smashA;
   if (lateral && a.sponsorHas("pinball") && s.active)
-    s.log.push("<b>Pinball</b>: puede resolver un segundo paso de movimiento después del actual.");
+    s.log.push(`<b>${tr("gaslands.UI.Pinball")}</b>${tr("gaslands.UI.PuedeResolverUnSegundoPasoDe")}`);
   if (b.has?.("esfumarse") && s.ori === "trasera" && s.sideB === "trasero" && smashA && s.rb === "evade") {
-    s.log.push(`<b>Esfumarse</b>: ${s.bName} hará una activación gratuita al terminar esta.`);
+    s.log.push(`<b>${tr("gaslands.UI.Esfumarse")}</b>${tr("gaslands.UI.BnameHaraUnaActivacionGratuitaAl", { bName: s.bName })}`);
     await upActor(b, { "system.used.vanish": true });
   }
   await patch(m, s);
@@ -364,10 +365,10 @@ export async function continueMove(doc, mv, ignore = []) {
 registerCard("sigue", {
   render: (s) =>
     shell(
-      "Vía libre",
+      tr("gaslands.UI.ViaLibre"),
       s.done
-        ? "<p>Movimiento completado.</p>"
-        : `<p>La obstrucción ya no está: el vehículo puede seguir hasta su posición final.</p>${btn("go", "Continuar el movimiento", { who: docOf(s.t)?.actor?.uuid, ic: "steering-wheel" })}`,
+        ? `<p>${tr("gaslands.UI.MovimientoCompletado")}</p>`
+        : `<p>${tr("gaslands.UI.LaObstruccionYaNoEstaEl")}</p>${btn("go", tr("gaslands.UI.ContinuarElMovimiento"), { who: docOf(s.t)?.actor?.uuid, ic: "steering-wheel" })}`,
       { ic: "arrow-up" },
     ),
   actions: {
@@ -388,7 +389,7 @@ registerCard("colision", {
     },
     martinete: async (m, s) => {
       const t = docOf(s.b);
-      if (!t || !(await V.relocate(t, { range: "corto", hint: "Recoloca a la víctima a alcance corto." }))) return;
+      if (!t || !(await V.relocate(t, { range: "corto", hint: tr("gaslands.UI.RecolocaALaVictimaAAlcance") }))) return;
       s.follow = null;
       await patch(m, s);
     },
@@ -416,7 +417,7 @@ registerCard("colision", {
               .join("")}</div>`;
     // El vehículo activo declara primero (p. 53)
     const reacts =
-      s.done && !s.rows ? "" : pick("a") + (s.ra || s.rb ? pick("b") : `<p class="ghint">Después reacciona ${esc(s.bName)}.</p>`);
+      s.done && !s.rows ? "" : pick("a") + (s.ra || s.rb ? pick("b") : `<p class="ghint">${tr("gaslands.UI.DespuesReaccionaBname", { bName: esc(s.bName) })}</p>`);
     const rows = (s.rows ?? [])
       .map(
         (r) =>
@@ -425,17 +426,19 @@ registerCard("colision", {
       .join("");
     const f =
       s.follow === "martinete"
-        ? btn("martinete", "Recolocar a la víctima", { who: w("a"), ic: "warhammer" })
+        ? btn("martinete", tr("gaslands.UI.RecolocarALaVictima"), { who: w("a"), ic: "warhammer" })
         : s.follow === "tip"
           ? btn("tip", `TIP: ${TEMPLATES[s.tip]?.name}`, { who: w("a"), ic: "police-badge" })
           : s.follow === "rebufo"
-            ? btn("rebufo", "Subir marcha", { who: w("a"), data: { v: 1 } }) +
-              btn("rebufo", "Bajar marcha", { who: w("a"), data: { v: -1 } })
+            ? btn("rebufo", tr("gaslands.UI.SubirMarcha"), { who: w("a"), data: { v: 1 } }) +
+              btn("rebufo", tr("gaslands.UI.BajarMarcha"), { who: w("a"), data: { v: -1 } })
             : "";
     return shell(
-      `Colisión ${s.ori}`,
-      `${s.done ? "" : `<p class="gwindow">¡Ventana de colisión!</p>`}<p class="gvs"><b>${esc(s.aName)}</b> golpea con ${SIDES[s.sideA]} · <b>${esc(s.bName)}</b>${s.prop ? " (obstáculo)" : ` recibe en ${SIDES[s.sideB]}`}</p>${!s.done && !s.prop ? btn("ori", "Cambiar orientación", { who: w("a"), cls: "mini" }) : ""}${reacts}${rows}${s.log.length ? `<div class="gout">${s.log.map((x) => `<span>${x}</span>`).join("")}</div>` : ""}${f}`,
-      { ic: "bright-explosion", color: col, sub: s.control ? "Durante una pérdida de control" : "" },
+      tr("gaslands.UI.ColisionOri", { ori: s.ori }),
+      `${s.done ? "" : `<p class="gwindow">${tr("gaslands.UI.VentanaDeColision")}</p>`}<p class="gvs"><b>${esc(s.aName)}</b> ${tr("gaslands.UI.GolpeaConSidea", { sideA: SIDES[s.sideA] })} <b>${esc(s.bName)}</b>${s.prop ? tr("gaslands.UI.Obstaculo") : tr("gaslands.UI.RecibeEnSideb", { sideB: SIDES[s.sideB] })}</p>${!s.done && !s.prop ? btn("ori", tr("gaslands.UI.CambiarOrientacion"), { who: w("a"), cls: "mini" }) : ""}${reacts}${rows}${s.log.length ? `<div class="gout">${s.log.map((x) => `<span>${x}</span>`).join("")}</div>` : ""}${f}`,
+      { ic: "bright-explosion", color: col, sub: s.control ? tr("gaslands.UI.DuranteUnaPerdidaDeControl") : "" },
     );
   },
 });
+
+registraDatos({ SIDES, NAMES });

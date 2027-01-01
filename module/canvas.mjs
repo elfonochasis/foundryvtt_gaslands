@@ -5,6 +5,7 @@ import * as G from "./geometry.mjs";
 import { axis, strip, edgeFree, onRoad, bend } from "./road.mjs";
 import { upToken, asGM } from "./socket.mjs";
 import { fx } from "./fx.mjs";
+import { t as trI18n } from "./i18n.mjs";
 
 /** Píxeles por milímetro de la escena vista. */
 export const pxmm = () => (canvas.scene.grid.units === "mm" ? canvas.dimensions.distancePixels : canvas.dimensions.size / 10);
@@ -270,7 +271,7 @@ export async function drawSurface(kind, poly, extra = {}) {
     strokeWidth: 4,
     strokeAlpha: 0.9,
     text: extra.text ?? def.name.toUpperCase(),
-    fontFamily: "Saira Condensed",
+    fontFamily: trI18n("gaslands.UI.SairaCondensed"),
     fontSize: Math.max(14, Math.round(6 * k)),
     textColor: "#efe3c8",
     textAlpha: 0.8,
@@ -300,7 +301,7 @@ export function paintLine(o) {
   if (!g) return;
   const last = all.at(-1).gate,
     flag = !g.gate || g.gate === last,
-    name = !g.gate ? (g.loop && last ? "Salida y meta" : "Salida") : g.gate === last ? "Meta" : `Meta volante ${g.gate}`,
+    name = !g.gate ? (g.loop && last ? trI18n("gaslands.UI.SalidaYMeta") : "Salida") : g.gate === last ? "Meta" : trI18n("gaslands.UI.MetaVolanteGate", { gate: g.gate }),
     { x, y } = o.position, // Foundry 13 mueve el objeto; el 14 lo deja en el origen
     key = [x, y, g.dir, name, ...g.a, ...g.b].join();
   if (o._gasLine?.key === key && !o._gasLine.destroyed) return;
@@ -327,7 +328,7 @@ export function paintLine(o) {
     p.beginFill(0xf2b705, 0.9).drawPolygon([u - 7 * k, -8 * k, u, -15 * k, u + 7 * k, -8 * k, u + 7 * k, -11 * k, u, -18 * k, u - 7 * k, -11 * k]).endFill(); // prettier-ignore
   }
   const t = new PIXI.Text(name.toUpperCase(), {
-    fontFamily: "Saira Condensed",
+    fontFamily: trI18n("gaslands.UI.SairaCondensed"),
     fontWeight: "800",
     fontSize: 72,
     fill: "#ffffff",
@@ -444,7 +445,7 @@ export function preview(shapes, key) {
     }
     if (s.text) {
       const t = new PIXI.Text(s.text, {
-        fontFamily: "Saira Condensed",
+        fontFamily: trI18n("gaslands.UI.SairaCondensed"),
         fontWeight: "800",
         fontSize: 72,
         fill: s.color ?? "#16181a",
@@ -616,7 +617,7 @@ export function pickPose({
         down: (p, e) => {
           if (e.button === 2) return finish(null);
           if (e.button) return;
-          if (!ok) return ui.notifications.warn("Ahí no se puede colocar.");
+          if (!ok) return ui.notifications.warn(trI18n("gaslands.UI.AhiNoSePuedeColocar"));
           finish(now);
         },
         wheel: (e, stop) => {
@@ -631,7 +632,7 @@ export function pickPose({
       [
         ["Clic", "aceptar"],
         ...(fixed || !step ? [] : [["Rueda", "girar"]]),
-        ...(snap ? [["Alt", "sin ajustar"]] : []),
+        ...(snap ? [[trI18n("gaslands.UI.Alt"), trI18n("gaslands.UI.SinAjustar")]] : []),
         ["Esc", "cancelar"],
       ],
     );
@@ -659,7 +660,7 @@ export async function relocate(doc, { range = null, keepFacing = false, hint = "
   const r = await pickPose({
     start: p0,
     step: keepFacing ? 0 : 15,
-    hint: hint || "Clic para colocar, rueda para girar, clic derecho para cancelar.",
+    hint: hint || trI18n("gaslands.UI.ClicParaColocarRuedaParaGirar"),
     valid: (p) => G.gap(home, G.box(p, l, w)) <= max && !others.some((o) => G.overlap(G.box(p, l, w), o.poly)),
     draw: (p, ok) => [
       ...(range ? [{ poly: ring(p0, l, w, max), color: "#f2b705", alpha: 0.06, width: 2 }] : []),
@@ -685,7 +686,7 @@ export function ring(p, l, w, d) {
   return G.toWorld(out, p);
 }
 /** Encara un vehículo (o conjunto articulado, que gira como una pieza, p. 119) hacia el cursor. */
-export async function pivotTool(doc, { limit = 360, hint = "Mueve el ratón para encarar el vehículo y haz clic.", who = doc.actor } = {}) {
+export async function pivotTool(doc, { limit = 360, hint = trI18n("gaslands.UI.MueveElRatonParaEncararEl"), who = doc.actor } = {}) {
   if (auto(who)) return pivotBy(doc, brain.pivot(doc, limit, who));
   const tr = trailerOf(doc),
     p0 = poseOf(doc),
@@ -731,7 +732,7 @@ export async function pivotBy(doc, deg, others = obstacles(doc), pivot = null) {
 }
 /** Engancha una ficha de remolque a la cabina (mismo actor, imagen y tamaño propios). */
 export async function addTrailer(cab) {
-  if (trailerOf(cab)) return ui.notifications.info("Ese vehículo ya lleva el remolque enganchado.");
+  if (trailerOf(cab)) return ui.notifications.info(trI18n("gaslands.UI.EseVehiculoYaLlevaElRemolque"));
   const rig = cab.actor.system.category === "camion-de-guerra",
     size = rig ? { w: 50, l: 150 } : { w: cab.actor.system.size.w, l: 80 },
     s = canvas.dimensions.size,
@@ -878,7 +879,7 @@ export function drawBadge(tk) {
       g.lineStyle(4 * u, em ? 0xf2b705 : col(a.team.system.color), 1).drawRect(-2, -2, W + 4, H + 4);
       if (em) {
         const t = new PIXI.Text("EMISOR", {
-          fontFamily: "Saira Condensed",
+          fontFamily: trI18n("gaslands.UI.SairaCondensed"),
           fontWeight: "800",
           fontSize: 54,
           fill: "#f2b705",
@@ -905,7 +906,7 @@ export function drawBadge(tk) {
     W = 104,
     K = 0x16181a;
   const text = (t, x, y, size, fill) => {
-    const m = new PIXI.Text(t, { fontFamily: "Saira Condensed", fontWeight: "800", fontSize: size * 3, fill });
+    const m = new PIXI.Text(t, { fontFamily: trI18n("gaslands.UI.SairaCondensed"), fontWeight: "800", fontSize: size * 3, fill });
     m.scale.set(1 / 3);
     m.anchor.set(0.5);
     m.position.set(x, y + size * 0.05);

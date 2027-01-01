@@ -1,4 +1,5 @@
 import * as C from "./data/catalog.mjs";
+import { registraDatos, D } from "./i18n.mjs";
 export const ID = "gaslands";
 export const ROOT = `systems/${ID}`;
 export const icon = (n) => `${ROOT}/icons/${n}.svg`;
@@ -151,7 +152,7 @@ const RAMS = () => ["frontal", "trasero", "lateral"].map((facing) => itemData("u
   });
 export const SPECIALS = {
   criatura: special(
-    "Criatura radiactiva gigante",
+    D("gaslands.Datos._.CriaturaRadiactivaGigante", "Criatura radiactiva gigante"),
     "criatura",
     [itemData("weapon", WEAPON("lanzallamas"), { facing: "torreta" }), ...RAMS()],
     {
@@ -207,3 +208,5 @@ export const SURFACES = {
   meta: { name: "Meta volante", color: "#f2b705", gate: true },
 };
 export { C as CATALOG };
+
+registraDatos({ PROPS, SPECIALS, ROADS, SURFACES });

@@ -10,6 +10,7 @@ import { spawnProp } from "./attack.mjs";
 import { brain } from "./machine.mjs";
 import { arrange } from "./rules.mjs";
 import { CIRCUITS, OFF } from "./data/circuits.mjs";
+import { t as trI18n, registraDatos } from "./i18n.mjs";
 
 const team = (id) => game.actors.get(id),
   save = (data) => asGM("race", { data }),
@@ -25,7 +26,7 @@ const team = (id) => game.actors.get(id),
 const LEVEL = () => Scene.implementation.metadata?.defaultLevelId;
 const background = (src) =>
   LEVEL()
-    ? { levels: [{ _id: LEVEL(), name: "Pista", background: { src, color: EARTH } }], initialLevel: LEVEL() }
+    ? { levels: [{ _id: LEVEL(), name: trI18n("gaslands.UI.Pista"), background: { src, color: EARTH } }], initialLevel: LEVEL() }
     : { background: { src }, backgroundColor: EARTH };
 const mapOf = (scene) => (LEVEL() ? scene.levels?.contents[0]?.background?.src : scene.background?.src);
 export async function setMap(scene, src) {
@@ -65,31 +66,31 @@ export async function createTrack() {
   if (!game.user.isGM) return;
   const r = await foundry.applications.api.DialogV2.wait({
     classes: ["gaslands", "gdialog"],
-    window: { title: "Nueva pista" },
+    window: { title: trI18n("gaslands.UI.NuevaPista") },
     rejectClose: false,
     position: { width: 480 },
-    content: `<div class="form-group"><label for="gt-n">Nombre</label><input id="gt-n" name="n" value="Pista de Gaslands"></div>
-      <div class="form-group"><label for="gt-c">Circuito</label><select id="gt-c" name="c"><option value="">Vacía</option>${Object.entries(
+    content: `<div class="form-group"><label for="gt-n">${trI18n("gaslands.UI.Nombre")}</label><input id="gt-n" name="n" value="Pista de Gaslands"></div>
+      <div class="form-group"><label for="gt-c">${trI18n("gaslands.UI.Circuito")}</label><select id="gt-c" name="c"><option value="">${trI18n("gaslands.UI.Vacia")}</option>${Object.entries(
         CIRCUITS,
       )
         .map(([k, c]) => `<option value="${k}">${c.name}</option>`)
         .join("")}</select></div>
-      <div class="form-group"><label for="gt-m">Mapa</label><select id="gt-m" name="m">${Object.entries(MAPS)
+      <div class="form-group"><label for="gt-m">${trI18n("gaslands.UI.Mapa")}</label><select id="gt-m" name="m">${Object.entries(MAPS)
         .map(([k, n]) => `<option value="${k}">${n}</option>`)
         .join("")}</select></div>
-      <div class="form-group"><label>Mapa propio</label><file-picker name="src" type="imagevideo" placeholder="Opcional"></file-picker></div>
-      <div class="form-group"><label for="gt-w">Ancho (cm)</label><input id="gt-w" type="number" name="w" value="120" min="40" max="300"></div>
-      <div class="form-group"><label for="gt-h">Alto (cm)</label><input id="gt-h" type="number" name="h" value="120" min="40" max="300"></div>
-      <p>Con un mapa propio, el alto se ajusta solo a la imagen. Los circuitos del manual usan una mesa de 120 × 120 cm.</p>`,
+      <div class="form-group"><label>${trI18n("gaslands.UI.MapaPropio")}</label><file-picker name="src" type="imagevideo" placeholder="${trI18n("gaslands.UI.Opcional")}"></file-picker></div>
+      <div class="form-group"><label for="gt-w">${trI18n("gaslands.UI.AnchoCm")}</label><input id="gt-w" type="number" name="w" value="120" min="40" max="300"></div>
+      <div class="form-group"><label for="gt-h">${trI18n("gaslands.UI.AltoCm")}</label><input id="gt-h" type="number" name="h" value="120" min="40" max="300"></div>
+      <p>${trI18n("gaslands.UI.ConUnMapaPropioElAlto")}</p>`,
     buttons: [
       {
         action: "ok",
-        label: "Crear la pista",
+        label: trI18n("gaslands.UI.CrearLaPista"),
         default: true,
         callback: (e, b) => {
           const f = b.form.elements;
           return {
-            n: f.n.value.trim() || "Pista de Gaslands",
+            n: f.n.value.trim() || trI18n("gaslands.UI.PistaDeGaslands"),
             c: f.c.value,
             m: f.m.value,
             src: f.src?.value ?? "",
@@ -142,7 +143,7 @@ async function heightFor(src, w, fallback) {
 }
 /** Cambia el mapa de la escena que se está viendo. */
 export function changeMap() {
-  if (!canvas.ready) return ui.notifications.warn("Abre una escena.");
+  if (!canvas.ready) return ui.notifications.warn(trI18n("gaslands.UI.AbreUnaEscena"));
   const Picker = foundry.applications.apps.FilePicker.implementation;
   return new Picker({
     type: "imagevideo",
@@ -155,12 +156,12 @@ export function changeMap() {
 }
 /** Pone un mapa cualquiera a la escala de las plantillas: 1 casilla = 1 cm. */
 export async function fitTable() {
-  if (!canvas.ready) return ui.notifications.warn("Abre una escena.");
-  const w = await askNumber("Ajustar la escala", {
+  if (!canvas.ready) return ui.notifications.warn(trI18n("gaslands.UI.AbreUnaEscena"));
+  const w = await askNumber(trI18n("gaslands.UI.AjustarLaEscala"), {
     min: 40,
     max: 300,
     value: size(tableSize().w),
-    text: "¿Cuántos centímetros de mesa representa el ancho del mapa? Un coche mide 3 × 6 cm y una Recta Larga, 18. El manual juega «Autopistas salvajes» en 120 × 120 cm. Lo que ya esté colocado conserva su sitio en el mapa.",
+    text: trI18n("gaslands.UI.CuantosCentimetrosDeMesaRepresentaEl"),
   });
   if (w) await rescale(size(w), mapOf(canvas.scene));
 }
@@ -218,7 +219,7 @@ const lines = () =>
 const poseOfLine = ({ a, b, dir }) => ({ x: (a[0] + b[0]) / 2, y: (a[1] + b[1]) / 2, a: dir });
 /** Nombre de cada línea según su sitio en el circuito. */
 export const lineName = (i, n, loop) =>
-  i === 0 ? (loop ? "Línea de salida y meta" : "Línea de salida") : i === n - 1 && !loop ? "Línea de meta" : `Meta volante ${i}`;
+  i === 0 ? (loop ? trI18n("gaslands.UI.LineaDeSalidaYMeta") : trI18n("gaslands.UI.LineaDeSalida")) : i === n - 1 && !loop ? trI18n("gaslands.UI.LineaDeMeta") : trI18n("gaslands.UI.MetaVolanteI", { i });
 const ghost = (p) => [
   { poly: G.box(p, 8, L), color: "#f2b705", alpha: 0.6, line: "#16181a", shadow: true },
   { poly: [[p.x, p.y], G.move([p.x, p.y], p.a, 40)], open: true, color: "#ffc22e", width: 8 },
@@ -233,7 +234,7 @@ const postSize = (T) => (T[0] ? V.sizeOf(T[0]).w : undefined);
 export async function placeGate() {
   const n = lines().length,
     q = await V.pickPose({
-      hint: `${n ? `Línea ${n + 1} del circuito` : "Línea de salida"}: la flecha marca el sentido de la carrera.`,
+      hint: trI18n("gaslands.UI.PLaFlechaMarcaElSentido", { p: n ? trI18n("gaslands.UI.LineaPDelCircuito", { p: n + 1 }) : trI18n("gaslands.UI.LineaDeSalida") }),
       draw: ghost,
       ...acrossRoad,
     });
@@ -270,7 +271,7 @@ export const lineAction = {
       u = underLine(from),
       q = await V.pickPose({
         start: u ? { ...from, a: G.norm(from.a - u.a) } : from,
-        hint: "Nuevo sitio de la línea: la flecha marca el sentido de la carrera.",
+        hint: trI18n("gaslands.UI.NuevoSitioDeLaLineaLa"),
         draw: ghost,
         ...acrossRoad,
       });
@@ -328,7 +329,7 @@ export const linePanel = () => {
     n: i,
     name: lineName(i, O.length, loop),
     first: !i,
-    loops: i || O.length < 2 ? null : [[0, "Solo es la salida"], [1, "También es la meta"], [-1, "También es la meta, llegando de vuelta"]].map(([v, label]) => ({ v, label, on: v === loop })), // prettier-ignore
+    loops: i || O.length < 2 ? null : [[0, trI18n("gaslands.UI.SoloEsLaSalida")], [1, trI18n("gaslands.UI.TambienEsLaMeta")], [-1, trI18n("gaslands.UI.TambienEsLaMetaLlegandoDe")]].map(([v, label]) => ({ v, label, on: v === loop })), // prettier-ignore
   }));
 };
 
@@ -353,7 +354,7 @@ export async function enter(ids, on) {
   for (const id of ids) {
     const a = game.actors.get(id);
     if (!a?.isMine()) continue;
-    if (!a.system.teamId && on) ui.notifications.warn(`${a.name} no pertenece a ninguna escudería.`);
+    if (!a.system.teamId && on) ui.notifications.warn(trI18n("gaslands.UI.NameNoPerteneceANingunaEscuderia", { name: a.name }));
     else g[on ? "add" : "delete"](id);
   }
   await save({ grid: [...g] });
@@ -380,8 +381,8 @@ const footprint = (a) => ({
 /** Coloca a los apuntados tras la línea de salida o, si no la hay, los reparte por la mesa. */
 export async function placeGrid() {
   if (!game.user.isGM || !canvas.ready) return false;
-  if (racing()) return (ui.notifications.warn("La carrera está en marcha: termínala antes de rehacer la parrilla."), false);
-  if (!entries().length) return (ui.notifications.warn("Apunta antes algún vehículo."), false);
+  if (racing()) return (ui.notifications.warn(trI18n("gaslands.UI.LaCarreraEstaEnMarchaTerminala")), false);
+  if (!entries().length) return (ui.notifications.warn(trI18n("gaslands.UI.ApuntaAntesAlgunVehiculo")), false);
   if (!P.race().pole || !entries().some((e) => e.team === P.race().pole)) await drawPole();
   const L = entries(),
     line = lines()[0],
@@ -401,7 +402,7 @@ export async function placeGrid() {
     );
     if (bad)
       return (
-        ui.notifications.error("La parrilla no cabe detrás de la salida: aleja la línea del borde o despeja la escenografía."),
+        ui.notifications.error(trI18n("gaslands.UI.LaParrillaNoCabeDetrasDe")),
         false
       );
   }
@@ -482,7 +483,7 @@ export async function placeProp(kind) {
     others = s.solid === false ? [] : solids(),
     q = await V.pickPose({
       start: { x: 0, y: 0, a: 90 },
-      hint: rail ? `${n}: junto a una carretera se pega al arcén.` : `${n}: clic para colocar, rueda para girar.`,
+      hint: rail ? trI18n("gaslands.UI.NJuntoAUnaCarreteraSe", { n }) : trI18n("gaslands.UI.NClicParaColocarRuedaPara", { n }),
       snap: rail && V.roads().length ? (p) => toShoulder(kind, p, { others }) ?? p : null,
       valid: (p) => !others.some((o) => G.overlap(o, G.box(p, l, w))) && (!rail || p.free || K.fits(V.roads(), G.box(p, l, w))),
       draw: (p, ok) => [railShape(kind, p, ok)],
@@ -492,8 +493,8 @@ export async function placeProp(kind) {
       ? [...new Set([...P.race().order, ...V.vehicleTokens().map((t) => t.actor.system.teamId)].filter((id) => team(id)))]
       : [],
     teamId = own.length
-      ? ((await choose(`${n}: ¿de quién es?`, [
-          { value: "", label: "De nadie" },
+      ? ((await choose(trI18n("gaslands.UI.NDeQuienEs", { n }), [
+          { value: "", label: trI18n("gaslands.UI.DeNadie") },
           ...own.map((id) => ({ value: id, label: team(id).name })),
         ])) ?? "")
       : "";
@@ -506,9 +507,9 @@ export async function placeSurface(kind) {
       min: 20,
       max: 3000,
       value: 150,
-      text: "También puedes seleccionar dibujos ya hechos y pulsar aquí para convertirlos.",
+      text: trI18n("gaslands.UI.TambienPuedesSeleccionarDibujosYaHechos"),
     }),
-    l = w ? await askNumber("Largo (mm)", { min: 20, max: 3000, value: 150 }) : 0;
+    l = w ? await askNumber(trI18n("gaslands.UI.LargoMm"), { min: 20, max: 3000, value: 150 }) : 0;
   if (!l) return;
   const blob = ["accidentada", "traicionera", "toxica"].includes(kind),
     shape = blob
@@ -523,8 +524,10 @@ export async function placeSurface(kind) {
           [-l / 2, w / 2],
         ];
   const q = await V.pickPose({
-    hint: "Clic para colocar, rueda para girar.",
+    hint: trI18n("gaslands.UI.ClicParaColocarRuedaParaGirar2"),
     draw: (p) => [{ poly: G.toWorld(shape, p), color: SURFACES[kind].color, alpha: 0.5 }],
   });
   if (q) await V.drawSurface(kind, G.toWorld(shape, q));
 }
+
+registraDatos({ MAPS });

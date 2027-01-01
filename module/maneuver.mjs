@@ -13,6 +13,7 @@ import { postCollision } from "./collision.mjs";
 import { AttackApp } from "./attack.mjs";
 import { auto } from "./machine.mjs";
 import * as R from "./race.mjs";
+import { t as trI18n } from "./i18n.mjs";
 const { ApplicationV2, HandlebarsApplicationMixin } = foundry.applications.api;
 
 /** Miniatura SVG de una plantilla. */
@@ -43,7 +44,7 @@ export class ManeuverApp extends Panel(HandlebarsApplicationMixin(ApplicationV2)
     id: "gas-maneuver",
     classes: ["gaslands", "gpanel"],
     tag: "div",
-    window: { title: "Paso de movimiento", icon: "fa-solid fa-road", resizable: true },
+    window: { title: "gaslands.UI.PasoDeMovimiento2", icon: "fa-solid fa-road", resizable: true },
     position: { width: 480, height: 760 },
     actions: Object.fromEntries(
       [
@@ -85,12 +86,12 @@ export class ManeuverApp extends Panel(HandlebarsApplicationMixin(ApplicationV2)
     this.log = [];
   }
   static async open(doc, { free = false } = {}) {
-    if (!canvas.ready || !doc) return ui.notifications.warn("Selecciona la ficha de un vehículo en la escena.");
+    if (!canvas.ready || !doc) return ui.notifications.warn(trI18n("gaslands.UI.SeleccionaLaFichaDeUnVehiculo"));
     doc = V.cabOf(doc);
     const a = doc.actor;
-    if (a?.type !== "vehicle") return ui.notifications.warn("Selecciona un vehículo.");
-    if (!a.isMine()) return ui.notifications.warn("No controlas ese vehículo.");
-    if (!a.running) return ui.notifications.warn("Ese vehículo está fuera de combate.");
+    if (a?.type !== "vehicle") return ui.notifications.warn(trI18n("gaslands.UI.SeleccionaUnVehiculo"));
+    if (!a.isMine()) return ui.notifications.warn(trI18n("gaslands.UI.NoControlasEseVehiculo"));
+    if (!a.running) return ui.notifications.warn(trI18n("gaslands.UI.EseVehiculoEstaFueraDeCombate"));
     if (!(await R.allowed(a, { free }))) return;
     foundry.applications.instances.get("gas-maneuver")?.close();
     const app = new ManeuverApp(doc);
@@ -191,7 +192,7 @@ export class ManeuverApp extends Panel(HandlebarsApplicationMixin(ApplicationV2)
           name: t.name,
           kind: k,
           legal: !!k,
-          label: k === "t" ? "Cambio gratis" : hz ? `+${hz} peligro` : "Sin efecto",
+          label: k === "t" ? trI18n("gaslands.UI.CambioGratis") : hz ? `+${hz} peligro` : trI18n("gaslands.UI.SinEfecto"),
           when: Object.keys(t.gears)
             .map((g) => `${g}ª`)
             .join(", "),
@@ -348,7 +349,7 @@ export class ManeuverApp extends Panel(HandlebarsApplicationMixin(ApplicationV2)
                 L.map((x) => ({ value: x.uuid, label: x.name })),
               ),
             )
-          : (ui.notifications.warn("No hay aliados en juego."), null);
+          : (ui.notifications.warn(trI18n("gaslands.UI.NoHayAliadosEnJuego")), null);
       };
     if (k === "pivot") await V.pivotTool(this.doc);
     if (k === "ace" && (await V.pivotTool(this.doc, { limit: 90 }))) {
@@ -365,7 +366,7 @@ export class ManeuverApp extends Panel(HandlebarsApplicationMixin(ApplicationV2)
         left = r === 1;
       await notice(
         `${a.name}: teleportador`,
-        `${die(r, left ? "miss" : "save")} ${left ? `¡Peligro! ${esc(P.leftOf(a.team)?.name ?? "El jugador de la izquierda")} elige el destino a alcance largo.` : "Salto a alcance medio."}`,
+        `${die(r, left ? "miss" : "save")} ${left ? trI18n("gaslands.UI.PeligroPEligeElDestinoA", { p: esc(P.leftOf(a.team)?.name ?? trI18n("gaslands.UI.ElJugadorDeLaIzquierda")) }) : trI18n("gaslands.UI.SaltoAAlcanceMedio")}`,
         { ic: "teleport", color: a.team?.system.color },
       );
       await V.relocate(this.doc, { range: left ? "largo" : "medio", keepFacing: true });
@@ -373,20 +374,20 @@ export class ManeuverApp extends Panel(HandlebarsApplicationMixin(ApplicationV2)
     if (k === "anchor") {
       await P.addHazards(a, 1);
       if (
-        await choose("Anclar la cisterna", [
-          { value: true, label: "Subir una marcha" },
-          { value: false, label: "Mantener la marcha" },
+        await choose(trI18n("gaslands.UI.AnclarLaCisterna"), [
+          { value: true, label: trI18n("gaslands.UI.SubirUnaMarcha") },
+          { value: false, label: trI18n("gaslands.UI.MantenerLaMarcha") },
         ])
       )
         await P.setGear(a, a.system.gear.value + 1);
       await P.markUsed(a, "moved");
-      this.log.push("Ancla la cisterna: se salta el movimiento.");
+      this.log.push(trI18n("gaslands.UI.AnclaLaCisternaSeSaltaEl"));
       this.stage = "done";
       this.res = null;
     }
     if (k === "flames") {
-      const x = await ally("Llamas purificadoras"),
-        n = x ? await askNumber("Daño que sufres", { max: 3 }) : 0;
+      const x = await ally(trI18n("gaslands.UI.LlamasPurificadoras")),
+        n = x ? await askNumber(trI18n("gaslands.UI.DanoQueSufres"), { max: 3 }) : 0;
       if (n) {
         await P.markUsed(a, "flames");
         await P.damage(this.doc, 0, { fire: n, raw: true });
@@ -394,8 +395,8 @@ export class ManeuverApp extends Panel(HandlebarsApplicationMixin(ApplicationV2)
       }
     }
     if (k === "vision") {
-      const x = await ally("Visiones eufóricas"),
-        n = x ? await askNumber("Marcadores de peligro que absorbes", { max: Math.min(3, x.actor.system.hazards.value) }) : 0;
+      const x = await ally(trI18n("gaslands.UI.VisionesEuforicas")),
+        n = x ? await askNumber(trI18n("gaslands.UI.MarcadoresDePeligroQueAbsorbes"), { max: Math.min(3, x.actor.system.hazards.value) }) : 0;
       if (n) {
         await P.markUsed(a, "vision");
         await P.addHazards(a, n);
@@ -420,14 +421,14 @@ export class ManeuverApp extends Panel(HandlebarsApplicationMixin(ApplicationV2)
       n = a.items.find((i) => i.system.slug === "nitro");
     await P.markUsed(a, "nitro");
     if (!this.has("motor-de-turbina") && n) await upItem(n, { "system.ammo.value": n.system.ammo.value - 1 });
-    if (a.sponsorHas("iglesia-velocidad") && a.system.gear.value <= 3) await P.addVotes(a.team, 1, "La Iglesia de la Velocidad (nitro)");
+    if (a.sponsorHas("iglesia-velocidad") && a.system.gear.value <= 3) await P.addVotes(a.team, 1, trI18n("gaslands.UI.LaIglesiaDeLaVelocidadNitro"));
     const from = V.poseOf(this.doc),
       r = await P.forcedMove(this.doc, "larga");
     await P.gates(this.doc, [from, ...r.path]);
     await P.addHazards(a, Math.max(0, cap - a.system.hazards.value), { why: "Nitro" });
     this.s.nitro = cap;
-    this.log.push("¡Nitro! Recta Larga forzada.");
-    if (r.hits.length) ui.notifications.warn("Resuelve la colisión del nitro antes de seguir.");
+    this.log.push(trI18n("gaslands.UI.NitroRectaLargaForzada"));
+    if (r.hits.length) ui.notifications.warn(trI18n("gaslands.UI.ResuelveLaColisionDelNitroAntes"));
   }
   /* ── Elegir y colocar ── */
   _reverseGear() {
@@ -440,15 +441,15 @@ export class ManeuverApp extends Panel(HandlebarsApplicationMixin(ApplicationV2)
       a = this.actor,
       church = a.sponsorHas("iglesia-velocidad") && id === "larga" && a.system.gear.value <= 3;
     if (!k) {
-      if (church) await P.addVotes(a.team, 1, "La Iglesia de la Velocidad");
+      if (church) await P.addVotes(a.team, 1, trI18n("gaslands.UI.LaIglesiaDeLaVelocidad"));
       return ui.notifications.warn(
         setting("touchUse")
-          ? "Plantilla ilegal: según «Si la tocas, la usas», el jugador de tu izquierda elige otra y no podrás tirar dados (p. 38)."
-          : "Esa plantilla no está permitida en esta marcha.",
+          ? trI18n("gaslands.UI.PlantillaIlegalSegunSiLaTocas")
+          : trI18n("gaslands.UI.EsaPlantillaNoEstaPermitidaEn"),
       );
     }
     Object.assign(this.s, { id, kind: k, mirror: false, reverse: false, hz: templateHazard(id, k, this.has), start: V.poseOf(this.doc) });
-    if (church) await P.addVotes(a.team, 1, "La Iglesia de la Velocidad");
+    if (church) await P.addVotes(a.team, 1, trI18n("gaslands.UI.LaIglesiaDeLaVelocidad"));
     this.stage = "place";
     if (k === "p") await S.event("peligrosa");
     this.render();
@@ -456,7 +457,7 @@ export class ManeuverApp extends Panel(HandlebarsApplicationMixin(ApplicationV2)
   /** Hacia dónde dobla la plantilla vista desde el sentido de la marcha. */
   towards(mirror) {
     const left = G.variant(this.s.id, { mirror, reverse: this.s.reverse }).end[1] < 0;
-    return { dir: left ? "left" : "right", label: left ? "Izquierda" : "Derecha" };
+    return { dir: left ? "left" : "right", label: left ? trI18n("gaslands.UI.Izquierda") : trI18n("gaslands.UI.Derecha") };
   }
   _dir(t) {
     this.s.mirror = this.towards(false).dir !== t.dataset.dir;
@@ -467,7 +468,7 @@ export class ManeuverApp extends Panel(HandlebarsApplicationMixin(ApplicationV2)
     this.render();
   }
   _cancelPick() {
-    if (setting("touchUse") && !game.user.isGM) return ui.notifications.warn("«Si la tocas, la usas» (p. 38).");
+    if (setting("touchUse") && !game.user.isGM) return ui.notifications.warn(trI18n("gaslands.UI.SiLaTocasLaUsasP"));
     this.stage = "pick";
     V.clearPreview();
     this.render();
@@ -537,7 +538,7 @@ export class ManeuverApp extends Panel(HandlebarsApplicationMixin(ApplicationV2)
         width: 8,
       },
       ...(hit.length
-        ? [{ text: `¡Choque con ${hit[0].name}!`, at: G.move(head, -90, sp.l * 0.75), size: 11, color: "#ffffff", stroke: "#c4161c" }]
+        ? [{ text: trI18n("gaslands.UI.ChoqueConName", { name: hit[0].name }), at: G.move(head, -90, sp.l * 0.75), size: 11, color: "#ffffff", stroke: "#c4161c" }]
         : []),
     ]);
     return r;
@@ -658,10 +659,10 @@ export class ManeuverApp extends Panel(HandlebarsApplicationMixin(ApplicationV2)
       if (!d.free && !d.fixed) d.sel = !d.sel;
       return this.render();
     }
-    if (d.cancelled) return ui.notifications.info("Usa «Rehacer el reparto» para recuperar los cambios gastados.");
-    if (d.locked) return ui.notifications.warn("Ese resultado no se puede cancelar.");
-    if (d.f !== "peligro" && this.has("trastornado")) return ui.notifications.warn("Trastornado: no puede cancelar trompos ni patinazos.");
-    if (!this.spend()) return ui.notifications.warn("No quedan cambios.");
+    if (d.cancelled) return ui.notifications.info(trI18n("gaslands.UI.UsaRehacerElRepartoParaRecuperar"));
+    if (d.locked) return ui.notifications.warn(trI18n("gaslands.UI.EseResultadoNoSePuedeCancelar"));
+    if (d.f !== "peligro" && this.has("trastornado")) return ui.notifications.warn(trI18n("gaslands.UI.TrastornadoNoPuedeCancelarTromposNi"));
+    if (!this.spend()) return ui.notifications.warn(trI18n("gaslands.UI.NoQuedanCambios"));
     d.cancelled = true;
     this.render();
   }
@@ -683,7 +684,7 @@ export class ManeuverApp extends Panel(HandlebarsApplicationMixin(ApplicationV2)
   }
   async _push() {
     const S = this.dice.filter((d) => d.sel);
-    if (!S.length) return ui.notifications.info("Marca con Mayús + clic (o el botón ↻) los dados que quieres repetir.");
+    if (!S.length) return ui.notifications.info(trI18n("gaslands.UI.MarcaConMayusClicOEl"));
     if (!this.canPush()) return;
     const free = this.pushes === 0 && this.has("virtuoso") && !P.used(this.actor, "pushed");
     if (!free) this.pushHz++;
@@ -766,14 +767,14 @@ export class ManeuverApp extends Panel(HandlebarsApplicationMixin(ApplicationV2)
     if (t.dataset.kind === "max") id = n >= 3 ? "larga" : "media";
     else {
       id = await choose(
-        "Derrape poderoso",
+        trI18n("gaslands.UI.DerrapePoderoso"),
         MOVES.filter((m) => m !== "larga").map((m) => ({ value: m, label: TEMPLATES[m].name })),
       );
       if (id && !TEMPLATES[id].straight)
         mirror =
-          (await choose("¿Hacia qué lado?", [
-            { value: false, label: "Un lado" },
-            { value: true, label: "El otro" },
+          (await choose(trI18n("gaslands.UI.HaciaQueLado"), [
+            { value: false, label: trI18n("gaslands.UI.UnLado") },
+            { value: true, label: trI18n("gaslands.UI.ElOtro") },
           ])) ?? false;
     }
     if (!id) return;
@@ -841,11 +842,11 @@ export class ManeuverApp extends Panel(HandlebarsApplicationMixin(ApplicationV2)
       V.clearPreview();
       const faces = this.dice.filter((d) => !d.cancelled && d.f !== "cambio").map((d) => d.f);
       this.log.push(
-        `${TEMPLATES[this.s.id].name}${this.s.back ? " (marcha atrás)" : ""}: ${GEARS[before.gear]} → ${GEARS[w.gear]}, peligro ${before.hazards} → ${a.system.hazards.value}.`,
+        `${TEMPLATES[this.s.id].name}${this.s.back ? trI18n("gaslands.UI.MarchaAtras3") : ""}: ${GEARS[before.gear]} → ${GEARS[w.gear]}, peligro ${before.hazards} → ${a.system.hazards.value}.`,
       );
       await notice(
         `${a.name}: ${TEMPLATES[this.s.id].name}`,
-        `${skidDice(this.dice.map((d) => ({ f: d.f, free: d.free, off: d.cancelled || d.spent })))}<br>${GEARS[before.gear]} → <b>${GEARS[w.gear]}</b> · peligro ${before.hazards} → <b>${a.system.hazards.value}</b>${faces.length ? ` · ${faces.join(", ")}` : ""}${r.interrupted ? "<br><b>Movimiento interrumpido.</b>" : ""}`,
+        `${skidDice(this.dice.map((d) => ({ f: d.f, free: d.free, off: d.cancelled || d.spent })))}<br>${GEARS[before.gear]} → <b>${GEARS[w.gear]}</b> ${trI18n("gaslands.UI.PeligroHazards", { hazards: before.hazards })} <b>${a.system.hazards.value}</b>${faces.length ? ` · ${faces.join(", ")}` : ""}${r.interrupted ? `<br><b>${trI18n("gaslands.UI.MovimientoInterrumpido")}</b>` : ""}`,
         { ic: "steering-wheel", color: a.team?.system.color },
       );
       this.res = r;
@@ -872,9 +873,9 @@ export class ManeuverApp extends Panel(HandlebarsApplicationMixin(ApplicationV2)
         if (
           this.has("traccion-trasera") &&
           !auto(a) &&
-          (await choose("Tracción trasera", [
-            { value: true, label: "Pivotar sobre el morro" },
-            { value: false, label: "Pivotar sobre el centro" },
+          (await choose(trI18n("gaslands.UI.TraccionTrasera"), [
+            { value: true, label: trI18n("gaslands.UI.PivotarSobreElMorro") },
+            { value: false, label: trI18n("gaslands.UI.PivotarSobreElCentro") },
           ]))
         ) {
           const p = V.poseOf(this.doc),
@@ -883,7 +884,7 @@ export class ManeuverApp extends Panel(HandlebarsApplicationMixin(ApplicationV2)
             q = await V.pickPose({
               start: { x: f[0], y: f[1], a: p.a },
               fixed: true,
-              hint: "Trompo sobre el morro.",
+              hint: trI18n("gaslands.UI.TrompoSobreElMorro"),
               valid: (x) => Math.abs(G.norm(x.a - p.a)) <= lim,
               draw: (x) => [{ poly: G.box(G.spinAbout(p, f, G.norm(x.a - p.a)), z.l, z.w), color: "#f2b705", alpha: 0.45 }],
             });
@@ -892,7 +893,7 @@ export class ManeuverApp extends Panel(HandlebarsApplicationMixin(ApplicationV2)
           hits =
             (await V.pivotTool(this.doc, {
               limit: lim,
-              hint: `Trompo: gira hasta ${Math.min(360, lim)}º y haz clic. Clic derecho: cero grados.`,
+              hint: trI18n("gaslands.UI.TrompoGiraHastaLimYHaz", { lim: Math.min(360, lim) }),
             })) ?? [];
         for (const h of hits) await postCollision(this.doc, h);
         if (hits.length) r.interrupted = true;
@@ -906,7 +907,7 @@ export class ManeuverApp extends Panel(HandlebarsApplicationMixin(ApplicationV2)
         await P.addVotes(a.team, 1, "Demencial");
       if (spins || sliding)
         for (const t of V.within(this.doc, "corto", (x) => V.enemyOf(x, a) && x.has("pisar-los-talones")))
-          await P.addHazards(a, 1, { why: `Pisar los talones (${t.name})` });
+          await P.addHazards(a, 1, { why: trI18n("gaslands.UI.PisarLosTalonesName", { name: t.name }) });
       await this.endStep(before.pose, r);
     } finally {
       this.running = false;
@@ -937,7 +938,7 @@ export class ManeuverApp extends Panel(HandlebarsApplicationMixin(ApplicationV2)
     await P.turrets(this.doc, "enemigos");
     await P.turrets(this.doc, "primero");
     if (a.has("reactor-malta") && a.system.hazards.value >= 5) {
-      this.log.push("Reactor-acelerador: Recta Larga forzada.");
+      this.log.push(trI18n("gaslands.UI.ReactorAceleradorRectaLargaForzada"));
       await P.forcedMove(this.doc, "larga");
     }
   }
@@ -950,16 +951,16 @@ export class ManeuverApp extends Panel(HandlebarsApplicationMixin(ApplicationV2)
     if (pals.length && a.system.souls) {
       const n = a.system.souls,
         v = await choose(
-          "Cosecha de almas",
+          trI18n("gaslands.UI.CosechaDeAlmas"),
           [
             { value: "votes", label: `${n} votos` },
-            { value: "fix", label: `Reparar ${2 * n} PC a ${pals[0].name}` },
+            { value: "fix", label: trI18n("gaslands.UI.RepararNPcAName", { n: 2 * n, name: pals[0].name }) },
           ],
           { who: a },
         );
       if (!v) return;
       await upActor(a, { "system.souls": 0 });
-      if (v === "votes") await P.addVotes(a.team, n, "Cosecha de almas");
+      if (v === "votes") await P.addVotes(a.team, n, trI18n("gaslands.UI.CosechaDeAlmas"));
       else {
         const p = pals[0].actor;
         await upActor(p, { "system.hull.value": Math.min(p.system.hull.max, p.system.hull.value + 2 * n) });
@@ -1045,7 +1046,7 @@ export class ManeuverApp extends Panel(HandlebarsApplicationMixin(ApplicationV2)
       const L = V.within(this.doc, "medio"),
         id = L.length
           ? await choose(
-              "Frenético",
+              trI18n("gaslands.UI.Frenetico"),
               L.map((x) => ({ value: x.uuid, label: x.name })),
             )
           : null;
@@ -1079,14 +1080,14 @@ export class ManeuverApp extends Panel(HandlebarsApplicationMixin(ApplicationV2)
 export async function undoMove(doc) {
   doc = V.cabOf(doc);
   const u = doc.flags?.[ID]?.undo;
-  if (!u) return ui.notifications.info("No hay movimiento que deshacer.");
+  if (!u) return ui.notifications.info(trI18n("gaslands.UI.NoHayMovimientoQueDeshacer"));
   await doc.update({ x: u.x, y: u.y, rotation: u.rotation });
   const tr = V.trailerOf(doc);
   if (tr && u.tr) await tr.update(u.tr);
   await upActor(doc.actor, { "system.gear.value": u.gear, "system.hazards.value": u.hazards, "system.used.act.moved": false });
   await notice(
     `${doc.name}: movimiento deshecho`,
-    "Vuelve a su posición, marcha y peligro anteriores. Las colisiones ya resueltas no se revierten.",
+    trI18n("gaslands.UI.VuelveASuPosicionMarchaY"),
     { ic: "return-arrow" },
   );
 }

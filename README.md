@@ -115,6 +115,10 @@ Colocar la escenografía decorativa, decidir si «El escenario lo permite» al s
 
 Todos los valores se pueden cambiar en la hoja de cada vehículo u objeto.
 
+## Traducir
+
+Todo el texto del sistema está en `lang/es.json`. Para traducirlo, copia ese archivo como `lang/xx.json` (con el código del idioma), traduce los textos sin tocar las claves ni lo que va entre llaves, como `{nombre}`, y añádelo a `languages` en `system.json`. Los pasos y detalles están en la [wiki](https://github.com/elfonochasis/foundryvtt_gaslands/wiki/Traducir). Las traducciones son bienvenidas como *pull request*.
+
 ## Soporte y otros sistemas
 
 Dentro de Foundry, en **Configurar ajustes → Gaslands: Repostado (no oficial) → Soporte y otros sistemas** o con los botones de la sección **Soporte y comunidad** de la pestaña de ajustes, tienes:

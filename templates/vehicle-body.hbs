@@ -1,72 +1,72 @@
 <div class="gscroll">
 {{#if (eq tab "combate")}}
   <div class="pedals">
-    <button type="button" class="big" data-action="move"><img src="systems/gaslands/icons/steering-wheel.svg" alt="">Mover</button>
-    <button type="button" class="big fire" data-action="attack"><img src="systems/gaslands/icons/targeting.svg" alt="">Atacar</button>
-    <button type="button" class="big end" data-action="end"><img src="systems/gaslands/icons/checkered-flag.svg" alt="">Fin de activación</button>
+    <button type="button" class="big" data-action="move"><img src="systems/gaslands/icons/steering-wheel.svg" alt="">{{localize "gaslands.UI.Mover"}}</button>
+    <button type="button" class="big fire" data-action="attack"><img src="systems/gaslands/icons/targeting.svg" alt="">{{localize "gaslands.UI.Atacar"}}</button>
+    <button type="button" class="big end" data-action="end"><img src="systems/gaslands/icons/checkered-flag.svg" alt="">{{localize "gaslands.UI.FinDeActivacion"}}</button>
   </div>
   <div class="gchips">
     {{#each states}}<button type="button" data-action="toggle" data-path="system.{{k}}" class="{{#if on}}on{{/if}}"><img src="{{img}}" alt="">{{l}}</button>{{/each}}
   </div>
-  <h3 class="gh">Armamento</h3>
+  <h3 class="gh">{{localize "gaslands.UI.Armamento"}}</h3>
   <ul class="glist">
-    <li class="th"><span>Arma</span><span>Dados</span></li>
+    <li class="th"><span>{{localize "gaslands.UI.Arma"}}</span><span>{{localize "gaslands.UI.Dados2"}}</span></li>
   {{#each weapons}}
-    <li data-item-id="{{id}}"><button type="button" class="plain gic" data-action="itemChat" aria-label="Enseñar {{name}} en el chat" data-tooltip="{{tip}}"><img src="{{img}}" alt=""></button>
-      <div class="gmain"><b>{{name}}</b>{{#if trailer}}<small class="tag">Remolque</small>{{/if}}<span>{{rangeName}} · {{facingName}}{{#if traits}} · {{traits}}{{/if}}</span>
-      {{#if infinite}}<span class="ammo inf">Munición infinita</span>{{else if ammo}}<span class="ammo">{{#each ammo}}<button type="button" data-action="ammo" data-n="{{n}}" class="{{#if on}}on{{/if}}" aria-label="Munición {{n}}"></button>{{/each}}</span>{{/if}}</div>
+    <li data-item-id="{{id}}"><button type="button" class="plain gic" data-action="itemChat" aria-label="{{localize "gaslands.UI.EnsenarNameEnElChat" name=name}}" data-tooltip="{{tip}}"><img src="{{img}}" alt=""></button>
+      <div class="gmain"><b>{{name}}</b>{{#if trailer}}<small class="tag">{{localize "gaslands.UI.Remolque"}}</small>{{/if}}<span>{{rangeName}} · {{facingName}}{{#if traits}} · {{traits}}{{/if}}</span>
+      {{#if infinite}}<span class="ammo inf">{{localize "gaslands.UI.MunicionInfinita"}}</span>{{else if ammo}}<span class="ammo">{{#each ammo}}<button type="button" data-action="ammo" data-n="{{n}}" class="{{#if on}}on{{/if}}" aria-label="{{localize "gaslands.UI.MunicionN" n=n}}"></button>{{/each}}</span>{{/if}}</div>
       <i class="encara {{sys.facing}}" data-tooltip="{{facingName}}"></i><strong class="gdmg">{{dice}}</strong></li>
   {{/each}}
   </ul>
-  {{#if upgrades.length}}<h3 class="gh">Mejoras</h3>
-  <ul class="glist">{{#each upgrades}}<li data-item-id="{{id}}"><button type="button" class="plain gic" data-action="itemChat" aria-label="Enseñar {{name}} en el chat" data-tooltip="{{tip}}"><img src="{{img}}" alt=""></button><div class="gmain"><b>{{name}}</b><span>{{#if facingName}}{{facingName}} · {{/if}}{{sys.desc}}</span>{{#if ammo}}<span class="ammo">{{#each ammo}}<button type="button" data-action="ammo" data-n="{{n}}" class="{{#if on}}on{{/if}}" aria-label="Munición {{n}}"></button>{{/each}}</span>{{/if}}</div></li>{{/each}}</ul>{{/if}}
-  {{#if perks.length}}<h3 class="gh">Ventajas</h3>
-  <ul class="glist">{{#each perks}}<li data-item-id="{{id}}"><button type="button" class="plain gic" data-action="itemChat" aria-label="Enseñar {{name}} en el chat" data-tooltip="{{tip}}"><img src="{{img}}" alt=""></button><div class="gmain"><b>{{name}}</b><span>{{sys.desc}}</span></div></li>{{/each}}</ul>{{/if}}
-  <h3 class="gh">Contadores</h3>
-  <div class="gcount">{{#each counters}}<div><span>{{l}}</span><button type="button" data-action="step" data-path="system.{{k}}" data-v="-1" aria-label="Restar">−</button><b>{{v}}</b><button type="button" data-action="step" data-path="system.{{k}}" data-v="1" aria-label="Sumar">+</button></div>{{/each}}</div>
-  <h3 class="gh">Otras acciones</h3>
+  {{#if upgrades.length}}<h3 class="gh">{{localize "gaslands.UI.Mejoras"}}</h3>
+  <ul class="glist">{{#each upgrades}}<li data-item-id="{{id}}"><button type="button" class="plain gic" data-action="itemChat" aria-label="{{localize "gaslands.UI.EnsenarNameEnElChat" name=name}}" data-tooltip="{{tip}}"><img src="{{img}}" alt=""></button><div class="gmain"><b>{{name}}</b><span>{{#if facingName}}{{facingName}} · {{/if}}{{sys.desc}}</span>{{#if ammo}}<span class="ammo">{{#each ammo}}<button type="button" data-action="ammo" data-n="{{n}}" class="{{#if on}}on{{/if}}" aria-label="{{localize "gaslands.UI.MunicionN" n=n}}"></button>{{/each}}</span>{{/if}}</div></li>{{/each}}</ul>{{/if}}
+  {{#if perks.length}}<h3 class="gh">{{localize "gaslands.UI.Ventajas"}}</h3>
+  <ul class="glist">{{#each perks}}<li data-item-id="{{id}}"><button type="button" class="plain gic" data-action="itemChat" aria-label="{{localize "gaslands.UI.EnsenarNameEnElChat" name=name}}" data-tooltip="{{tip}}"><img src="{{img}}" alt=""></button><div class="gmain"><b>{{name}}</b><span>{{sys.desc}}</span></div></li>{{/each}}</ul>{{/if}}
+  <h3 class="gh">{{localize "gaslands.UI.Contadores"}}</h3>
+  <div class="gcount">{{#each counters}}<div><span>{{l}}</span><button type="button" data-action="step" data-path="system.{{k}}" data-v="-1" aria-label="{{localize "gaslands.UI.Restar"}}">−</button><b>{{v}}</b><button type="button" data-action="step" data-path="system.{{k}}" data-v="1" aria-label="{{localize "gaslands.UI.Sumar"}}">+</button></div>{{/each}}</div>
+  <h3 class="gh">{{localize "gaslands.UI.OtrasAcciones"}}</h3>
   <div class="gbtns">
-    <button type="button" data-action="ranges">Alcances y arcos</button><button type="button" data-action="pivot">Encarar</button><button type="button" data-action="undo">Deshacer movimiento</button>
-    <button type="button" data-action="control">Pérdida de control</button><button type="button" data-action="wreck">Siniestro</button><button type="button" data-action="jump">Salto en rampa</button>
-    {{#if trailerOk}}<button type="button" data-action="trailer">Enganchar remolque</button>{{/if}}<button type="button" data-action="restore">Poner a punto</button>
+    <button type="button" data-action="ranges">{{localize "gaslands.UI.AlcancesYArcos"}}</button><button type="button" data-action="pivot">{{localize "gaslands.UI.Encarar"}}</button><button type="button" data-action="undo">{{localize "gaslands.UI.DeshacerMovimiento"}}</button>
+    <button type="button" data-action="control">{{localize "gaslands.UI.PerdidaDeControl"}}</button><button type="button" data-action="wreck">{{localize "gaslands.UI.Siniestro"}}</button><button type="button" data-action="jump">{{localize "gaslands.UI.SaltoEnRampa"}}</button>
+    {{#if trailerOk}}<button type="button" data-action="trailer">{{localize "gaslands.UI.EngancharRemolque"}}</button>{{/if}}<button type="button" data-action="restore">{{localize "gaslands.UI.PonerAPunto"}}</button>
   </div>
 {{/if}}
 {{#if (eq tab "taller")}}
-  {{#if build.issues.length}}<div class="gwarn"><b>No pasa la inspección</b><ul>{{#each build.issues}}<li>{{this}}</li>{{/each}}</ul></div>{{/if}}
-  <div class="slotbar {{#if slotsOver}}over{{/if}}"><span>Casillas de construcción</span><b>{{build.slots}} / {{build.slotsMax}}</b></div>
-  <div class="gbtns shopbtns"><button type="button" data-action="shop" data-kind="weapon">Comprar arma</button><button type="button" data-action="shop" data-kind="upgrade">Comprar mejora</button><button type="button" data-action="shop" data-kind="perk">Comprar ventaja</button></div>
+  {{#if build.issues.length}}<div class="gwarn"><b>{{localize "gaslands.UI.NoPasaLaInspeccion"}}</b><ul>{{#each build.issues}}<li>{{this}}</li>{{/each}}</ul></div>{{/if}}
+  <div class="slotbar {{#if slotsOver}}over{{/if}}"><span>{{localize "gaslands.UI.CasillasDeConstruccion"}}</span><b>{{build.slots}} / {{build.slotsMax}}</b></div>
+  <div class="gbtns shopbtns"><button type="button" data-action="shop" data-kind="weapon">{{localize "gaslands.UI.ComprarArma"}}</button><button type="button" data-action="shop" data-kind="upgrade">{{localize "gaslands.UI.ComprarMejora"}}</button><button type="button" data-action="shop" data-kind="perk">{{localize "gaslands.UI.ComprarVentaja"}}</button></div>
   <ul class="glist buy">
-    <li class="th"><span>Equipo</span><span>Coste</span></li>
-    <li class="base"><div class="gmain"><b>{{cat}}</b><span>Vehículo base</span></div><span class="cost">{{build.base}}</span></li>
-    {{#each weapons}}<li data-item-id="{{id}}"><span class="gic"><img src="{{img}}" alt=""></span><div class="gmain"><b>{{name}}</b>{{#unless (eq sys.kind "personal")}}<select data-facing="{{id}}" aria-label="Encaramiento">{{#with sys}}<option value="frontal" {{gsel (eq facing "frontal")}}>Frontal</option><option value="trasero" {{gsel (eq facing "trasero")}}>Trasero</option><option value="lateral" {{gsel (eq facing "lateral")}}>Lateral</option><option value="torreta" {{gsel (eq facing "torreta")}}>Torreta (360º)</option>{{/with}}</select>{{/unless}}</div><span class="slots">{{sys.slots}} cas.</span><span class="cost">{{sys.cost}}</span><button type="button" data-action="itemEdit" class="plain gx" aria-label="Editar {{name}}"><i class="fa-solid fa-wrench"></i></button><button type="button" data-action="itemDel" class="plain gx" aria-label="Quitar {{name}}"><i class="fa-solid fa-xmark"></i></button></li>{{/each}}
-    {{#each upgrades}}<li data-item-id="{{id}}"><span class="gic"><img src="{{img}}" alt=""></span><div class="gmain"><b>{{name}}</b>{{#if sys.facing}}<select data-facing="{{id}}" aria-label="Encaramiento">{{#with sys}}<option value="frontal" {{gsel (eq facing "frontal")}}>Frontal</option><option value="trasero" {{gsel (eq facing "trasero")}}>Trasero</option><option value="lateral" {{gsel (eq facing "lateral")}}>Lateral</option>{{/with}}</select>{{/if}}</div><span class="slots">{{sys.slots}} cas.</span><span class="cost">{{sys.cost}}</span><button type="button" data-action="itemEdit" class="plain gx" aria-label="Editar {{name}}"><i class="fa-solid fa-wrench"></i></button><button type="button" data-action="itemDel" class="plain gx" aria-label="Quitar {{name}}"><i class="fa-solid fa-xmark"></i></button></li>{{/each}}
-    {{#each perks}}<li data-item-id="{{id}}"><span class="gic"><img src="{{img}}" alt=""></span><div class="gmain"><b>{{name}}</b><span>{{cls}}</span></div><span class="cost">{{sys.cost}}</span><button type="button" data-action="itemEdit" class="plain gx" aria-label="Editar {{name}}"><i class="fa-solid fa-wrench"></i></button><button type="button" data-action="itemDel" class="plain gx" aria-label="Quitar {{name}}"><i class="fa-solid fa-xmark"></i></button></li>{{/each}}
+    <li class="th"><span>{{localize "gaslands.UI.Equipo"}}</span><span>{{localize "gaslands.UI.Coste"}}</span></li>
+    <li class="base"><div class="gmain"><b>{{cat}}</b><span>{{localize "gaslands.UI.VehiculoBase"}}</span></div><span class="cost">{{build.base}}</span></li>
+    {{#each weapons}}<li data-item-id="{{id}}"><span class="gic"><img src="{{img}}" alt=""></span><div class="gmain"><b>{{name}}</b>{{#unless (eq sys.kind "personal")}}<select data-facing="{{id}}" aria-label="{{localize "gaslands.UI.Encaramiento"}}">{{#with sys}}<option value="frontal" {{gsel (eq facing "frontal")}}>{{localize "gaslands.UI.Frontal"}}</option><option value="trasero" {{gsel (eq facing "trasero")}}>{{localize "gaslands.UI.Trasero"}}</option><option value="lateral" {{gsel (eq facing "lateral")}}>{{localize "gaslands.UI.Lateral"}}</option><option value="torreta" {{gsel (eq facing "torreta")}}>{{localize "gaslands.UI.Torreta360"}}</option>{{/with}}</select>{{/unless}}</div><span class="slots">{{localize "gaslands.UI.SlotsCas" slots=sys.slots}}</span><span class="cost">{{sys.cost}}</span><button type="button" data-action="itemEdit" class="plain gx" aria-label="{{localize "gaslands.UI.EditarName" name=name}}"><i class="fa-solid fa-wrench"></i></button><button type="button" data-action="itemDel" class="plain gx" aria-label="{{localize "gaslands.UI.QuitarName" name=name}}"><i class="fa-solid fa-xmark"></i></button></li>{{/each}}
+    {{#each upgrades}}<li data-item-id="{{id}}"><span class="gic"><img src="{{img}}" alt=""></span><div class="gmain"><b>{{name}}</b>{{#if sys.facing}}<select data-facing="{{id}}" aria-label="{{localize "gaslands.UI.Encaramiento"}}">{{#with sys}}<option value="frontal" {{gsel (eq facing "frontal")}}>{{localize "gaslands.UI.Frontal"}}</option><option value="trasero" {{gsel (eq facing "trasero")}}>{{localize "gaslands.UI.Trasero"}}</option><option value="lateral" {{gsel (eq facing "lateral")}}>{{localize "gaslands.UI.Lateral"}}</option>{{/with}}</select>{{/if}}</div><span class="slots">{{localize "gaslands.UI.SlotsCas" slots=sys.slots}}</span><span class="cost">{{sys.cost}}</span><button type="button" data-action="itemEdit" class="plain gx" aria-label="{{localize "gaslands.UI.EditarName" name=name}}"><i class="fa-solid fa-wrench"></i></button><button type="button" data-action="itemDel" class="plain gx" aria-label="{{localize "gaslands.UI.QuitarName" name=name}}"><i class="fa-solid fa-xmark"></i></button></li>{{/each}}
+    {{#each perks}}<li data-item-id="{{id}}"><span class="gic"><img src="{{img}}" alt=""></span><div class="gmain"><b>{{name}}</b><span>{{cls}}</span></div><span class="cost">{{sys.cost}}</span><button type="button" data-action="itemEdit" class="plain gx" aria-label="{{localize "gaslands.UI.EditarName" name=name}}"><i class="fa-solid fa-wrench"></i></button><button type="button" data-action="itemDel" class="plain gx" aria-label="{{localize "gaslands.UI.QuitarName" name=name}}"><i class="fa-solid fa-xmark"></i></button></li>{{/each}}
   </ul>
-  <p class="ghint">El total de arriba ya aplica torretas (×3), descuentos de patrocinador y casillas especiales.</p>
-  <h3 class="gh">Ficha en la pista</h3>
-  <button type="button" class="vtop" data-action="img" data-token="1"><img src="{{a.topImg}}" alt="">Cambiar la imagen de la ficha</button>
-  <h3 class="gh">Datos de serie</h3>
+  <p class="ghint">{{localize "gaslands.UI.ElTotalDeArribaYaAplica"}}</p>
+  <h3 class="gh">{{localize "gaslands.UI.FichaEnLaPista"}}</h3>
+  <button type="button" class="vtop" data-action="img" data-token="1"><img src="{{a.topImg}}" alt="">{{localize "gaslands.UI.CambiarLaImagenDeLaFicha"}}</button>
+  <h3 class="gh">{{localize "gaslands.UI.DatosDeSerie"}}</h3>
   <div class="gform">
-    <label>Escudería<select name="system.teamId"><option value="">—</option>{{#each teams}}<option value="{{id}}" {{gsel sel}}>{{name}}</option>{{/each}}</select></label>
-    <label>Peso<input type="number" name="system.weight" value="{{s.weight}}" min="1" max="3"></label><label>Coste<input type="number" name="system.cost" value="{{s.cost}}"></label>
-    <label>Carrocería<input type="number" name="system.base.hull" value="{{s.base.hull}}"></label><label>Maniobra<input type="number" name="system.base.handling" value="{{s.base.handling}}"></label><label>Marcha máx.<input type="number" name="system.base.gear" value="{{s.base.gear}}"></label>
-    <label>Tripulación<input type="number" name="system.base.crew" value="{{s.base.crew}}"></label><label>Casillas<input type="number" name="system.base.slots" value="{{s.base.slots}}"></label><label>Ancho (mm)<input type="number" name="system.size.w" value="{{s.size.w}}"></label><label>Largo (mm)<input type="number" name="system.size.l" value="{{s.size.l}}"></label>
+    <label>{{localize "gaslands.UI.Escuderia"}}<select name="system.teamId"><option value="">—</option>{{#each teams}}<option value="{{id}}" {{gsel sel}}>{{name}}</option>{{/each}}</select></label>
+    <label>{{localize "gaslands.UI.Peso"}}<input type="number" name="system.weight" value="{{s.weight}}" min="1" max="3"></label><label>{{localize "gaslands.UI.Coste"}}<input type="number" name="system.cost" value="{{s.cost}}"></label>
+    <label>{{localize "gaslands.UI.Carroceria2"}}<input type="number" name="system.base.hull" value="{{s.base.hull}}"></label><label>{{localize "gaslands.UI.Maniobra2"}}<input type="number" name="system.base.handling" value="{{s.base.handling}}"></label><label>{{localize "gaslands.UI.MarchaMax2"}}<input type="number" name="system.base.gear" value="{{s.base.gear}}"></label>
+    <label>{{localize "gaslands.UI.Tripulacion3"}}<input type="number" name="system.base.crew" value="{{s.base.crew}}"></label><label>{{localize "gaslands.UI.Casillas"}}<input type="number" name="system.base.slots" value="{{s.base.slots}}"></label><label>{{localize "gaslands.UI.AnchoMm"}}<input type="number" name="system.size.w" value="{{s.size.w}}"></label><label>{{localize "gaslands.UI.LargoMm"}}<input type="number" name="system.size.l" value="{{s.size.l}}"></label>
   </div>
 {{/if}}
 {{#if (eq tab "reglas")}}
-  {{#if traits.length}}<h3 class="gh">Reglas del vehículo</h3><dl class="grules">{{#each traits}}<dt>{{n}} <i>p. {{p}}</i></dt><dd>{{d}}</dd>{{/each}}</dl>{{/if}}
+  {{#if traits.length}}<h3 class="gh">{{localize "gaslands.UI.ReglasDelVehiculo"}}</h3><dl class="grules">{{#each traits}}<dt>{{n}} <i>p. {{p}}</i></dt><dd>{{d}}</dd>{{/each}}</dl>{{/if}}
   {{#if sponsor}}<h3 class="gh">{{sponsor.name}}</h3><dl class="grules">{{#each rules}}<dt>{{n}}</dt><dd>{{d}}</dd>{{/each}}</dl>{{/if}}
-  {{#if perks.length}}<h3 class="gh">Ventajas</h3><dl class="grules">{{#each perks}}<dt>{{name}} <i>{{cls}}</i></dt><dd>{{sys.desc}}</dd>{{/each}}</dl>{{/if}}
-  {{#unless traits.length}}{{#unless sponsor}}<p class="gempty">Sin reglas especiales. Únelo a una escudería con patrocinador para ver las suyas.</p>{{/unless}}{{/unless}}
+  {{#if perks.length}}<h3 class="gh">{{localize "gaslands.UI.Ventajas"}}</h3><dl class="grules">{{#each perks}}<dt>{{name}} <i>{{cls}}</i></dt><dd>{{sys.desc}}</dd>{{/each}}</dl>{{/if}}
+  {{#unless traits.length}}{{#unless sponsor}}<p class="gempty">{{localize "gaslands.UI.SinReglasEspecialesUneloAUna"}}</p>{{/unless}}{{/unless}}
 {{/if}}
 {{#if (eq tab "historial")}}
-  <h3 class="gh">Cicatrices de campaña</h3>
-  <div class="gcount"><div><span>Abolladuras</span><button type="button" data-action="step" data-path="system.dents" data-v="-1" aria-label="Restar">−</button><b>{{s.dents}}</b><button type="button" data-action="step" data-path="system.dents" data-v="1" aria-label="Sumar">+</button></div><div><span>PC perdidos para siempre</span><button type="button" data-action="step" data-path="system.hullLost" data-v="-1" aria-label="Restar">−</button><b>{{s.hullLost}}</b><button type="button" data-action="step" data-path="system.hullLost" data-v="1" aria-label="Sumar">+</button></div></div>
-  <div class="gchips"><button type="button" data-action="toggle" data-path="system.flimsy" class="{{#if s.flimsy}}on{{/if}}">Chasis endeble</button><button type="button" data-action="toggle" data-path="system.favourite" class="{{#if s.favourite}}on{{/if}}">Favorito de los telespectadores</button></div>
-  {{#if injuries.length}}<h3 class="gh">Lesiones</h3><ul class="glist">{{#each injuries}}<li data-item-id="{{id}}"><span class="gic"><img src="{{img}}" alt=""></span><div class="gmain"><b>{{name}}</b><span>{{sys.desc}}</span></div><button type="button" data-action="itemDel" class="plain gx" aria-label="Quitar {{name}}"><i class="fa-solid fa-xmark"></i></button></li>{{/each}}</ul>{{/if}}
-  <h3 class="gh">Cambiar abolladuras por lesiones</h3>
-  <ul class="glist inj">{{#each shopInj}}<li><div class="gmain"><b>{{name}}</b><span>{{desc}}</span></div><button type="button" data-action="injury" data-slug="{{slug}}" {{gdis ok}}>{{dents}} {{#if (eq dents 1)}}abolladura{{else}}abolladuras{{/if}}</button></li>{{/each}}</ul>
-  <h3 class="gh">Notas</h3>
+  <h3 class="gh">{{localize "gaslands.UI.CicatricesDeCampana"}}</h3>
+  <div class="gcount"><div><span>{{localize "gaslands.UI.Abolladuras"}}</span><button type="button" data-action="step" data-path="system.dents" data-v="-1" aria-label="{{localize "gaslands.UI.Restar"}}">−</button><b>{{s.dents}}</b><button type="button" data-action="step" data-path="system.dents" data-v="1" aria-label="{{localize "gaslands.UI.Sumar"}}">+</button></div><div><span>{{localize "gaslands.UI.PcPerdidosParaSiempre"}}</span><button type="button" data-action="step" data-path="system.hullLost" data-v="-1" aria-label="{{localize "gaslands.UI.Restar"}}">−</button><b>{{s.hullLost}}</b><button type="button" data-action="step" data-path="system.hullLost" data-v="1" aria-label="{{localize "gaslands.UI.Sumar"}}">+</button></div></div>
+  <div class="gchips"><button type="button" data-action="toggle" data-path="system.flimsy" class="{{#if s.flimsy}}on{{/if}}">{{localize "gaslands.UI.ChasisEndeble"}}</button><button type="button" data-action="toggle" data-path="system.favourite" class="{{#if s.favourite}}on{{/if}}">{{localize "gaslands.UI.FavoritoDeLosTelespectadores"}}</button></div>
+  {{#if injuries.length}}<h3 class="gh">{{localize "gaslands.UI.Lesiones"}}</h3><ul class="glist">{{#each injuries}}<li data-item-id="{{id}}"><span class="gic"><img src="{{img}}" alt=""></span><div class="gmain"><b>{{name}}</b><span>{{sys.desc}}</span></div><button type="button" data-action="itemDel" class="plain gx" aria-label="{{localize "gaslands.UI.QuitarName" name=name}}"><i class="fa-solid fa-xmark"></i></button></li>{{/each}}</ul>{{/if}}
+  <h3 class="gh">{{localize "gaslands.UI.CambiarAbolladurasPorLesiones"}}</h3>
+  <ul class="glist inj">{{#each shopInj}}<li><div class="gmain"><b>{{name}}</b><span>{{desc}}</span></div><button type="button" data-action="injury" data-slug="{{slug}}" {{gdis ok}}>{{dents}} {{#if (eq dents 1)}}{{localize "gaslands.UI.Abolladura"}}{{else}}{{localize "gaslands.UI.Abolladuras2"}}{{/if}}</button></li>{{/each}}</ul>
+  <h3 class="gh">{{localize "gaslands.UI.Notas"}}</h3>
   {{#if editable}}<prose-mirror name="system.notes" value="{{s.notes}}" toggled>{{{notes}}}</prose-mirror>{{else}}{{{notes}}}{{/if}}
 {{/if}}
 </div>

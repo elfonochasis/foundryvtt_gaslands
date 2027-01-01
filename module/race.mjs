@@ -17,6 +17,7 @@ import { DesignApp } from "./design.mjs";
 import { LEVELS, AI_SPONSORS } from "./plan.mjs";
 import { Panel, once } from "./ui.mjs";
 import { sidePole } from "./scenario-rules.mjs";
+import { t as tr } from "./i18n.mjs";
 const { ApplicationV2, HandlebarsApplicationMixin } = foundry.applications.api;
 
 export const EMPTY = {
@@ -99,19 +100,19 @@ const canRevive = (t) =>
 const driving = () => game.users.activeGM?.id === game.user.id;
 /** Tarjetas del chat que alguien tiene que resolver. must: la carrera espera por ellas; ready: ya se puede contestar. */
 const CARDS = {
-  ataque: (s) => s.stage === "evade" && !s.noEvade && mustAsk(docOf(s.tgt)?.actor ?? {}) && { who: s.tgt, must: true, label: "evasión" },
-  colision: (s) => !s.done && docOf(s.a) && docOf(s.b) && (!s.ra || !s.rb) && { who: s.ra ? s.b : s.a, must: true, label: "colisión" },
+  ataque: (s) => s.stage === "evade" && !s.noEvade && mustAsk(docOf(s.tgt)?.actor ?? {}) && { who: s.tgt, must: true, label: tr("gaslands.UI.Evasion2") },
+  colision: (s) => !s.done && docOf(s.a) && docOf(s.b) && (!s.ra || !s.rb) && { who: s.ra ? s.b : s.a, must: true, label: tr("gaslands.UI.Colision") },
   siniestro: (s) => s.step < 3 && { who: s.t, must: true, ready: s.step === 1 ? !s.self : !!s.wait, late: true, label: "siniestro" },
   control: (s) => {
     if (s.step >= 4) return null;
     const a = docOf(s.t)?.actor,
       left = (s.step === 3 || (s.rig && s.flip && !s.crunch && s.step === 2)) && P.leftOf(a?.team);
-    return { who: left ? left.uuid : s.t, on: s.t, must: true, late: true, label: "pérdida de control" };
+    return { who: left ? left.uuid : s.t, on: s.t, must: true, late: true, label: tr("gaslands.UI.PerdidaDeControl2") };
   },
-  fuera: (s) => !s.done && { who: s.t, must: true, label: "salida de la mesa" },
+  fuera: (s) => !s.done && { who: s.t, must: true, label: tr("gaslands.UI.SalidaDeLaMesa") },
   sirena: (s) => !s.done && { who: s.t, must: true, label: "sirena" },
-  pole: (s) => !s.done && { who: s.t, must: true, label: "entrega de la pole" },
-  lleva: (s) => !s.done && { who: s.t, must: true, label: "portador de la bandera" },
+  pole: (s) => !s.done && { who: s.t, must: true, label: tr("gaslands.UI.EntregaDeLaPole") },
+  lleva: (s) => !s.done && { who: s.t, must: true, label: tr("gaslands.UI.PortadorDeLaBandera") },
   sigue: (s) => !s.done && { who: s.t },
   esfuma: (s) => !s.done && { who: s.t },
   contra: (s) => !s.done && { who: s.t },
@@ -140,21 +141,21 @@ export const pending = () => cards().filter((c) => c.must || (auto(c.who) && c.t
 export function blocked(a, { free = false } = {}) {
   const r = P.race();
   if (!r.round || r.winner) return "";
-  if (auto(a)) return `A ${a.name} lo conduce la máquina.`;
+  if (auto(a)) return tr("gaslands.UI.ANameLoConduceLaMaquina", { name: a.name });
   if (r.active === a.id) return "";
-  if (r.active) return `${game.actors.get(r.active)?.name ?? "Otro vehículo"} todavía no ha terminado su activación.`;
+  if (r.active) return tr("gaslands.UI.PTodaviaNoHaTerminadoSu", { p: game.actors.get(r.active)?.name ?? tr("gaslands.UI.OtroVehiculo") });
   const p = pending();
-  if (p.length) return `Falta resolver en el chat: ${p.map((c) => `${c.label ?? "decisión"} de ${c.name}`).join(", ")}.`;
+  if (p.length) return tr("gaslands.UI.FaltaResolverEnElChatP", { p: p.map((c) => tr("gaslands.UI.PDeName", { p: c.label ?? tr("gaslands.UI.Decision"), name: c.name })).join(", ") });
   if (free || r.beast?.id === a.id) return "";
-  if (r.turn && r.turn !== a.system.teamId) return `Le toca a ${team(r.turn)?.name ?? "otra escudería"}.`;
-  if (r.activated.includes(a.id)) return `${a.name} ya se ha activado en esta fase.`;
-  if (a.system.gear.value < r.phase) return `${a.name} va en ${GEARS[a.system.gear.value]} y esta es la fase de ${GEARS[r.phase]}.`;
+  if (r.turn && r.turn !== a.system.teamId) return tr("gaslands.UI.LeTocaAP", { p: team(r.turn)?.name ?? tr("gaslands.UI.OtraEscuderia") });
+  if (r.activated.includes(a.id)) return tr("gaslands.UI.NameYaSeHaActivadoEn", { name: a.name });
+  if (a.system.gear.value < r.phase) return tr("gaslands.UI.NameVaEnValueYEsta", { name: a.name, value: GEARS[a.system.gear.value], phase: GEARS[r.phase] });
   return "";
 }
 /** El director puede saltarse el orden, pero solo a sabiendas. */
 async function override(why) {
   if (!why) return true;
-  if (game.user.isGM) return !!(await confirm("Fuera de orden", `${esc(why)} ¿Seguir de todos modos?`));
+  if (game.user.isGM) return !!(await confirm(tr("gaslands.UI.FueraDeOrden"), tr("gaslands.UI.WhySeguirDeTodosModos", { why: esc(why) })));
   ui.notifications.warn(why);
   return false;
 }
@@ -163,15 +164,15 @@ const live = () => !!P.race().round && !P.race().winner;
 export async function mayAttack(a) {
   if (!live()) return true;
   return override(
-    !P.isActive(a) ? `${a.name} no se está activando.` : P.used(a, "moved") ? "" : `${a.name} tiene que moverse antes de atacar.`,
+    !P.isActive(a) ? tr("gaslands.UI.NameNoSeEstaActivando", { name: a.name }) : P.used(a, "moved") ? "" : tr("gaslands.UI.NameTieneQueMoverseAntesDe", { name: a.name }),
   );
 }
 /** Fin de activación pedido por una persona. Devuelve true si se ha cerrado. */
 export async function finishTurn(doc) {
   const a = doc.actor;
   if (live()) {
-    if (!P.isActive(a)) return (ui.notifications.warn(`${a.name} no se está activando.`), false);
-    if (a.running && !P.used(a, "moved") && !(await override(`${a.name} todavía no se ha movido.`))) return false;
+    if (!P.isActive(a)) return (ui.notifications.warn(tr("gaslands.UI.NameNoSeEstaActivando", { name: a.name })), false);
+    if (a.running && !P.used(a, "moved") && !(await override(tr("gaslands.UI.NameTodaviaNoSeHaMovido", { name: a.name })))) return false;
   }
   await endActivation(doc);
   return true;
@@ -223,7 +224,7 @@ async function next() {
   if (await brain.answer()) return true;
   if (pending().length) return false;
   if (empty && !P.race().order.some((id) => canReturn(team(id)))) {
-    if (!(await S.check("fin"))) await S.finish([], "No queda ningún vehículo en juego.");
+    if (!(await S.check("fin"))) await S.finish([], tr("gaslands.UI.NoQuedaNingunVehiculoEnJuego"));
     return false;
   }
   const r = P.race(),
@@ -277,7 +278,7 @@ export async function startActivation(doc, { free = false } = {}) {
   if (!s.used?.grav) u["system.weightMod"] = 0;
   await upActor(a, u);
   for (const d of V.surfaces().filter((d) => d.flags.hell === doc.id)) await asGM("removeDrawing", { uuid: d.uuid });
-  if (a.has("conduccion-furiosa")) await P.addHazards(a, 1, { why: "Conducción furiosa" });
+  if (a.has("conduccion-furiosa")) await P.addHazards(a, 1, { why: tr("gaslands.UI.ConduccionFuriosa") });
   if (s.crew <= 0 && s.gear.value > 1) await P.setGear(a, s.gear.value - 1); // p. 82
   if (s.onFire) await P.damage(doc, 1); // p. 81
   if (s.used?.act && P.used(a, "six") && s.hazards.value < 6) await upActor(a, { "system.used.act.six": false });
@@ -296,10 +297,10 @@ export async function endActivation(doc) {
       const foes = V.within(doc, "medio", (x) => V.enemyOf(x, a)),
         sum = foes.reduce((n, x) => n + x.actor.system.hazards.value, 0),
         n = foes.filter((x) => x.actor.system.hazards.value > 0).length;
-      if (n && s.hazards.value > sum) await P.addVotes(t, n, "Fiesta a tope");
+      if (n && s.hazards.value > sum) await P.addVotes(t, n, tr("gaslands.UI.FiestaATope"));
     }
     if (a.sponsorHas("sirena")) await siren(doc);
-    if (a.sponsorHas("vivir-al-limite") && s.hazards.value > s.hull.value) await P.addVotes(t, 1, "Vivir al límite");
+    if (a.sponsorHas("vivir-al-limite") && s.hazards.value > s.hull.value) await P.addVotes(t, 1, tr("gaslands.UI.VivirAlLimite"));
   }
   const lost = s.hazards.value >= a.controlLimit;
   await P.controlStep(doc);
@@ -323,7 +324,7 @@ export async function endActivation(doc) {
           ? L[0]
           : a.items.get(
               await choose(
-                "Dinamo: recarga un arma eléctrica",
+                tr("gaslands.UI.DinamoRecargaUnArmaElectrica"),
                 L.map((i) => ({ value: i.id, label: i.name })),
               ),
             );
@@ -365,11 +366,11 @@ export async function closeActivation(doc) {
 registerCard("esfuma", {
   render: (s) =>
     shell(
-      `${docOf(s.t)?.name ?? s.name ?? "Vehículo"} se esfuma`,
+      tr("gaslands.UI.PSeEsfuma", { p: docOf(s.t)?.name ?? s.name ?? tr("gaslands.UI.Vehiculo") }),
       s.done
-        ? "<p>Activación gratuita en curso.</p>"
-        : `<p>Evadió una embestida por detrás: puede hacer una activación gratuita ahora mismo. No cuenta como la de esta fase.</p>${btn("go", "Activación gratuita", { who: docOf(s.t)?.actor?.uuid, ic: "steering-wheel" })}`,
-      { ic: "wingfoot", sub: "Esfumarse (p. 66)", color: docOf(s.t)?.actor?.team?.system.color },
+        ? `<p>${tr("gaslands.UI.ActivacionGratuitaEnCurso")}</p>`
+        : `<p>${tr("gaslands.UI.EvadioUnaEmbestidaPorDetrasPuede")}</p>${btn("go", tr("gaslands.UI.ActivacionGratuita"), { who: docOf(s.t)?.actor?.uuid, ic: "steering-wheel" })}`,
+      { ic: "wingfoot", sub: tr("gaslands.UI.EsfumarseP66"), color: docOf(s.t)?.actor?.team?.system.color },
     ),
   actions: {
     go: async (m, s) => {
@@ -415,7 +416,7 @@ export async function advance() {
 export async function pass() {
   const r = P.race();
   if (r.active || eligible(r, inPlay(), r.turn).length)
-    return ui.notifications.warn("Con vehículos por activar no se puede pasar el turno (p. 20)."); // está obligado
+    return ui.notifications.warn(tr("gaslands.UI.ConVehiculosPorActivarNoSe")); // está obligado
   await save({ passed: [...new Set([...r.passed, r.turn])], due: true });
   await flow();
 }
@@ -436,7 +437,7 @@ export async function endPhase() {
       mine = on.filter((v) => v.team === id).length,
       foes = on.length - mine,
       all = V0.filter((v) => v.active && v.team !== id);
-    if (mine && (foes > mine || (all.length && foes === all.length))) await P.addVotes(t, mine, "La Iglesia de la Llama");
+    if (mine && (foes > mine || (all.length && foes === all.length))) await P.addVotes(t, mine, tr("gaslands.UI.LaIglesiaDeLaLlama"));
   }
   await soulAnchor();
   const sc = scenario();
@@ -461,7 +462,7 @@ export async function endPhase() {
       round++;
       await endRound(round);
       if (sc?.rounds && round > sc.rounds && !P.race().winner) {
-        if (!(await S.check("fin"))) await notice("¡Tiempo!", `Han pasado ${sc.rounds} rondas. ${esc(sc.win)}`, { ic: "stopwatch" });
+        if (!(await S.check("fin"))) await notice(tr("gaslands.UI.Tiempo"), tr("gaslands.UI.HanPasadoRoundsRondasWin", { rounds: sc.rounds, win: esc(sc.win) }), { ic: "stopwatch" });
       }
       await S.roundStart(round);
     }
@@ -472,8 +473,8 @@ export async function endPhase() {
   }
   await save({ ...data, phase, round, turn: next ?? pole });
   await notice(
-    `Fase de ${GEARS[phase]}`,
-    `Ronda ${round}. Pole: <b>${esc(team(pole)?.name)}</b>. Empieza <b>${esc(team(next)?.name ?? "—")}</b>.`,
+    tr("gaslands.UI.FaseDePhase", { phase: GEARS[phase] }),
+    `${tr("gaslands.UI.RondaRoundPole", { round })} <b>${esc(team(pole)?.name)}</b>${tr("gaslands.UI.Empieza")} <b>${esc(team(next)?.name ?? "—")}</b>.`,
     { ic: "gear-stick-pattern", color: team(next)?.system.color },
   );
 }
@@ -495,7 +496,7 @@ async function endRound(n) {
     if (Object.keys(u).length) await upActor(v.a, u);
   }
   for (const id of P.race().order)
-    if (!inPlay().some((v) => v.team === id && v.active)) await P.addVotes(team(id), 2, "Comienza la ronda sin vehículos activos"); // p. 88
+    if (!inPlay().some((v) => v.team === id && v.active)) await P.addVotes(team(id), 2, tr("gaslands.UI.ComienzaLaRondaSinVehiculosActivos")); // p. 88
 }
 /** Vehículos que toman la salida: los que tienen ficha en la escena, también los que acabaron hechos chatarra. */
 const starters = () => [
@@ -507,7 +508,7 @@ const starters = () => [
 ];
 /** Prepara vehículos y arranca la carrera. */
 export async function startRace(again = false) {
-  if (!game.user.isGM) return ui.notifications.warn("Solo el director de juego puede empezar la carrera.");
+  if (!game.user.isGM) return ui.notifications.warn(tr("gaslands.UI.SoloElDirectorDeJuegoPuede"));
   if (again && P.race().round && P.race().grid?.length) {
     await exclusive(() => save(idle())); // otra salida: todos vuelven a la parrilla
     if (!(await T.placeGrid())) return;
@@ -527,7 +528,7 @@ export async function startRace(again = false) {
         .filter((id) => team(id)),
     ),
   ];
-  if (!ids.length) return ui.notifications.warn("Coloca en la escena vehículos asignados a una escudería.");
+  if (!ids.length) return ui.notifications.warn(tr("gaslands.UI.ColocaEnLaEscenaVehiculosAsignados"));
   if (!canvas.scene.active) await canvas.scene.activate(); // los jugadores pasan a ver la pista
   return exclusive(() => start(ids));
 }
@@ -563,7 +564,7 @@ async function start(ids) {
       do [g] = await d6(1);
       while (g > a.system.gear.max);
       u["system.gear.value"] = g;
-      await notice(`${a.name}: Tomar impulso`, `Sale en ${GEARS[g]}.`, { ic: "fast-forward-button" });
+      await notice(tr("gaslands.UI.NameTomarImpulso", { name: a.name }), tr("gaslands.UI.SaleEnG", { g: GEARS[g] }), { ic: "fast-forward-button" });
     }
     if (a.system.traits.includes("sonda")) u["system.gear.value"] = 3;
     await a.update(u);
@@ -588,13 +589,13 @@ async function start(ids) {
           p = pool[Math.floor(foundry.dice.MersenneTwister.random() * pool.length)];
         if (p) {
           await a.createEmbeddedDocuments("Item", [{ ...itemData("perk", p, { gift: true }), flags: { [ID]: { game: true } } }]);
-          await notice(`${a.name}: ${PERK(slug).name}`, `Gana <b>${esc(p.name)}</b> hasta el final de la partida.`, { ic: "circuitry" });
+          await notice(`${a.name}: ${PERK(slug).name}`, `${tr("gaslands.UI.Gana")} <b>${esc(p.name)}</b> ${tr("gaslands.UI.HastaElFinalDeLaPartida")}`, { ic: "circuitry" });
         }
       }
     if (a.has("vieja-herida")) {
       const [r] = await d6(1);
       if (r === 1)
-        await notice(`${a.name}: vieja herida de guerra`, "Sale un 1: no puede participar en este escenario. Retira su ficha.", {
+        await notice(tr("gaslands.UI.NameViejaHeridaDeGuerra", { name: a.name }), tr("gaslands.UI.SaleUn1NoPuedeParticipar"), {
           ic: "bandaged",
         });
     }
@@ -615,20 +616,20 @@ async function start(ids) {
   await save(st);
   if (setting("showIntro"))
     await notice(
-      `${scenario()?.name ?? "Carrera"}: ¡arrancan los motores!`,
-      `${esc(scenario()?.win ?? "")}<br>Pole: <b>${esc(team(st.pole).name)}</b>.`,
+      tr("gaslands.UI.PArrancanLosMotores", { p: scenario()?.name ?? "Carrera" }),
+      `${esc(scenario()?.win ?? "")}<br>${tr("gaslands.UI.Pole2")} <b>${esc(team(st.pole).name)}</b>.`,
       { ic: "checkered-flag", color: team(st.pole).system.color },
     );
   for (const id of order) {
     const t = team(id);
     if (t.sponsorHas("guardia-cementerio"))
       await notice(
-        `${t.name}: turno de guardia en el cementerio`,
-        "Marca como Motorista fantasma a todos sus vehículos menos uno (botón en la ficha).",
+        tr("gaslands.UI.NameTurnoDeGuardiaEnEl", { name: t.name }),
+        tr("gaslands.UI.MarcaComoMotoristaFantasmaATodos"),
         { ic: "ghost" },
       );
     if (t.sponsorHas("busca-y-captura"))
-      await notice(`${t.name}: en busca y captura`, "Señala a tu bandido en la hoja de escudería.", { ic: "police-badge" });
+      await notice(tr("gaslands.UI.NameEnBuscaYCaptura", { name: t.name }), tr("gaslands.UI.SenalaATuBandidoEnLa"), { ic: "police-badge" });
   }
   await S.afterStart();
   await S.phaseStart(1, 1);
@@ -641,7 +642,7 @@ export async function spendVotes(t, key, { free = false, pick = null } = {}) {
     pickV = async (L, title) => {
       if (pick) return pick;
       if (!L.length) {
-        ui.notifications.warn("No hay vehículos válidos.");
+        ui.notifications.warn(tr("gaslands.UI.NoHayVehiculosValidos"));
         return null;
       }
       return L.length === 1
@@ -653,7 +654,7 @@ export async function spendVotes(t, key, { free = false, pick = null } = {}) {
             ),
           );
     };
-  if (t.system.revealed && !free) return ui.notifications.warn("Tras gastar sabotaje no puede usar votos en esta partida (p. 160).");
+  if (t.system.revealed && !free) return ui.notifications.warn(tr("gaslands.UI.TrasGastarSabotajeNoPuedeUsar"));
   let a = null,
     go = null,
     text = "",
@@ -667,10 +668,10 @@ export async function spendVotes(t, key, { free = false, pick = null } = {}) {
   }
   if (key === "reaparicion") {
     const army = S.armyCost(t);
-    if (army === null) return ui.notifications.warn("Los viajeros llevan 2 puntos: los pandilleros ya no pueden reaparecer (p. 174).");
+    if (army === null) return ui.notifications.warn(tr("gaslands.UI.LosViajerosLlevan2PuntosLos"));
     if (army) cost = army;
-    else if (mine.length) return ui.notifications.warn("Solo se puede reaparecer sin vehículos en juego (p. 90).");
-    if (scenario()?.noRespawn && !t.sponsorHas("inexorable")) return ui.notifications.warn("En este escenario no se puede reaparecer.");
+    else if (mine.length) return ui.notifications.warn(tr("gaslands.UI.SoloSePuedeReaparecerSinVehiculos"));
+    if (scenario()?.noRespawn && !t.sponsorHas("inexorable")) return ui.notifications.warn(tr("gaslands.UI.EnEsteEscenarioNoSePuede"));
     const L = t.vehicles.filter((v) => v.system.status === "siniestro" || (v.system.status === "fuera" && t.sponsorHas("inexorable")));
     a =
       L.length === 1
@@ -678,20 +679,20 @@ export async function spendVotes(t, key, { free = false, pick = null } = {}) {
         : L.length
           ? game.actors.get(
               await choose(
-                "¿Qué vehículo reaparece?",
+                tr("gaslands.UI.QueVehiculoReaparece"),
                 L.map((v) => ({ value: v.id, label: v.name })),
                 { who: t },
               ),
             )
           : null;
-    if (!a) return ui.notifications.warn("No hay vehículos siniestrados.");
+    if (!a) return ui.notifications.warn(tr("gaslands.UI.NoHayVehiculosSiniestrados"));
     if (t.sponsorHas("encrucijada")) cost = 1;
     spot = await respawnSpot(a, t);
     if (!spot) return;
     if (a.has("mala-telegenia")) cost++;
     go = async () => {
       await respawn(a, t, spot);
-      text = `${a.name} vuelve a la carrera.`;
+      text = tr("gaslands.UI.NameVuelveALaCarrera", { name: a.name });
     };
   } else if (key === "ovacion") {
     a = await pickV(mine, name);
@@ -699,19 +700,19 @@ export async function spendVotes(t, key, { free = false, pick = null } = {}) {
     go = async () => {
       const [r] = await d6(1);
       text = `${a.name} elimina ${r}.`;
-      await P.addHazards(a, -r, { why: "Ovación" });
+      await P.addHazards(a, -r, { why: tr("gaslands.UI.Ovacion") });
     };
   } else if (key === "goma") {
     a = await pickV(mine, name);
     if (!a) return;
     const v = await choose(name, [
-      { value: 1, label: "Subir marcha" },
-      { value: -1, label: "Bajar marcha" },
+      { value: 1, label: tr("gaslands.UI.SubirMarcha") },
+      { value: -1, label: tr("gaslands.UI.BajarMarcha") },
     ]);
     if (!v) return;
     go = async () => {
       await P.setGear(a, a.system.gear.value + v);
-      await P.addHazards(a, 1, { why: "Quemar goma" });
+      await P.addHazards(a, 1, { why: tr("gaslands.UI.QuemarGoma") });
       text = `${a.name} pasa a ${GEARS[a.system.gear.value]}.`;
     };
   } else if (key === "intervencion") {
@@ -721,8 +722,8 @@ export async function spendVotes(t, key, { free = false, pick = null } = {}) {
     );
     if (!a) return;
     go = async () => {
-      text = `${a.name} sube a 5 marcadores de peligro.`;
-      await P.addHazards(a, 5 - a.system.hazards.value, { why: "Intervención ejecutiva" });
+      text = tr("gaslands.UI.NameSubeA5MarcadoresDe", { name: a.name });
+      await P.addHazards(a, 5 - a.system.hazards.value, { why: tr("gaslands.UI.IntervencionEjecutiva") });
     };
   } else if (key === "recarga") {
     const L = mine.flatMap((v) =>
@@ -734,30 +735,30 @@ export async function spendVotes(t, key, { free = false, pick = null } = {}) {
     if (!id) return;
     go = async () => {
       const i = fromUuidSync(id);
-      text = `${i.actor.name}: +1 munición en ${i.name}.`;
+      text = tr("gaslands.UI.Name1MunicionEnName2", { name: i.actor.name, name2: i.name });
       await upItem(i, { "system.ammo.value": i.system.ammo.value + 1 });
     };
   } else if (key === "carpe") {
     const r = P.race(),
       id = await choose(name, [
-        ...r.order.filter((o) => o !== r.pole).map((o) => ({ value: o, label: `Pole para ${team(o).name}` })),
-        { value: "hold", label: "Evitar el próximo cambio de pole" },
+        ...r.order.filter((o) => o !== r.pole).map((o) => ({ value: o, label: tr("gaslands.UI.PoleParaName", { name: team(o).name }) })),
+        { value: "hold", label: tr("gaslands.UI.EvitarElProximoCambioDePole") },
       ]);
     if (!id) return;
     go = async () => {
       await save(id === "hold" ? { hold: true } : { pole: id });
-      text = id === "hold" ? "La pole no se moverá la próxima vez." : `La pole pasa a ${team(id).name}.`;
+      text = id === "hold" ? tr("gaslands.UI.LaPoleNoSeMoveraLa") : tr("gaslands.UI.LaPolePasaAName", { name: team(id).name });
     };
   }
   if (!free) {
-    if (t.system.votes < cost) return ui.notifications.warn(`${t.name} necesita ${cost} votos y tiene ${t.system.votes}.`);
+    if (t.system.votes < cost) return ui.notifications.warn(tr("gaslands.UI.NameNecesitaCostVotosYTiene", { name: t.name, cost, votes: t.system.votes }));
     await upActor(t, { "system.votes": t.system.votes - cost });
   }
   await go();
   await notice(`${t.name}: ${name}`, esc(text), {
     ic,
     color: t.system.color,
-    sub: free ? "Marcador de sabotaje" : `${cost} ${cost === 1 ? "voto" : "votos"}`,
+    sub: free ? tr("gaslands.UI.MarcadorDeSabotaje") : `${cost} ${cost === 1 ? "voto" : "votos"}`,
   });
 }
 /** Punto de reaparición elegido, o null si se cancela. La chatarra que siga en la mesa vuelve a la vida donde está. */
@@ -805,23 +806,23 @@ export async function respawn(a, t, spot = null) {
   });
   const tk = old ?? (await V.spawnVehicle(a, spot));
   if (tk && a.hasTrailer && !V.trailerOf(tk)) await V.addTrailer(tk);
-  if (tk && a.has("manifestacion-violenta")) await P.blast(tk, a.weight, "Manifestación violenta", { fire: true });
+  if (tk && a.has("manifestacion-violenta")) await P.blast(tk, a.weight, tr("gaslands.UI.ManifestacionViolenta"), { fire: true });
   V.redraw(a);
   return true;
 }
 export async function sabotage(t) {
-  if (!t.system.sabotage) return ui.notifications.warn("No quedan marcadores de sabotaje.");
-  const k = await choose("Marcador de sabotaje (p. 160)", [
-    { value: "alijo", label: "Alijo de la resistencia", hint: "El vehículo activo recibe granadas con 5 de munición." },
-    { value: "bomba", label: "Explosivos escondidos", hint: "4d6 con Onda expansiva a alcance medio de un punto." },
-    { value: "frenos", label: "Arregla tus frenos", hint: "Provoca un vuelco sin tirada, justo antes de comprobarlo." },
-    { value: "tele", label: "No intenten ajustar su pantalla", hint: "Un efecto de votos." },
+  if (!t.system.sabotage) return ui.notifications.warn(tr("gaslands.UI.NoQuedanMarcadoresDeSabotaje"));
+  const k = await choose(tr("gaslands.UI.MarcadorDeSabotajeP160"), [
+    { value: "alijo", label: tr("gaslands.UI.AlijoDeLaResistencia"), hint: tr("gaslands.UI.ElVehiculoActivoRecibeGranadasCon") },
+    { value: "bomba", label: tr("gaslands.UI.ExplosivosEscondidos"), hint: tr("gaslands.UI.N4d6ConOndaExpansivaAAlcance") },
+    { value: "frenos", label: tr("gaslands.UI.ArreglaTusFrenos"), hint: tr("gaslands.UI.ProvocaUnVuelcoSinTiradaJusto") },
+    { value: "tele", label: tr("gaslands.UI.NoIntentenAjustarSuPantalla"), hint: tr("gaslands.UI.UnEfectoDeVotos") },
   ]);
   if (!k) return;
   await upActor(t, { "system.sabotage": t.system.sabotage - 1, "system.revealed": true });
   if (k === "tele") {
     const v = await choose(
-      "Efecto de votos",
+      tr("gaslands.UI.EfectoDeVotos"),
       Object.entries(C.VOTE_ACTIONS).map(([k, x]) => ({ value: k, label: x[0] })),
     );
     if (v) return spendVotes(t, v, { free: true });
@@ -832,12 +833,12 @@ export async function sabotage(t) {
       const { WEAPON } = await import("./config.mjs");
       await a
         .createEmbeddedDocuments("Item", [{ ...itemData("weapon", WEAPON("granadas"), { gift: true }), flags: { [ID]: { game: true } } }])
-        .catch(() => ui.notifications.warn("Pide al director que añada las granadas al vehículo activo."));
+        .catch(() => ui.notifications.warn(tr("gaslands.UI.PideAlDirectorQueAnadaLas")));
     }
   }
   if (k === "bomba") {
     const q = await V.pickPose({
-      hint: "Elige el punto de la explosión.",
+      hint: tr("gaslands.UI.EligeElPuntoDeLaExplosion"),
       draw: (p) => [{ poly: G.circle([p.x, p.y], G.RANGE_MM.medio, 48), color: "#c4261d", alpha: 0.2 }],
     });
     if (q)
@@ -846,14 +847,14 @@ export async function sabotage(t) {
           await postAttack({
             attacker: null,
             target: d,
-            label: "Explosivos escondidos",
-            groups: [{ name: "Explosivos", n: 4, onda: true }],
+            label: tr("gaslands.UI.ExplosivosEscondidos"),
+            groups: [{ name: tr("gaslands.UI.Explosivos"), n: 4, onda: true }],
             ic: "bright-explosion",
           });
   }
   await notice(
     `${t.name}: sabotaje`,
-    { alijo: "Alijo de la resistencia.", bomba: "Explosivos escondidos.", frenos: "Arregla tus frenos: el vuelco se produce sin tirada." }[
+    { alijo: tr("gaslands.UI.AlijoDeLaResistencia2"), bomba: tr("gaslands.UI.ExplosivosEscondidos2"), frenos: tr("gaslands.UI.ArreglaTusFrenosElVuelcoSe") }[
       k
     ] ?? "",
     { ic: "megaphone", color: t.system.color },
@@ -878,9 +879,9 @@ export async function votesMenu(t) {
     L = Object.entries(S.voteActions())
       .map(([k, [name, cost, hint]]) => [k, [name, k === "reaparicion" && t.sponsorHas("encrucijada") ? 1 : cost, hint]])
       .filter(([k, [, cost]]) => cost <= n && (k !== "reaparicion" || !inPlay().some((v) => v.team === t.id && v.active)));
-  if (!L.length) return ui.notifications.info(`${t.name} tiene ${n} ${n === 1 ? "voto" : "votos"}: aún no alcanza para nada.`);
+  if (!L.length) return ui.notifications.info(tr("gaslands.UI.NameTieneNPAunNo", { name: t.name, n, p: n === 1 ? tr("gaslands.UI.Voto") : tr("gaslands.UI.Votos") }));
   const k = await choose(
-    `${t.name}: ${n} ${n === 1 ? "voto" : "votos"} de la audiencia`,
+    tr("gaslands.UI.NameNPDeLaAudiencia", { name: t.name, n, p: n === 1 ? tr("gaslands.UI.Voto") : tr("gaslands.UI.Votos") }),
     L.map(([value, [name, cost, hint]]) => ({ value, label: `${name} (${cost})`, hint })),
   );
   if (k) await spendVotes(t, k);
@@ -891,14 +892,14 @@ async function rivalDialog() {
   const opt = (L) => L.map(([v, n, on]) => `<option value="${v}" ${on ? "selected" : ""}>${esc(n)}</option>`).join(""),
     r = await foundry.applications.api.DialogV2.wait({
       classes: ["gaslands", "gdialog"],
-      window: { title: "Añadir rival automático" },
+      window: { title: tr("gaslands.UI.AnadirRivalAutomatico") },
       rejectClose: false,
       position: { width: 460 },
-      content: `<div class="form-group"><label>Dificultad</label><select name="level">${opt(Object.entries(LEVELS).map(([k, l]) => [k, l.name, k === "normal"]))}</select></div><div class="form-group"><label>Bidones</label><input type="number" name="cans" value="50" min="10" max="200"></div><div class="form-group"><label>Patrocinador</label><select name="sponsor"><option value="azar">Al azar</option><option value="">Sin patrocinador</option>${opt(C.SPONSORS.filter((s) => AI_SPONSORS.includes(s.slug)).map((s) => [s.slug, s.name]))}</select></div><p>Compra vehículos y equipo del manual y los despliega en la pista. La dificultad cambia lo bien que conduce y dispara: tira los mismos dados y cumple las mismas reglas.</p>`,
+      content: `<div class="form-group"><label>${tr("gaslands.UI.Dificultad")}</label><select name="level">${opt(Object.entries(LEVELS).map(([k, l]) => [k, l.name, k === "normal"]))}</select></div><div class="form-group"><label>${tr("gaslands.UI.Bidones2")}</label><input type="number" name="cans" value="50" min="10" max="200"></div><div class="form-group"><label>${tr("gaslands.UI.Patrocinador")}</label><select name="sponsor"><option value="azar">${tr("gaslands.UI.AlAzar")}</option><option value="">${tr("gaslands.UI.SinPatrocinador")}</option>${opt(C.SPONSORS.filter((s) => AI_SPONSORS.includes(s.slug)).map((s) => [s.slug, s.name]))}</select></div><p>${tr("gaslands.UI.CompraVehiculosYEquipoDelManual")}</p>`,
       buttons: [
         {
           action: "ok",
-          label: "Añadir a la pista",
+          label: tr("gaslands.UI.AnadirALaPista"),
           default: true,
           callback: (e, b) => ({
             level: b.form.elements.level.value,
@@ -922,23 +923,23 @@ export class RaceApp extends Panel(HandlebarsApplicationMixin(ApplicationV2)) {
     id: "gas-race",
     classes: ["gaslands", "gpanel", "grace"],
     tag: "div",
-    window: { title: "Gaslands TV: dirección de carrera", icon: "fa-solid fa-flag-checkered", resizable: true },
+    window: { title: "gaslands.UI.GaslandsTvDireccionDeCarrera", icon: "fa-solid fa-flag-checkered", resizable: true },
     position: { width: 480, height: 760 },
     actions: {
       start: once(async () => {
         if (
           !P.race().round ||
-          (await confirm("Reiniciar la carrera", "Se restauran PC, munición, marcha y peligro de todos los vehículos en escena. ¿Seguir?"))
+          (await confirm(tr("gaslands.UI.ReiniciarLaCarrera"), tr("gaslands.UI.SeRestauranPcMunicionMarchaY")))
         )
           await startRace(true);
       }),
       newRace: once(() => exclusive(() => save(idle()))),
       stop: once(async () => {
-        if (await confirm("Terminar la carrera", "Se detiene el control de rondas. ¿Seguir?")) await exclusive(() => save(idle()));
+        if (await confirm(tr("gaslands.UI.TerminarLaCarrera"), tr("gaslands.UI.SeDetieneElControlDeRondas"))) await exclusive(() => save(idle()));
       }),
       pass: once(() => pass()),
       endPhase: once(async () => {
-        if (await confirm("Terminar la fase", "¿Pasar ya a la siguiente fase de marcha?")) await exclusive(endPhase);
+        if (await confirm(tr("gaslands.UI.TerminarLaFase"), tr("gaslands.UI.PasarYaALaSiguienteFase"))) await exclusive(endPhase);
       }),
       pole: async (e, t) => save({ pole: t.dataset.id }),
       turn: async (e, t) => exclusive(() => save({ turn: t.dataset.id, active: "", due: false })),
@@ -993,12 +994,12 @@ export class RaceApp extends Panel(HandlebarsApplicationMixin(ApplicationV2)) {
       drawPole: once(() => T.drawPole()),
       grid: once(() => T.placeGrid()),
       newTeam: once(async () => {
-        const t = await Actor.implementation.create({ name: "Escudería nueva", type: "team" });
+        const t = await Actor.implementation.create({ name: tr("gaslands.UI.EscuderiaNueva"), type: "team" });
         t?.sheet.render({ force: true });
       }),
       prize: once(() => S.nextPrize()),
       prepare: once(async () => {
-        if (await confirm("Preparar la mesa", "Se colocarán sobre la escena los elementos que pide el escenario. ¿Seguir?"))
+        if (await confirm(tr("gaslands.UI.PrepararLaMesa"), tr("gaslands.UI.SeColocaranSobreLaEscenaLos")))
           await S.prepare();
       }),
       scx: async (e, t) => S.teamAction(team(t.dataset.id), t.dataset.k),
@@ -1014,7 +1015,7 @@ export class RaceApp extends Panel(HandlebarsApplicationMixin(ApplicationV2)) {
           [r] = await d6(1),
           id = L.find(([a, b]) => r >= a && r <= b)[2];
         await save({ scenario: id, ...(P.race().round ? {} : { sc: {}, winner: null }) });
-        await notice("Escenario al azar", `${r}: <b>${esc(SCENARIOS.find((s) => s.id === id).name)}</b>`, { ic: "card-random" });
+        await notice(tr("gaslands.UI.EscenarioAlAzar"), `${r}: <b>${esc(SCENARIOS.find((s) => s.id === id).name)}</b>`, { ic: "card-random" });
       }),
       ranges: () => {
         const t = canvas.tokens.controlled[0];
@@ -1065,7 +1066,7 @@ export class RaceApp extends Panel(HandlebarsApplicationMixin(ApplicationV2)) {
       ),
       votesOn: setting("votes"),
       groups: Object.keys(RANDOM),
-      prize: r.scenario === "directo" ? (C.PRIZES.find((p) => p[0] === r.prize)?.[1] ?? "Sin premio en juego") : null,
+      prize: r.scenario === "directo" ? (C.PRIZES.find((p) => p[0] === r.prize)?.[1] ?? tr("gaslands.UI.SinPremioEnJuego")) : null,
       turn: team(r.turn)?.name,
       canPass: !!r.round && (game.user.isGM || team(r.turn)?.isMine()),
       stuck: !!r.round && !r.active && !auto(team(r.turn)) && !eligible(r, V0, r.turn).length,

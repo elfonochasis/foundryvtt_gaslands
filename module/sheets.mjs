@@ -12,12 +12,13 @@ import { ManeuverApp, undoMove } from "./maneuver.mjs";
 import { AttackApp } from "./attack.mjs";
 import { voteActions } from "./scenario.mjs";
 import { Panel, once } from "./ui.mjs";
+import { t as trI18n } from "./i18n.mjs";
 const { HandlebarsApplicationMixin, ApplicationV2, DialogV2 } = foundry.applications.api;
 const { ActorSheetV2, ItemSheetV2 } = foundry.applications.sheets;
 const TPL = (n) => `systems/${ID}/templates/${n}.hbs`;
 const enrich = (h, o) => foundry.applications.ux.TextEditor.implementation.enrichHTML(h ?? "", { relativeTo: o });
 const tokenOf = (sheet) => (sheet.token?.object ? V.cabOf(sheet.token) : P.tokenFor(sheet.document));
-const tip = (n, d, p) => `<b>${esc(n)}</b><br>${esc(d)}${p ? `<br><i>Manual, p. ${p}</i>` : ""}`;
+const tip = (n, d, p) => `<b>${esc(n)}</b><br>${esc(d)}${p ? `<br><i>${trI18n("gaslands.UI.ManualPP", { p })}</i>` : ""}`;
 
 class GasSheet extends Panel(HandlebarsApplicationMixin(ActorSheetV2)) {
   static DEFAULT_OPTIONS = {
@@ -34,7 +35,7 @@ class GasSheet extends Panel(HandlebarsApplicationMixin(ActorSheetV2)) {
       },
       itemDel: async function (e, t) {
         const i = this.document.items.get(t.closest("[data-item-id]").dataset.itemId);
-        if (i && (e.shiftKey || (await confirm("Quitar", `¿Quitar <b>${esc(i.name)}</b>?`)))) await i.delete();
+        if (i && (e.shiftKey || (await confirm("Quitar", `${trI18n("gaslands.UI.Quitar")} <b>${esc(i.name)}</b>?`)))) await i.delete();
       },
       itemChat: function (e, t) {
         const i = this.document.items.get(t.closest("[data-item-id]").dataset.itemId);
@@ -42,7 +43,7 @@ class GasSheet extends Panel(HandlebarsApplicationMixin(ActorSheetV2)) {
           notice(i.name, esc(i.system.desc), {
             ic: i.img.split("/").pop().replace(".svg", ""),
             color: this.document.team?.system.color,
-            sub: i.system.page ? `Manual, p. ${i.system.page}` : "",
+            sub: i.system.page ? trI18n("gaslands.UI.ManualPPage", { page: i.system.page }) : "",
           });
       },
       img: function (e, t) {
@@ -129,7 +130,7 @@ export class VehicleSheet extends GasSheet {
       }),
       attack: function () {
         const t = tokenOf(this);
-        t ? new AttackApp(t).render({ force: true }) : ui.notifications.warn("Coloca la ficha en la escena.");
+        t ? new AttackApp(t).render({ force: true }) : ui.notifications.warn(trI18n("gaslands.UI.ColocaLaFichaEnLaEscena"));
       },
       end: once(async function () {
         const t = tokenOf(this);
@@ -141,7 +142,7 @@ export class VehicleSheet extends GasSheet {
       }),
       wreck: once(async function () {
         const t = tokenOf(this);
-        if (t && (await confirm("Siniestro", "¿Dejar siniestrado este vehículo?"))) {
+        if (t && (await confirm("Siniestro", trI18n("gaslands.UI.DejarSiniestradoEsteVehiculo")))) {
           await upActor(this.document, { "system.hull.value": 0 });
           await P.startWreck(t);
         }
@@ -171,7 +172,7 @@ export class VehicleSheet extends GasSheet {
       },
       restore: once(async function () {
         const a = this.document;
-        if (!(await confirm("Poner a punto", "Restaura PC y munición, 1ª marcha y sin peligro."))) return;
+        if (!(await confirm(trI18n("gaslands.UI.PonerAPunto"), trI18n("gaslands.UI.RestauraPcYMunicion1Marcha")))) return;
         await a.update({
           "system.hull.value": a.system.hull.max,
           "system.gear.value": 1,
@@ -194,7 +195,7 @@ export class VehicleSheet extends GasSheet {
       injury: once(async function (e, t) {
         const j = C.INJURIES.find((x) => x.slug === t.dataset.slug),
           a = this.document;
-        if (a.system.dents < j.dents) return ui.notifications.warn("No tiene suficientes abolladuras.");
+        if (a.system.dents < j.dents) return ui.notifications.warn(trI18n("gaslands.UI.NoTieneSuficientesAbolladuras"));
         await a.update({ "system.dents": a.system.dents - j.dents });
         await a.createEmbeddedDocuments("Item", [itemData("injury", j)]);
       }),
@@ -207,13 +208,13 @@ export class VehicleSheet extends GasSheet {
   tab = "combate";
   async _onDropItem(ev, item) {
     if (item?.type === "sponsor") {
-      ui.notifications.warn("Suelta el patrocinador sobre la hoja de la escudería.");
+      ui.notifications.warn(trI18n("gaslands.UI.SueltaElPatrocinadorSobreLaHoja"));
       return null;
     }
     return super._onDropItem(ev, item);
   }
   get title() {
-    return `${this.document.name} · ${VEHICLE(this.document.system.category)?.name ?? "Vehículo"}`;
+    return `${this.document.name} · ${VEHICLE(this.document.system.category)?.name ?? trI18n("gaslands.UI.Vehiculo")}`;
   }
   async _prepareContext(o) {
     const c = await super._prepareContext(o),
@@ -254,7 +255,7 @@ export class VehicleSheet extends GasSheet {
       tab: this.tab,
       editable: this.isEditable,
       gm: game.user.isGM,
-      cat: VEHICLE(s.category)?.name ?? "Vehículo",
+      cat: VEHICLE(s.category)?.name ?? trI18n("gaslands.UI.Vehiculo"),
       weight: C.WEIGHTS[a.weight],
       nameSize: fitName(a.name, 560, 38),
       weightOdd: a.weight !== s.weight,
@@ -287,21 +288,21 @@ export class VehicleSheet extends GasSheet {
         .map(([n, d, p]) => ({ n, d, p })),
       rules: spon?.rules.map(([slug, n, d]) => ({ n, d })) ?? [],
       states: [
-        ["onFire", "En llamas", "small-fire"],
-        ["ghost", "Motorista fantasma", "ghost"],
-        ["stare", "Peligro bloqueado", "stopwatch"],
+        ["onFire", trI18n("gaslands.UI.EnLlamas"), "small-fire"],
+        ["ghost", trI18n("gaslands.UI.MotoristaFantasma"), "ghost"],
+        ["stare", trI18n("gaslands.UI.PeligroBloqueado"), "stopwatch"],
         ["zigzag", "Zigzagueo", "spray"],
-        ["lapida", "Lápida", "mechanic-garage"],
-        ["jammed", "Bloqueo magnético", "magnet"],
+        ["lapida", trI18n("gaslands.UI.Lapida"), "mechanic-garage"],
+        ["jammed", trI18n("gaslands.UI.BloqueoMagnetico"), "magnet"],
         ["swagger", "Fanfarronada", "samurai-helmet"],
       ]
         .map(([k, l, ic]) => ({ k, l, on: s[k], img: icon(ic) }))
         .filter((x) => x.on || x.k === "onFire" || (x.k === "ghost" && a.sponsorHas("motorista-fantasma"))),
       counters: [
-        ["crewLoss", "Tripulación perdida"],
-        ["gates", "Metas volantes"],
-        ["cargo", "Carga a bordo (banderas, contenedores, zombis…)"],
-        ["souls", "Marcadores de alma"],
+        ["crewLoss", trI18n("gaslands.UI.TripulacionPerdida")],
+        ["gates", trI18n("gaslands.UI.MetasVolantes")],
+        ["cargo", trI18n("gaslands.UI.CargaABordoBanderasContenedoresZombis")],
+        ["souls", trI18n("gaslands.UI.MarcadoresDeAlma")],
       ]
         .filter(([k]) => k !== "souls" || a.sponsorHas("cosecha-de-almas"))
         .map(([k, l]) => ({ k, l, v: s[k] })),
@@ -353,17 +354,17 @@ export class PropSheet extends GasSheet {
       weights: Object.entries(C.WEIGHTS).map(([v, l]) => ({ v, l, sel: Number(v) === s.weight })),
       ranges: ["corto", "medio", "largo", "doble"].map((v) => ({ v, l: C.RANGES[v], sel: v === s.turret.range })),
       modes: [
-        ["", "No dispara sola"],
-        ["primero", "Al primero que acabe cerca en cada fase"],
-        ["enemigos", "A enemigos que acaben cerca"],
-        ["control", "Al vehículo activo, antes de la pérdida de control"],
+        ["", trI18n("gaslands.UI.NoDisparaSola")],
+        ["primero", trI18n("gaslands.UI.AlPrimeroQueAcabeCercaEn")],
+        ["enemigos", trI18n("gaslands.UI.AEnemigosQueAcabenCerca")],
+        ["control", trI18n("gaslands.UI.AlVehiculoActivoAntesDeLa")],
       ].map(([v, l]) => ({ v, l, sel: v === s.turret.mode })),
       flags: [
-        ["solid", "Obstrucción"],
+        ["solid", trI18n("gaslands.UI.Obstruccion")],
         ["destructible", "Destructible"],
         ["high", "Alto"],
-        ["volatile", "Volátil"],
-        ["pickup", "Se puede recoger"],
+        ["volatile", trI18n("gaslands.UI.Volatil")],
+        ["pickup", trI18n("gaslands.UI.SePuedeRecoger")],
       ].map(([k, l]) => ({ k, l, on: s[k] })),
     });
   }
@@ -378,7 +379,7 @@ export class TeamSheet extends GasSheet {
       },
       dropV: async function (e, t) {
         const v = game.actors.get(t.closest("[data-id]").dataset.id);
-        if (await confirm("Sacar de la escudería", `¿Quitar <b>${esc(v.name)}</b> de la escudería?`))
+        if (await confirm(trI18n("gaslands.UI.SacarDeLaEscuderia"), `${trI18n("gaslands.UI.Quitar")} <b>${esc(v.name)}</b> ${trI18n("gaslands.UI.DeLaEscuderia")}`))
           await upActor(v, { "system.teamId": "" });
       },
       buy: function () {
@@ -408,18 +409,18 @@ export class TeamSheet extends GasSheet {
       }),
       buySab: once(async function () {
         const s = this.document.system;
-        if (s.resistance < 3) return ui.notifications.warn("Hacen falta 3 puntos de resistencia (p. 159).");
+        if (s.resistance < 3) return ui.notifications.warn(trI18n("gaslands.UI.HacenFalta3PuntosDeResistencia"));
         await this.document.update({ "system.resistance": s.resistance - 3, "system.sabotage": s.sabotage + 1 });
       }),
       contact: once(async function () {
         await this.document.update({ "system.resistance": this.document.system.resistance + 3 });
-        ui.notifications.info("+3 puntos de resistencia, en secreto.");
+        ui.notifications.info(trI18n("gaslands.UI.N3PuntosDeResistenciaEnSecreto"));
       }),
       handicap: once(async function () {
         const best = Math.max(0, ...game.actors.filter((a) => a.type === "team").map((a) => a.system.championship)),
           n = handicapVotes(best - this.document.system.championship);
         await this.document.update({ "system.votes": this.document.system.votes + n });
-        await notice(`${this.document.name}: bonificación de desventaja`, `${n} votos (p. 159).`, {
+        await notice(trI18n("gaslands.UI.NameBonificacionDeDesventaja", { name: this.document.name }), `${n} votos (p. 159).`, {
           ic: "scales",
           color: this.document.system.color,
         });
@@ -432,7 +433,7 @@ export class TeamSheet extends GasSheet {
       }),
       enter: once(async function () {
         const L = this.document.vehicles;
-        if (!L.length) return ui.notifications.warn("Compra antes algún vehículo.");
+        if (!L.length) return ui.notifications.warn(trI18n("gaslands.UI.CompraAntesAlgunVehiculo"));
         await enter(
           L.map((v) => v.id),
           !L.every((v) => P.race().grid?.includes(v.id)),
@@ -551,7 +552,7 @@ export class TeamSheet extends GasSheet {
       await this.document.update({ "system.sponsor": i.system.slug, "system.color": i.system.color });
       return i;
     }
-    ui.notifications.warn("Suelta armas, mejoras y ventajas sobre la hoja de un vehículo.");
+    ui.notifications.warn(trI18n("gaslands.UI.SueltaArmasMejorasYVentajasSobre"));
     return null;
   }
 }
@@ -559,7 +560,7 @@ export class TeamSheet extends GasSheet {
 /* ───── Campaña (pp. 159-164) ───── */
 async function postGame(team) {
   const L = team.vehicles.filter((v) => v.system.status === "siniestro");
-  if (!L.length) return ui.notifications.info("Ningún vehículo de la escudería quedó siniestrado.");
+  if (!L.length) return ui.notifications.info(trI18n("gaslands.UI.NingunVehiculoDeLaEscuderiaQuedo"));
   for (const v of L)
     for (let k = 0; k < (v.has("sigue-de-una-pieza") ? 2 : 1); k++) {
       const [r] = await d6(1),
@@ -567,8 +568,8 @@ async function postGame(team) {
         w = wreckResult(r, s.dents, s.weight, v.has("leyenda-viva"));
       let extra = "";
       if (w.destroyed) {
-        extra = "Retira el vehículo de la escudería (bórralo o sácalo desde la lista).";
-        await notice(`${v.name}: ${w.name}`, `1d6 = ${r}, total ${w.total}. ${w.text}<br>${extra}`, {
+        extra = trI18n("gaslands.UI.RetiraElVehiculoDeLaEscuderia");
+        await notice(`${v.name}: ${w.name}`, `${trI18n("gaslands.UI.N1d6RTotalTotalText", { r, total: w.total, text: w.text })}<br>${extra}`, {
           ic: "skull-crossed-bones",
           color: team.system.color,
         });
@@ -585,7 +586,7 @@ async function postGame(team) {
           ),
           i = pool[Math.floor(foundry.dice.MersenneTwister.random() * pool.length)];
         if (i) {
-          extra = `Pierde <b>${esc(i.name)}</b>.`;
+          extra = `${trI18n("gaslands.UI.Pierde")} <b>${esc(i.name)}</b>.`;
           await i.delete();
         }
       }
@@ -594,32 +595,32 @@ async function postGame(team) {
       await notice(`${v.name}: ${w.name}`, `1d6 = ${r}, abolladuras ${s.dents}, total ${w.total}. ${w.text} ${extra}`, {
         ic: "bandaged",
         color: team.system.color,
-        sub: "Vehículos siniestrados (p. 162)",
+        sub: trI18n("gaslands.UI.VehiculosSiniestradosP162"),
       });
     }
 }
 async function loot(team) {
   const r = await DialogV2.wait({
     classes: ["gaslands", "gdialog"],
-    window: { title: "Botín (p. 161)" },
+    window: { title: trI18n("gaslands.UI.BotinP161") },
     rejectClose: false,
     position: { width: 460 },
-    content: `<div class="form-group"><label>Tipo de partida</label><select name="kind"><option value="tv">Evento televisado</option><option value="yermo">Escaramuza en el yermo (1d6 bidones)</option></select></div><div class="form-group"><label>Puesto en el podio</label><select name="pos"><option value="0">Sin podio</option><option value="10">1.º (+10)</option><option value="5">2.º (+5)</option><option value="2">3.º (+2)</option><option value="1">4.º (+1)</option></select></div>${[
-      ["gates", "Metas volantes cruzadas (+1)"],
-      ["w1", "Ligeros siniestrados (+1)"],
-      ["w2", "Medios siniestrados (+2)"],
-      ["w3", "Pesados siniestrados (+3)"],
-      ["rig", "Camiones de guerra siniestrados (+5)"],
-      ["cans", "Bidones del botín del escenario"],
+    content: `<div class="form-group"><label>${trI18n("gaslands.UI.TipoDePartida")}</label><select name="kind"><option value="tv">${trI18n("gaslands.UI.EventoTelevisado")}</option><option value="yermo">${trI18n("gaslands.UI.EscaramuzaEnElYermo1d6Bidones")}</option></select></div><div class="form-group"><label>${trI18n("gaslands.UI.PuestoEnElPodio")}</label><select name="pos"><option value="0">${trI18n("gaslands.UI.SinPodio")}</option><option value="10">1.º (+10)</option><option value="5">2.º (+5)</option><option value="2">3.º (+2)</option><option value="1">4.º (+1)</option></select></div>${[
+      ["gates", trI18n("gaslands.UI.MetasVolantesCruzadas1")],
+      ["w1", trI18n("gaslands.UI.LigerosSiniestrados1")],
+      ["w2", trI18n("gaslands.UI.MediosSiniestrados2")],
+      ["w3", trI18n("gaslands.UI.PesadosSiniestrados3")],
+      ["rig", trI18n("gaslands.UI.CamionesDeGuerraSiniestrados5")],
+      ["cans", trI18n("gaslands.UI.BidonesDelBotinDelEscenario")],
     ]
       .map(([k, l]) => `<div class="form-group"><label>${l}</label><input type="number" name="${k}" value="0" min="0"></div>`)
       .join(
         "",
-      )}<div class="form-group"><label>Escudería pintada por primera vez (+5)</label><input type="checkbox" name="paint"></div><div class="form-group"><label>Modelo conversionado por primera vez (+5)</label><input type="checkbox" name="conv"></div>`,
+      )}<div class="form-group"><label>${trI18n("gaslands.UI.EscuderiaPintadaPorPrimeraVez5")}</label><input type="checkbox" name="paint"></div><div class="form-group"><label>${trI18n("gaslands.UI.ModeloConversionadoPorPrimeraVez5")}</label><input type="checkbox" name="conv"></div>`,
     buttons: [
       {
         action: "ok",
-        label: "Repartir",
+        label: trI18n("gaslands.UI.Repartir"),
         default: true,
         callback: (e, b) => {
           const f = b.form.elements,
@@ -653,23 +654,23 @@ async function loot(team) {
     "system.championship": team.system.championship + r.cp,
     "system.votes": 0,
   });
-  await notice(`${team.name}: botín`, `+${cans} bidones y +${r.cp} puntos de campeonato. Los votos no gastados se pierden.`, {
+  await notice(trI18n("gaslands.UI.NameBotin", { name: team.name }), trI18n("gaslands.UI.CansBidonesYCpPuntosDe", { cans, cp: r.cp }), {
     ic: "jerrycan",
     color: team.system.color,
   });
 }
 /** Despliega en la escena los vehículos de la escudería que falten. */
 export async function deploy(team) {
-  if (!canvas.ready) return ui.notifications.warn("Abre una escena.");
+  if (!canvas.ready) return ui.notifications.warn(trI18n("gaslands.UI.AbreUnaEscena"));
   const L = team.vehicles.filter((v) => v.system.status === "activo" && !P.tokenFor(v));
-  if (!L.length) return ui.notifications.info("Todos sus vehículos están ya desplegados.");
+  if (!L.length) return ui.notifications.info(trI18n("gaslands.UI.TodosSusVehiculosEstanYaDesplegados"));
   if (auto(team)) return brain.deploy(team);
   const { box, toWorld } = await import("./geometry.mjs");
   for (const v of L) {
     const z = v.system.size,
       q = await V.pickPose({
         start: { x: 0, y: 0, a: -90 },
-        hint: `Despliega ${v.name}: rueda para girar, clic para colocar, clic derecho para saltar.`,
+        hint: trI18n("gaslands.UI.DespliegaNameRuedaParaGirarClic", { name: v.name }),
         draw: (p) => [
           { poly: box(p, z.l, z.w), color: team.system.color, alpha: 0.55 },
           {
@@ -717,7 +718,7 @@ async function importTeam(team) {
     try {
       const d = JSON.parse(await inp.files[0].text());
       if (!d.gaslands || !Array.isArray(d.vehicles)) throw new Error("formato");
-      if (!(await confirm("Importar escudería", `Se añadirán ${d.vehicles.length} vehículos de <b>${esc(d.name)}</b>.`))) return;
+      if (!(await confirm(trI18n("gaslands.UI.ImportarEscuderia"), `${trI18n("gaslands.UI.SeAnadiranLengthVehiculosDe", { length: d.vehicles.length })} <b>${esc(d.name)}</b>.`))) return;
       await team.update({
         name: String(d.name),
         "system.sponsor": SPONSOR(d.sponsor) ? d.sponsor : "",
@@ -739,7 +740,7 @@ async function importTeam(team) {
         });
     } catch (e) {
       console.error(e);
-      ui.notifications.error("Ese archivo no es una escudería exportada desde este sistema.");
+      ui.notifications.error(trI18n("gaslands.UI.EseArchivoNoEsUnaEscuderia"));
     }
   };
   inp.click();
@@ -747,7 +748,7 @@ async function importTeam(team) {
 const chatTeam = (team) =>
   notice(
     team.name,
-    `<p>${esc(team.sponsor?.name ?? "Sin patrocinador")} · ${team.teamBuild.cost}/${team.system.limit} bidones</p><ul>${team.vehicles
+    `<p>${trI18n("gaslands.UI.PCostLimitBidones", { p: esc(team.sponsor?.name ?? trI18n("gaslands.UI.SinPatrocinador")), cost: team.teamBuild.cost, limit: team.system.limit })}</p><ul>${team.vehicles
       .map(
         (v) =>
           `<li><b>${esc(v.name)}</b> (${esc(VEHICLE(v.system.category)?.name)}, ${v.build.total}): ${esc(
@@ -758,7 +759,7 @@ const chatTeam = (team) =>
                   i.name +
                   (i.system.facing && i.type === "weapon" && i.system.kind === "vehiculo" ? ` [${C.FACINGS[i.system.facing]}]` : ""),
               )
-              .join(", ") || "de serie",
+              .join(", ") || trI18n("gaslands.UI.DeSerie2"),
           )}</li>`,
       )
       .join("")}</ul>`,
@@ -771,7 +772,7 @@ export class ShopApp extends Panel(HandlebarsApplicationMixin(ApplicationV2)) {
     id: "gas-shop-{id}",
     classes: ["gaslands", "gpanel", "gshop"],
     tag: "div",
-    window: { title: "Taller", icon: "fa-solid fa-gas-pump", resizable: true },
+    window: { title: "gaslands.UI.Taller", icon: "fa-solid fa-gas-pump", resizable: true },
     position: { width: 640, height: 720 },
     actions: {
       buy: once(function (e, t) {
@@ -833,7 +834,7 @@ export class ShopApp extends Panel(HandlebarsApplicationMixin(ApplicationV2)) {
     });
     if (this.kind === "vehicle")
       groups = [
-        ["Básicos", true],
+        [trI18n("gaslands.UI.Basicos"), true],
         ["Avanzados", false],
       ].map(([n, basic]) => ({
         n,
@@ -859,15 +860,15 @@ export class ShopApp extends Panel(HandlebarsApplicationMixin(ApplicationV2)) {
             v.cost,
             v.slots,
             legal,
-            `${C.WEIGHTS[v.weight]} · PC ${v.hull} · Man. ${v.handling} · Marcha ${v.gear} · Trip. ${v.crew}`,
+            trI18n("gaslands.UI.WeightPcHullManHandlingMarcha", { weight: C.WEIGHTS[v.weight], hull: v.hull, handling: v.handling, gear: v.gear, crew: v.crew }),
           );
         }),
       }));
     if (this.kind === "weapon")
       groups = [
-        ["Armas de vehículo", "vehiculo"],
-        ["Armas de descarga", "descarga"],
-        ["Armas de tripulación", "personal"],
+        [trI18n("gaslands.UI.ArmasDeVehiculo"), "vehiculo"],
+        [trI18n("gaslands.UI.ArmasDeDescarga"), "descarga"],
+        [trI18n("gaslands.UI.ArmasDeTripulacion"), "personal"],
       ].map(([n, k]) => ({
         n,
         list: C.WEAPONS.filter((w) => w.kind === k && w.slug !== "arma-corta").map((w) =>
@@ -880,7 +881,7 @@ export class ShopApp extends Panel(HandlebarsApplicationMixin(ApplicationV2)) {
             [
               C.RANGES[w.range],
               w.slug === "escopeta" ? "3/2/1d6" : w.dice ? `${w.dice}d6` : null,
-              w.ammo ? `Munición ${w.ammo}` : null,
+              w.ammo ? trI18n("gaslands.UI.MunicionAmmo", { ammo: w.ammo }) : null,
               ...w.traits.filter((t) => !["municion", "descarga"].includes(t)).map((t) => C.TRAITS[t][0]),
             ]
               .filter(Boolean)
@@ -892,8 +893,8 @@ export class ShopApp extends Panel(HandlebarsApplicationMixin(ApplicationV2)) {
       groups = [
         ["Mejoras", "mejora"],
         ["Remolques", "remolque"],
-        ["Cargas de remolque", "carga"],
-        ["Autopistas salvajes", "autopistas"],
+        [trI18n("gaslands.UI.CargasDeRemolque"), "carga"],
+        [trI18n("gaslands.UI.AutopistasSalvajes"), "autopistas"],
       ].map(([n, k]) => ({
         n,
         list: C.UPGRADES.filter((u) => u.category === k).map((u) =>
@@ -987,7 +988,7 @@ export class ShopApp extends Panel(HandlebarsApplicationMixin(ApplicationV2)) {
       const v = VEHICLE(slug),
         name = `${v.name} ${a.vehicles.filter((x) => x.system.category === slug).length + 1}`,
         u = await asGM("vehicle", { data: vehicleData(v, { name, system: { teamId: a.id } }), teamId: a.id, userId: game.user.id });
-      if (u) ui.notifications.info(`${name} se une a ${a.name}.`);
+      if (u) ui.notifications.info(trI18n("gaslands.UI.NameSeUneAName2", { name, name2: a.name }));
     } else {
       const e = (this.kind === "weapon" ? C.WEAPONS : this.kind === "upgrade" ? C.UPGRADES : C.PERKS).find((x) => x.slug === slug);
       await a.createEmbeddedDocuments("Item", [itemData(this.kind, e, facing ? { facing } : {})]);
@@ -1023,7 +1024,7 @@ export class GasItemSheet extends Panel(HandlebarsApplicationMixin(ItemSheetV2))
       ranges: opt(C.RANGES, s.range),
       facings: opt({ "": "—", ...C.FACINGS }, s.facing),
       classes: opt(C.PERK_CLASSES, s.cls),
-      mounts: opt({ cabina: "Cabina", remolque: "Remolque" }, s.mount),
+      mounts: opt({ cabina: trI18n("gaslands.UI.Cabina"), remolque: trI18n("gaslands.UI.Remolque") }, s.mount),
       rig: i.actor?.hasTrailer,
       traits: (s.traits ?? [])
         .map((t) => C.TRAITS[t])

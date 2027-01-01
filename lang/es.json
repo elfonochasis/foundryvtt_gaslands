@@ -1,6 +1,2314 @@
 {
   "TYPES": {
-    "Actor": { "vehicle": "Vehículo", "vehiclePl": "Vehículos", "team": "Escudería", "teamPl": "Escuderías", "prop": "Escenografía", "propPl": "Escenografía" },
-    "Item": { "weapon": "Arma", "weaponPl": "Armas", "upgrade": "Mejora", "upgradePl": "Mejoras", "perk": "Ventaja", "perkPl": "Ventajas", "injury": "Lesión", "injuryPl": "Lesiones", "sponsor": "Patrocinador", "sponsorPl": "Patrocinadores" }
+    "Actor": {
+      "vehicle": "Vehículo",
+      "vehiclePl": "Vehículos",
+      "team": "Escudería",
+      "teamPl": "Escuderías",
+      "prop": "Escenografía",
+      "propPl": "Escenografía"
+    },
+    "Item": {
+      "weapon": "Arma",
+      "weaponPl": "Armas",
+      "upgrade": "Mejora",
+      "upgradePl": "Mejoras",
+      "perk": "Ventaja",
+      "perkPl": "Ventajas",
+      "injury": "Lesión",
+      "injuryPl": "Lesiones",
+      "sponsor": "Patrocinador",
+      "sponsorPl": "Patrocinadores"
+    }
+  },
+  "gaslands": {
+    "UI": {
+      "FuegoRapido": "Fuego rápido",
+      "CadaArmaAtacaUnaVezPor": "Cada arma ataca una vez por paso",
+      "Tripulacion": "tripulación",
+      "Distraido": "Distraído",
+      "EstaEnContactoConUnaObstruccion": "Está en contacto con una obstrucción o con humo: no puede atacar (p. 42).",
+      "ArmasInactivas": "Armas inactivas",
+      "NoPuedeAtacarADistanciaHasta": "No puede atacar a distancia hasta cruzar la primera meta volante (p. 128).",
+      "MotoristaFantasma": "Motorista fantasma",
+      "NoAtacaNiRecibeAtaquesA": "No ataca ni recibe ataques a distancia.",
+      "UsarName": "Usar {name}",
+      "Municion": "· munición",
+      "Usar": "Usar",
+      "Objetivo": "Objetivo",
+      "Cobertura": "Cobertura",
+      "VerLaLineaDeTiro": "Ver la línea de tiro",
+      "SinObjetivosEnArcoYAlcance": "Sin objetivos en arco y alcance",
+      "Fuego": "¡Fuego!",
+      "Carretera": "Carretera",
+      "Firme": "Firme",
+      "Ancho": "Ancho",
+      "CmCm": "{cm} cm",
+      "PintarCarretera": "Pintar carretera",
+      "RetocarElTrazado": "Retocar el trazado",
+      "ElAsfaltoCuentaComoPavimentoP": "El asfalto cuenta como Pavimento (p. 86)",
+      "SalidaYMetas": "Salida y metas",
+      "AnadirMeta": "Añadir meta",
+      "PonerLaSalida": "Poner la salida",
+      "Arcenes": "Arcenes",
+      "PiezaDelArcen": "Pieza del arcén",
+      "DeUnPuntoAOtro": "De un punto a otro",
+      "ProtegerLasCurvas": "Proteger las curvas",
+      "Obstaculos": "Obstáculos",
+      "Deshacer": "Deshacer",
+      "Borrar": "Borrar",
+      "Nombre": "Nombre",
+      "ManualPPage": "Manual, p. {page}",
+      "Descripcion": "Descripción",
+      "Coste": "Coste",
+      "Casillas": "Casillas",
+      "DadosDeAtaque": "Dados de ataque",
+      "Alcance": "Alcance",
+      "Encaramiento": "Encaramiento",
+      "MontadaEn": "Montada en",
+      "Municion2": "Munición",
+      "MunicionMaxima": "Munición máxima",
+      "Clase": "Clase",
+      "Carroceria": "± Carrocería",
+      "Maniobra": "± Maniobra",
+      "MarchaMax": "± Marcha máx.",
+      "Tripulacion2": "± Tripulación",
+      "RegaloNoCuentaEnCosteNi": "Regalo: no cuenta en coste ni casillas",
+      "EnContactoConTouchLoIgnora": "En contacto con {touch}: lo ignora al moverse.",
+      "Marcha": "marcha",
+      "DeLimitPeligro": "de {limit} peligro",
+      "MotorDeTurbina": "Motor de turbina",
+      "DebeUsarElNitroEnCada": "Debe usar el nitro en cada activación.",
+      "SinTripulacion": "Sin tripulación",
+      "EnEstaMarchaNoHayPlantillas": "En esta marcha no hay plantillas peligrosas: el jugador de tu izquierda elige una y no tiras dados.",
+      "SoloPuedeUsarPlantillasPeligrosas": "Solo puede usar plantillas peligrosas.",
+      "Provocado": "Provocado",
+      "ResolveraUnTauntAdicional": "Resolverá un {taunt} adicional.",
+      "AlEmpezarLaActivacion": "Al empezar la activación",
+      "EligePlantilla": "Elige plantilla",
+      "MarchaAtras": "marcha atrás",
+      "Adelante": "Adelante",
+      "MarchaAtras2": "Marcha atrás",
+      "NoDisponiblesEnGear": "No disponibles en {gear}",
+      "EnWhen": "en {when}",
+      "CambioGratis": "Cambio gratis",
+      "HzPeligro": "+{hz} peligro",
+      "ElegirOtra": "Elegir otra",
+      "HaciaDonde": "¿Hacia dónde?",
+      "EmpezarPorElOtroExtremo": "Empezar por el otro extremo",
+      "TambienPuedesPulsarLaSiluetaBlanca": "También puedes pulsar la silueta blanca sobre la pista.",
+      "NoPuedeLanzarDadosDeDerrape": "No puede lanzar dados de derrape.",
+      "CuantosDadosDeDerrape": "¿Cuántos dados de derrape?",
+      "CadaDadoPuedeDarUnCambio": "Cada dado puede dar un cambio o un problema. Tu Maniobra permite hasta {maxDice}.",
+      "LanzarDice": "Lanzar {dice}",
+      "Dado": "dado",
+      "Dados": "dados",
+      "SeguirSinTirar": "Seguir sin tirar",
+      "Gratis": "Gratis",
+      "Cancelado": "cancelado",
+      "Cancelar": "Cancelar",
+      "SeAplica": "se aplica",
+      "Gastado": "gastado",
+      "Libre": "libre",
+      "MarcarFParaRepetir": "Marcar {f} para repetir",
+      "MarcarParaRepetir": "Marcar para repetir",
+      "SinDados": "Sin dados.",
+      "GastaTusCambios": "Gasta tus cambios",
+      "Cambio": "cambio",
+      "Cambios": "cambios",
+      "SubirMarcha": "Subir marcha",
+      "N1Peligro": "+1 peligro",
+      "BajarMarcha": "Bajar marcha",
+      "QuitarPeligro": "Quitar peligro",
+      "ContactoVisualPerturbadorNoPuedeQuitarse": "Contacto visual perturbador: no puede quitarse peligro con cambios.",
+      "CancelarTodoClean": "Cancelar todo ({clean})",
+      "MarcaConLaFlechaLosDados": "Marca con la flecha los dados que quieres repetir",
+      "ForzarLaMaquina": "Forzar la máquina",
+      "DeshacerReparto": "Deshacer reparto",
+      "Patinazo": "Patinazo",
+      "PonderosoNoSeColocaLaPlantilla": "Ponderoso: no se coloca la plantilla de patinazo.",
+      "LaPlantillaAzulMarcaPorDonde": "La plantilla azul marca por dónde resbala. La silueta del vehículo es donde acaba.",
+      "EncararseAlOtroLado": "Encararse al otro lado",
+      "QuitarOver": "Quitar {over}",
+      "DerrapePoderoso": "Derrape poderoso",
+      "GiroMaxximo": "Giro Máxximo",
+      "TrompoAlLlegarElegirasElGiro": "Trompo: al llegar elegirás el giro sobre la pista.",
+      "Marcha2": "Marcha",
+      "Peligro": "Peligro",
+      "PierdeElControl": "¡Pierde el control!",
+      "Mover": "Mover",
+      "MovimientoHecho": "Movimiento hecho",
+      "AlFinalDelPaso": "Al final del paso",
+      "Atacar": "Atacar",
+      "FinDeActivacion": "Fin de activación",
+      "DeshacerMovimiento": "Deshacer movimiento",
+      "CambiarImagen": "Cambiar imagen",
+      "Peso": "Peso",
+      "AnchoMm": "Ancho (mm)",
+      "LargoMm": "Largo (mm)",
+      "Pc": "PC",
+      "PcMaximos": "PC máximos",
+      "TorretaAutomatica": "Torreta automática",
+      "CuandoDispara": "Cuándo dispara",
+      "EnDirecto": "En directo",
+      "FueraDeAntena": "Fuera de antena",
+      "Gaslands": "Gaslands",
+      "Tv": "TV",
+      "RondaRound": "Ronda {round}",
+      "Escenario": "Escenario",
+      "PremioEspecial": "Premio especial:",
+      "Siguiente": "Siguiente",
+      "Preparar": "Preparar",
+      "Carrera": "Carrera",
+      "Pista": "Pista",
+      "LaPista": "La pista",
+      "Escena": "Escena:",
+      "MesaDeWHCm": "· mesa de {w} × {h} cm",
+      "NoHayNingunaEscenaAbierta": "No hay ninguna escena abierta.",
+      "FaltaTrazarElCircuito": "· Falta trazar el circuito.",
+      "AdelantarNameEnElRecorrido": "Adelantar {name} en el recorrido",
+      "QuitarName": "Quitar {name}",
+      "FuncionDeLaLineaDeSalida": "Función de la línea de salida",
+      "NuevaPista": "Nueva pista",
+      "DisenarCircuito": "Diseñar circuito",
+      "CambiarElMapa": "Cambiar el mapa",
+      "AjustarLaEscala": "Ajustar la escala",
+      "PrepararElEscenario": "Preparar el escenario",
+      "QuienCorre": "Quién corre",
+      "Pole": "Pole",
+      "SaleConLaPole": "Sale con la pole",
+      "AbrirLaEscuderia": "Abrir la escudería",
+      "QuienLlevaName": "Quién lleva {name}",
+      "Director": "Director",
+      "Jugadores": "Jugadores",
+      "Maquina": "Máquina",
+      "SubirNameEnElOrden": "Subir {name} en el orden",
+      "QuitarTodos": "Quitar todos",
+      "ApuntarTodos": "Apuntar todos",
+      "CatBidones": "{cat} bidones",
+      "ColocarNameAntes": "Colocar {name} antes",
+      "ColocarAntes": "Colocar antes",
+      "AunNoTieneVehiculosAbrelaY": "Aún no tiene vehículos: ábrela y compra uno.",
+      "TodaviaNoHayEscuderias": "Todavía no hay escuderías.",
+      "NuevaEscuderia": "Nueva escudería",
+      "AnadirRivalAutomatico": "Añadir rival automático",
+      "ParrillaDeSalida": "Parrilla de salida",
+      "Pole2": "Pole:",
+      "LaPoleSeSorteaAlColocar": "La pole se sortea al colocar.",
+      "SeColocanPorTurnosEnFilas": "Se colocan por turnos, en filas de {cols} (p. 126).",
+      "SinLineaDeSalidaSeReparten": "Sin línea de salida, se reparten por la mesa.",
+      "MarcaArribaLosVehiculosQueVan": "Marca arriba los vehículos que van a correr.",
+      "SortearLaPole": "Sortear la pole",
+      "VolverAColocar": "Volver a colocar",
+      "ColocarEnLaPista": "Colocar en la pista",
+      "ArrancarMotores": "¡Arrancar motores!",
+      "ColocaAntesLosVehiculosEnLa": "Coloca antes los vehículos en la pista.",
+      "LeTocaA": "Le toca a",
+      "SinVehiculosPorActivar": "(sin vehículos por activar)",
+      "Pasar": "Pasar",
+      "TieneLaPole": "Tiene la pole",
+      "MaquinaLevel": "Máquina · {level}",
+      "Recogidos": "recogidos",
+      "VpPv": "{vp} PV",
+      "VotosDeLaAudiencia": "Votos de la audiencia",
+      "Quitar1Voto": "Quitar 1 voto",
+      "Dar1Voto": "Dar 1 voto",
+      "CentrarName": "Centrar {name}",
+      "EnLlamas": "En llamas",
+      "CargaABordo": "Carga a bordo",
+      "Activar": "Activar",
+      "GastarVotosVotes": "Gastar votos ({votes})",
+      "AjustesDelDirector": "Ajustes del director",
+      "DarLaPole": "Dar la pole",
+      "DarElTurno": "Dar el turno",
+      "SubirEnElOrden": "Subir en el orden",
+      "Quitar1Pv": "Quitar 1 PV",
+      "Dar1Pv": "Dar 1 PV",
+      "Pv": "+ PV",
+      "TerminarFase": "Terminar fase",
+      "TerminarCarrera": "Terminar carrera",
+      "PrepararOtraCarrera": "Preparar otra carrera",
+      "ReiniciarDesdeLaSalida": "Reiniciar desde la salida",
+      "Preparacion": "Preparación",
+      "ReglasEspeciales": "Reglas especiales",
+      "Victoria": "Victoria",
+      "EscenarioAlAzar": "Escenario al azar",
+      "ColocaLoQuePideNamePuntos": "Coloca lo que pide «{name}»: puntos de reaparición, banderas, torretas, criaturas o contenedores, con las distancias del manual.",
+      "AnadirLinea": "Añadir línea",
+      "AlcancesDelVehiculo": "Alcances del vehículo",
+      "Recorrido": "Recorrido",
+      "EscenografiaYMarcadores": "Escenografía y marcadores",
+      "Superficies": "Superficies",
+      "ColocaUnaPiezaOSeleccionaDibujos": "Coloca una pieza o selecciona dibujos ya hechos en la escena para convertirlos.",
+      "SinPatrocinadorCatalogoLibre": "Sin patrocinador: catálogo libre",
+      "DeLimit": "de {limit}",
+      "Casillas2": "casillas",
+      "Buscar": "Buscar",
+      "MostrarTambienLoNoPermitido": "Mostrar también lo no permitido",
+      "SlotsCas": "{slots} cas.",
+      "NadaDisponibleConEstePatrocinador": "Nada disponible con este patrocinador.",
+      "NadaConEseNombreBorraLa": "Nada con ese nombre. Borra la búsqueda o marca «Mostrar también lo no permitido».",
+      "LaEscuderiaNoCumple": "La escudería no cumple",
+      "ComprarVehiculo": "Comprar vehículo",
+      "QuitarDeLaCarrera": "Quitar de la carrera",
+      "ApuntarALaCarrera": "Apuntar a la carrera",
+      "DesplegarAMano": "Desplegar a mano",
+      "EnsenarEnElChat": "Enseñar en el chat",
+      "AbrirName": "Abrir {name}",
+      "DeSerie": "De serie",
+      "ValueMaxPc": "{value}/{max} PC",
+      "HzPel": "{hz} pel.",
+      "SacarANameDeLaEscuderia": "Sacar a {name} de la escudería",
+      "ElGarajeEstaVacioCompraUn": "El garaje está vacío. Compra un vehículo o arrastra aquí uno del compendio.",
+      "BidonesLibres": "Bidones libres",
+      "QuienLaLleva": "Quién la lleva",
+      "AlVolante": "Al volante",
+      "UnaPersona": "Una persona",
+      "LaMaquinaName": "La máquina: {name}",
+      "ColorDeEquipo": "Color de equipo",
+      "OtroColor": "Otro color",
+      "PintarLosVehiculos": "Pintar los vehículos",
+      "Compartir": "Compartir",
+      "ExportarAArchivo": "Exportar a archivo",
+      "ImportarDeArchivo": "Importar de archivo",
+      "Restar": "Restar",
+      "Sumar": "Sumar",
+      "PuntosDeVictoria": "Puntos de victoria",
+      "GastarVotos": "Gastar votos",
+      "Voto": "voto",
+      "Votos": "votos",
+      "SeGastanCuandoTeTocaActivar": "Se gastan cuando te toca activar un vehículo, antes de declararlo o de pasar (p. 89).",
+      "Bandido": "Bandido",
+      "VehiculoEnBuscaYCaptura": "Vehículo en busca y captura",
+      "CambiarDePatrocinador": "Cambiar de patrocinador",
+      "EligePatrocinador": "Elige patrocinador",
+      "ReservaDeBidones": "Reserva de bidones",
+      "PuntosDeCampeonato": "Puntos de campeonato",
+      "PuntosDeResistencia": "Puntos de resistencia",
+      "MarcadoresDeSabotaje": "Marcadores de sabotaje",
+      "AntesDeLaPartida": "Antes de la partida",
+      "VotosDeDesventaja": "Votos de desventaja",
+      "ComprarSabotaje3Resistencia": "Comprar sabotaje (3 resistencia)",
+      "UsarSabotaje": "Usar sabotaje",
+      "DespuesDeLaPartida": "Después de la partida",
+      "N1Botin": "1. Botín",
+      "N2ContactarConLaResistencia": "2. Contactar con la Resistencia",
+      "N3DanoYLesiones": "3. Daño y lesiones",
+      "N4Taller": "4. Taller",
+      "AlDesguazarUnVehiculoArmaO": "Al desguazar un vehículo, arma o mejora recuperas la mitad de su coste, redondeando hacia abajo; por las ventajas, nada (p. 164). Máximo 8 vehículos (p. 159).",
+      "Notas": "Notas",
+      "NombreDeLaEscuderia": "Nombre de la escudería",
+      "GritoDeGuerra": "Grito de guerra",
+      "SinPatrocinador": "Sin patrocinador",
+      "De": "de",
+      "LimiteDeBidones": "Límite de bidones",
+      "Bidones": "bidones",
+      "Garaje": "Garaje",
+      "Votos2": "Votos",
+      "Patrocinio": "Patrocinio",
+      "Campana": "Campaña",
+      "Armamento": "Armamento",
+      "Arma": "Arma",
+      "Dados2": "Dados",
+      "EnsenarNameEnElChat": "Enseñar {name} en el chat",
+      "Remolque": "Remolque",
+      "MunicionInfinita": "Munición infinita",
+      "MunicionN": "Munición {n}",
+      "Mejoras": "Mejoras",
+      "Ventajas": "Ventajas",
+      "Contadores": "Contadores",
+      "OtrasAcciones": "Otras acciones",
+      "AlcancesYArcos": "Alcances y arcos",
+      "Encarar": "Encarar",
+      "PerdidaDeControl": "Pérdida de control",
+      "Siniestro": "Siniestro",
+      "SaltoEnRampa": "Salto en rampa",
+      "EngancharRemolque": "Enganchar remolque",
+      "PonerAPunto": "Poner a punto",
+      "NoPasaLaInspeccion": "No pasa la inspección",
+      "CasillasDeConstruccion": "Casillas de construcción",
+      "ComprarArma": "Comprar arma",
+      "ComprarMejora": "Comprar mejora",
+      "ComprarVentaja": "Comprar ventaja",
+      "Equipo": "Equipo",
+      "VehiculoBase": "Vehículo base",
+      "Frontal": "Frontal",
+      "Trasero": "Trasero",
+      "Lateral": "Lateral",
+      "Torreta360": "Torreta (360º)",
+      "EditarName": "Editar {name}",
+      "ElTotalDeArribaYaAplica": "El total de arriba ya aplica torretas (×3), descuentos de patrocinador y casillas especiales.",
+      "FichaEnLaPista": "Ficha en la pista",
+      "CambiarLaImagenDeLaFicha": "Cambiar la imagen de la ficha",
+      "DatosDeSerie": "Datos de serie",
+      "Escuderia": "Escudería",
+      "Carroceria2": "Carrocería",
+      "Maniobra2": "Maniobra",
+      "MarchaMax2": "Marcha máx.",
+      "Tripulacion3": "Tripulación",
+      "ReglasDelVehiculo": "Reglas del vehículo",
+      "SinReglasEspecialesUneloAUna": "Sin reglas especiales. Únelo a una escudería con patrocinador para ver las suyas.",
+      "CicatricesDeCampana": "Cicatrices de campaña",
+      "Abolladuras": "Abolladuras",
+      "PcPerdidosParaSiempre": "PC perdidos para siempre",
+      "ChasisEndeble": "Chasis endeble",
+      "FavoritoDeLosTelespectadores": "Favorito de los telespectadores",
+      "Lesiones": "Lesiones",
+      "CambiarAbolladurasPorLesiones": "Cambiar abolladuras por lesiones",
+      "Abolladura": "abolladura",
+      "Abolladuras2": "abolladuras",
+      "PesoWeight": "Peso {weight}",
+      "Categoria": "Categoría",
+      "SinEscuderia": "Sin escudería",
+      "Piloto": "Piloto",
+      "NombreArtistico": "Nombre artístico",
+      "CambiarElRetrato": "Cambiar el retrato",
+      "EnPlenaActivacion": "En plena activación",
+      "NoEsSuActivacion": "No es su activación",
+      "SinFuego": "Sin fuego",
+      "PcN": "PC {n}",
+      "BajarCarroceria": "Bajar carrocería",
+      "SubirCarroceria": "Subir carrocería",
+      "MarchaN": "Marcha {n}",
+      "PeligroN": "Peligro {n}",
+      "BajarPeligro": "Bajar peligro",
+      "SubirPeligro": "Subir peligro",
+      "CosteTotalDelVehiculo": "Coste total del vehículo",
+      "Bidones2": "Bidones",
+      "Combate": "Combate",
+      "Taller": "Taller",
+      "Reglas": "Reglas",
+      "Historial": "Historial",
+      "NameLaMaquinaNoHaPodido": "{name}: la máquina no ha podido terminar su jugada y pasa el turno. Mira la consola (F12).",
+      "RivalN": "Rival {n}",
+      "NoHaySitioParaName": "No hay sitio para {name}.",
+      "CuantosMarcadoresDePeligroGanasCada": "¿Cuántos marcadores de peligro ganas? Cada uno suma +1 a tus dados de evasión.",
+      "SimpatiaPorElDiablo": "Simpatía por el diablo",
+      "NoUsarla": "No usarla",
+      "NoHayDolorCancelaLosImpactos": "No hay dolor: cancela los impactos restantes.",
+      "ElCamionDeLosViajerosEs": "El camión de los viajeros es inmune al rayo de la muerte.",
+      "UTripulacionHastaElFinalDe": "-{u} Tripulación hasta el final de la fase.",
+      "MasPesado": "Más pesado",
+      "MasLigero": "Más ligero",
+      "RecolocarAAlcanceMedio": "Recolocar a alcance medio",
+      "RecogerLaCadenaU": "Recoger la cadena ({u})",
+      "SaltaElArco": "Salta el arco",
+      "DevolverElFuego2Peligro": "Devolver el fuego (+2 peligro)",
+      "FireDeDano": "{fire} de daño",
+      "HzPeligroOndaExpansiva": "+{hz} peligro (Onda expansiva)",
+      "SinDano": "Sin daño.",
+      "Desintegrado": "¡Desintegrado!",
+      "GanaPeligroPorOndaExpansivaEl": "Gana peligro por Onda expansiva: el mecánico cae.",
+      "GuerreroDeLaCarretera": "Guerrero de la carretera",
+      "DevolverElFuego": "Devolver el fuego",
+      "CuentaComoMasPesado": "Cuenta como más pesado.",
+      "CuentaComoMasLigero": "Cuenta como más ligero.",
+      "ProyectorDeArcos": "Proyector de arcos",
+      "ElArcoSaltaAOtroObjetivo": "El arco salta a otro objetivo.",
+      "ProyectorDeArcosSalto": "Proyector de arcos: salto",
+      "Evasion": "Evasión",
+      "EncajarLosImpactos": "Encajar los impactos",
+      "NiUnRasguno": "Ni un rasguño.",
+      "PasoDeAtaque": "Paso de ataque",
+      "SegundoPasoDeAtaqueSoloCon": "Segundo paso de ataque solo con el último arma usada.",
+      "CargadorRapidoQueArma": "Cargador rápido: ¿qué arma?",
+      "AngelDeLaMuerte": "Ángel de la muerte",
+      "SufreDanoParaSumarEsosDados": "Sufre daño para sumar esos dados a un arma.",
+      "QueArma": "¿Qué arma?",
+      "EurekaArmaAunNoUsada": "¡Eureka!: arma aún no usada",
+      "TiempoBalaQueArmaVaEn": "Tiempo bala: ¿qué arma va en torreta?",
+      "SaleUnCambioSinEfecto": "Sale un cambio: sin efecto.",
+      "ProvocarFace": "Provocar: {face}",
+      "ResolveraUn": "Resolverá un",
+      "EnSuSiguienteMovimiento": "en su siguiente movimiento.",
+      "Cubreme": "¡Cúbreme!",
+      "AlAbordaje": "¡Al abordaje!",
+      "NoHayVehiculosEnContacto": "No hay vehículos en contacto.",
+      "CuantaTripulacionSalta": "¿Cuánta tripulación salta?",
+      "TodosLosJuguetesName": "Todos los juguetes: {name}",
+      "EsteVehiculoNoPuedeAtacarAhora": "Este vehículo no puede atacar ahora.",
+      "SoloPuedeHacerCrewAtaques": "Solo puede hacer {crew} ataques.",
+      "MarcaAlMenosUnArmaCon": "Marca al menos un arma con objetivo.",
+      "BloqueadorMagneticoNoPuedeGastarMunicion": "Bloqueador magnético: no puede gastar munición en esta activación.",
+      "NameSinMunicion": "{name}: sin munición.",
+      "NameBloqueadorMagnetico": "{name}: bloqueador magnético",
+      "NameNoPuedeGastarMunicionEn": "{name} no puede gastar munición en su siguiente activación.",
+      "CanonDe125Mm": "Cañón de 125 mm",
+      "Ataque": "Ataque",
+      "MasacreTelevisada": "Masacre televisada",
+      "RetrocesoDelAjg": "Retroceso del AJG",
+      "FuegoRapidoDisponibleVuelveAAbrir": "Fuego rápido disponible: vuelve a abrir el panel de ataque.",
+      "BloqueadorMagneticoActivo": "Bloqueador magnético activo.",
+      "SoloUnaArmaDeDescargaPor": "Solo una arma de descarga por paso de ataque.",
+      "Vuelca": "¡vuelca!",
+      "Crujido": "Crujido",
+      "EfectoTijera": "Efecto tijera",
+      "ColocaLaPiezaAAlcanceCorto": "Coloca la pieza a alcance corto. Rueda para girar.",
+      "ColocaLaPlantillaAAlcanceMedio": "Coloca la plantilla a alcance medio como máximo.",
+      "MueveElRatonParaElegirEl": "Mueve el ratón para elegir el punto del borde y haz clic.",
+      "Catapulta": "Catapulta",
+      "VolqueteDescargaTrasera": "Volquete (descarga trasera)",
+      "MarcaElPuntoDeCaidaA": "Marca el punto de caída a alcance doble.",
+      "LaChatarraCaeEnElPunto": "La chatarra cae en el punto marcado.",
+      "ElJugadorDeLaIzquierda": "El jugador de la izquierda",
+      "EnContactoConElAtacante": "en contacto con el atacante",
+      "AAlcanceCortoDelPunto": "a alcance corto del punto",
+      "PColocaLaChatarraP2Arrastra": "{p} coloca la chatarra {p2} (arrastra la ficha).",
+      "GaslandsEscenografia": "Gaslands: escenografía",
+      "Chatarra": "Chatarra",
+      "SondaExplosiva": "Sonda explosiva",
+      "SondaPorControlRemotoP78": "Sonda por control remoto (p. 78).",
+      "SairaCondensed": "Saira Condensed",
+      "SalidaYMeta": "Salida y meta",
+      "MetaVolanteGate": "Meta volante {gate}",
+      "AhiNoSePuedeColocar": "Ahí no se puede colocar.",
+      "Alt": "Alt",
+      "SinAjustar": "sin ajustar",
+      "ClicParaColocarRuedaParaGirar": "Clic para colocar, rueda para girar, clic derecho para cancelar.",
+      "MueveElRatonParaEncararEl": "Mueve el ratón para encarar el vehículo y haz clic.",
+      "EseVehiculoYaLlevaElRemolque": "Ese vehículo ya lleva el remolque enganchado.",
+      "GaslandsTv": "Gaslands TV",
+      "DadosDeDerrape": "Dados de derrape",
+      "LoDecideElDirector": "Lo decide el director",
+      "LoDecideName": "Lo decide {name}",
+      "GaslandsNoSePudoCompletarLa": "Gaslands: no se pudo completar la acción. Mira la consola (F12).",
+      "Cantidad": "Cantidad",
+      "Aceptar": "Aceptar",
+      "NameEstalla": "{name}: ¡estalla!",
+      "SaleR": "Sale {r}.",
+      "ObstaculoVolatil": "Obstáculo volátil",
+      "ElVehiculoDeDelanteSeAleja": "El vehículo de delante se aleja: ambos evaden.",
+      "EmbestirConTrituradora": "Embestir con Trituradora",
+      "PasarPorEncima": "Pasar por encima",
+      "ConductorEspecialistaIgnorar3Peligro": "Conductor especialista: ignorar (+3 peligro)",
+      "PasaPorEncimaIgnoraLaObstruccion": "Pasa por encima: ignora la obstrucción.",
+      "IgnoraLaObstruccion": "Ignora la obstrucción.",
+      "ConductorEspecialista": "Conductor especialista",
+      "TipPlantillaPeligrosaParaElRival": "TIP: plantilla peligrosa para el rival",
+      "HaciaQueLado": "¿Hacia qué lado?",
+      "UnLado": "Un lado",
+      "ElOtro": "El otro",
+      "DeflectorDelantero": "Deflector delantero",
+      "TratarNameComoDestructible": "Tratar {name} como destructible",
+      "Reservarlo": "Reservarlo",
+      "BolaDeDemolicion": "Bola de demolición",
+      "DepresivosBnamePierde1DeTripulacion": "Depresivos: {bName} pierde 1 de Tripulación en esta fase.",
+      "PeligroAnamePHaP2": "Peligro: {aName} {p}{ha}{p2}.",
+      "Pinball": "Pinball",
+      "PuedeResolverUnSegundoPasoDe": ": puede resolver un segundo paso de movimiento después del actual.",
+      "Esfumarse": "Esfumarse",
+      "BnameHaraUnaActivacionGratuitaAl": ": {bName} hará una activación gratuita al terminar esta.",
+      "ViaLibre": "Vía libre",
+      "MovimientoCompletado": "Movimiento completado.",
+      "ContinuarElMovimiento": "Continuar el movimiento",
+      "LaObstruccionYaNoEstaEl": "La obstrucción ya no está: el vehículo puede seguir hasta su posición final.",
+      "RecolocaALaVictimaAAlcance": "Recoloca a la víctima a alcance corto.",
+      "DespuesReaccionaBname": "Después reacciona {bName}.",
+      "RecolocarALaVictima": "Recolocar a la víctima",
+      "ColisionOri": "Colisión {ori}",
+      "VentanaDeColision": "¡Ventana de colisión!",
+      "Obstaculo": " (obstáculo)",
+      "RecibeEnSideb": " recibe en {sideB}",
+      "CambiarOrientacion": "Cambiar orientación",
+      "GolpeaConSidea": "golpea con {sideA} ·",
+      "DuranteUnaPerdidaDeControl": "Durante una pérdida de control",
+      "PintaLaCarreteraArrastraAPulso": "Pinta la carretera: arrastra a pulso o ve marcando puntos. Vuelve al primero para cerrar el circuito.",
+      "DobleClic": "Doble clic",
+      "ClicDerecho": "Clic derecho",
+      "QuitarUnPunto": "quitar un punto",
+      "ArrastraUnPuntoParaMoverLa": "Arrastra un punto para mover la carretera; clic en el asfalto para añadir otro.",
+      "RuedaSobreUnPunto": "Rueda sobre un punto",
+      "DondeEmpiezaElQuitamiedosAcercateAl": "Dónde empieza el quitamiedos: acércate al arcén que quieras.",
+      "YDondeAcaba": "Y dónde acaba.",
+      "NoQuedaNingunaCurvaPorProteger": "No queda ninguna curva por proteger.",
+      "PintaAntesUnaCarretera": "Pinta antes una carretera.",
+      "ClicEnLoQueQuierasQuitar": "Clic en lo que quieras quitar: una pieza, una línea, una superficie o una carretera entera.",
+      "AbreUnaEscena": "Abre una escena.",
+      "SeleccionaUnVehiculo": "Selecciona un vehículo.",
+      "NoControlasEseVehiculo": "No controlas ese vehículo.",
+      "UsaLaReglaOpcionalDeVotos": "Usa la regla opcional de votos (p. 88): se ganan automáticamente y se gastan desde la dirección de carrera.",
+      "SiLaTocasLaUsas": "«Si la tocas, la usas»",
+      "AlElegirPlantillaYaNoSe": "Al elegir plantilla ya no se puede cambiar por otra (p. 38). Si la desactivas, además se ve cada plantilla sobre la pista antes de elegirla. El director siempre puede volver atrás.",
+      "EvasionAutomatica": "Evasión automática",
+      "TiraLaEvasionDelObjetivoAl": "Tira la evasión del objetivo al momento, salvo que tenga ventajas que exijan decidir.",
+      "SiniestrosAutomaticos": "Siniestros automáticos",
+      "EncadenaLosPasosDeUnSiniestro": "Encadena los pasos de un siniestro (derrape, reinicio y explosión) si no hay colisiones que resolver entre medias.",
+      "PasarTurnoAutomaticamente": "Pasar turno automáticamente",
+      "SaltaALasEscuderiasSinVehiculos": "Salta a las escuderías sin vehículos por activar aunque tengan votos para gastar.",
+      "PresentarElEscenario": "Presentar el escenario",
+      "PublicaEnElChatElObjetivo": "Publica en el chat el objetivo del escenario al empezar.",
+      "RevolucionEnDirectoCambiarPuntosPor": "Revolución en directo: cambiar puntos por resistencia",
+      "EnUnaTemporadaTelevisadaCadaPv": "En una temporada televisada, cada PV de ese escenario puede cambiarse por 1 punto de resistencia (p. 141).",
+      "IndicadoresSobreLasFichas": "Indicadores sobre las fichas",
+      "MarchaPcYPeligroEncimaDe": "Marcha, PC y peligro encima de cada vehículo.",
+      "BarraDeTurno": "Barra de turno",
+      "MuestraArribaAQuienLeToca": "Muestra arriba a quién le toca, qué falta por resolver y los botones de tu turno.",
+      "SiluetaGirada": "Silueta girada",
+      "ElBordeYLaZonaPulsable": "El borde y la zona pulsable de la ficha giran con el vehículo. Desactívalo si algún módulo de fichas da problemas.",
+      "AbrirLaDireccionDeCarreraAl": "Abrir la dirección de carrera al entrar",
+      "Display": "Display",
+      "Stencil": "Stencil",
+      "FichaDeVehiculo": "Ficha de vehículo",
+      "Escenografia": "Escenografía",
+      "EquipoDeGaslands": "Equipo de Gaslands",
+      "GaslandsName": "Gaslands: {name}",
+      "PasoDeMovimiento": "paso de movimiento",
+      "PasoDeAtaque2": "paso de ataque",
+      "FinDeActivacion2": "fin de activación",
+      "MostrarAlcancesYArcos": "mostrar alcances y arcos",
+      "DireccionDeCarrera": "dirección de carrera",
+      "GaslandsCreaUnActorDeTipo": "Gaslands: crea un actor de tipo «Escudería» por jugador y una pista desde la dirección de carrera (Mayús + G).",
+      "PasoDeMovimientoMayusM": "Paso de movimiento (Mayús + M)",
+      "PasoDeAtaqueMayusA": "Paso de ataque (Mayús + A)",
+      "AlcancesYArcosMayusR": "Alcances y arcos (Mayús + R)",
+      "TirarDadosDeDerrape": "Tirar dados de derrape",
+      "DireccionDeCarreraMayusG": "Dirección de carrera (Mayús + G)",
+      "PasoDeMovimiento2": "Paso de movimiento",
+      "SeleccionaLaFichaDeUnVehiculo": "Selecciona la ficha de un vehículo en la escena.",
+      "EseVehiculoEstaFueraDeCombate": "Ese vehículo está fuera de combate.",
+      "SinEfecto": "Sin efecto",
+      "NoHayAliadosEnJuego": "No hay aliados en juego.",
+      "PeligroPEligeElDestinoA": "¡Peligro! {p} elige el destino a alcance largo.",
+      "SaltoAAlcanceMedio": "Salto a alcance medio.",
+      "AnclarLaCisterna": "Anclar la cisterna",
+      "SubirUnaMarcha": "Subir una marcha",
+      "MantenerLaMarcha": "Mantener la marcha",
+      "AnclaLaCisternaSeSaltaEl": "Ancla la cisterna: se salta el movimiento.",
+      "LlamasPurificadoras": "Llamas purificadoras",
+      "DanoQueSufres": "Daño que sufres",
+      "VisionesEuforicas": "Visiones eufóricas",
+      "MarcadoresDePeligroQueAbsorbes": "Marcadores de peligro que absorbes",
+      "LaIglesiaDeLaVelocidadNitro": "La Iglesia de la Velocidad (nitro)",
+      "NitroRectaLargaForzada": "¡Nitro! Recta Larga forzada.",
+      "ResuelveLaColisionDelNitroAntes": "Resuelve la colisión del nitro antes de seguir.",
+      "LaIglesiaDeLaVelocidad": "La Iglesia de la Velocidad",
+      "PlantillaIlegalSegunSiLaTocas": "Plantilla ilegal: según «Si la tocas, la usas», el jugador de tu izquierda elige otra y no podrás tirar dados (p. 38).",
+      "EsaPlantillaNoEstaPermitidaEn": "Esa plantilla no está permitida en esta marcha.",
+      "Izquierda": "Izquierda",
+      "Derecha": "Derecha",
+      "SiLaTocasLaUsasP": "«Si la tocas, la usas» (p. 38).",
+      "ChoqueConName": "¡Choque con {name}!",
+      "UsaRehacerElRepartoParaRecuperar": "Usa «Rehacer el reparto» para recuperar los cambios gastados.",
+      "EseResultadoNoSePuedeCancelar": "Ese resultado no se puede cancelar.",
+      "TrastornadoNoPuedeCancelarTromposNi": "Trastornado: no puede cancelar trompos ni patinazos.",
+      "NoQuedanCambios": "No quedan cambios.",
+      "MarcaConMayusClicOEl": "Marca con Mayús + clic (o el botón ↻) los dados que quieres repetir.",
+      "MarchaAtras3": " (marcha atrás)",
+      "MovimientoInterrumpido": "Movimiento interrumpido.",
+      "PeligroHazards": "· peligro {hazards} →",
+      "TraccionTrasera": "Tracción trasera",
+      "PivotarSobreElMorro": "Pivotar sobre el morro",
+      "PivotarSobreElCentro": "Pivotar sobre el centro",
+      "TrompoSobreElMorro": "Trompo sobre el morro.",
+      "TrompoGiraHastaLimYHaz": "Trompo: gira hasta {lim}º y haz clic. Clic derecho: cero grados.",
+      "PisarLosTalonesName": "Pisar los talones ({name})",
+      "ReactorAceleradorRectaLargaForzada": "Reactor-acelerador: Recta Larga forzada.",
+      "CosechaDeAlmas": "Cosecha de almas",
+      "RepararNPcAName": "Reparar {n} PC a {name}",
+      "Frenetico": "Frenético",
+      "NoHayMovimientoQueDeshacer": "No hay movimiento que deshacer.",
+      "VuelveASuPosicionMarchaY": "Vuelve a su posición, marcha y peligro anteriores. Las colisiones ya resueltas no se revierten.",
+      "TambienNPvLlevaVp": " · también +{n} PV (lleva {vp})",
+      "EnLlamas2": "¡EN LLAMAS!",
+      "NameResistenciaIncreible": "{name}: resistencia increíble",
+      "EstaA0PcPeroNo": "Está a 0 PC, pero no queda siniestrado mientras conserve alguna mejora especial (p. 168).",
+      "Explosion": "Explosión",
+      "EspectaculoDeFuegosArtificiales": "Espectáculo de fuegos artificiales",
+      "DerrapaYChocaResuelveAntesEsa": "Derrapa y choca: resuelve antes esa colisión.",
+      "DerrapaHastaFrenar": "Derrapa hasta frenar.",
+      "ExplotaAutomaticamente": "Explota automáticamente.",
+      "Boom": "¡BOOM!",
+      "SeQuedaEnChatarra": "se queda en chatarra.",
+      "ExplotaRAmmoDeMunicionP": "¿Explota? {r} + {ammo} de munición{p} =",
+      "FuegosArtificiales": "Fuegos artificiales",
+      "JusticiaAceradaNameSiniestrado": "Justicia acerada: {name} siniestrado",
+      "Vehiculo": "Vehículo",
+      "PSiniestrado": "¡{p} siniestrado!",
+      "DerrapaHastaFrenar2": "Derrapa hasta frenar",
+      "ReinicioYExplota": "Reinicio y ¿explota?",
+      "SiniestroP43": "Siniestro (p. 43)",
+      "UneteANosotrosOTePasamos": "¡Únete a nosotros o te pasamos por la quilla!",
+      "N1TripulacionTemporal": "+1 Tripulación temporal",
+      "VictimCaeJuntoATuVehiculo": "{victim} cae junto a tu vehículo. Elige:",
+      "Name1Tripulacion": "{name}: +1 Tripulación.",
+      "UneteANosotros": "¡Únete a nosotros!",
+      "MartilloDeMatadero": "Martillo de matadero",
+      "QueMarchaCuentaEnEstePaso": "¿Qué marcha cuenta en este paso?",
+      "EfectoTijera2": "¡Efecto tijera!",
+      "Vuelca2": "¡Vuelca!",
+      "TiradaDeVuelcoPContraGear": "Tirada de vuelco: {p} contra {gear}. {p2}",
+      "PonderosoConservaSuEncaramiento": " Ponderoso: conserva su encaramiento.",
+      "Reinicio1MarchaYSinPeligro": "Reinicio: 1ª marcha y sin peligro.{p}",
+      "EncaraNameHaciaDondeQuieras": "Encara {name} hacia donde quieras.",
+      "CambioDeDireccion": "Cambio de dirección.",
+      "GiraElRemolqueSinSoltarloDe": "Gira el remolque sin soltarlo de la cabina.",
+      "GiroDelRemolque": "Giro del remolque.",
+      "EncaraTodoElConjunto": "Encara todo el conjunto.",
+      "ElConjuntoGira": "El conjunto gira.",
+      "ElMotorNuclearRevienta": "El motor nuclear revienta.",
+      "CohetesPropulsores": "Cohetes propulsores",
+      "RectaMedia": "Recta Media",
+      "RectaLarga": "Recta Larga",
+      "Suave": "Suave",
+      "Viraje": "Viraje",
+      "Uno": "Uno",
+      "DeFrente": "De frente",
+      "LateralDerecho": "Lateral derecho",
+      "LateralIzquierdo": "Lateral izquierdo",
+      "HaciaAtras": "Hacia atrás",
+      "LaJaulaDeSeguridadAbsorbeLos": "La jaula de seguridad absorbe los 2 impactos.",
+      "Pierde2PcSinEvasion": "Pierde 2 PC (sin evasión).",
+      "QuedaSiniestrado": "Queda siniestrado.",
+      "ChocaAlVolcarResuelveLaColision": "Choca al volcar: resuelve la colisión antes de seguir.",
+      "Resuelto": "Resuelto.",
+      "HaPerdidoPcAlFinalDe": "Ha perdido PC. Al final de este paso puede atacar con 1d6 a todos los vehículos a alcance medio (una vez por paso).",
+      "Contraataque": "Contraataque",
+      "TiradaDeVuelco": "Tirada de vuelco",
+      "GirarElRemolque": "Girar el remolque",
+      "PivotarYCrujido": "Pivotar y crujido",
+      "CambioDeDireccionP": "Cambio de dirección{p}",
+      "PPierdeElControl": "{p} pierde el control",
+      "HazMarcadoresDePeligroP34": "{haz} marcadores de peligro (p. 34)",
+      "ManipularALaAudiencia": "Manipular a la audiencia",
+      "JusticiaAceradaNamePierdeElControl": "Justicia acerada: {name} pierde el control",
+      "Humo1": "Humo: +1",
+      "Pegamento2Marchas": "Pegamento: -2 marchas",
+      "EstoSiQueEsEspectaculo": "¡Esto sí que es espectáculo!",
+      "Pavimento1": "Pavimento: -1",
+      "LunaticoAterradorName1": "Lunático aterrador ({name}): +1",
+      "RampaSiLaPlantillaSalePor": "Rampa: si la plantilla sale por otro borde que no sea el de entrada, usa",
+      "Salto": "Salto",
+      "EnLaFicha": "en la ficha.",
+      "PAbandonaLaMesa": "{p} abandona la mesa",
+      "ElEscenarioLoPermite": "El escenario lo permite",
+      "LaPlantillaSaleDelAreaDe": "La plantilla sale del área de juego: el vehículo queda descalificado, salvo que el escenario diga otra cosa. No cuenta como siniestrado.",
+      "BordeDeLaMesaP86": "Borde de la mesa (p. 86)",
+      "SigueEnJuego": "Sigue en juego.",
+      "QuedaDescalificado": "queda descalificado.",
+      "RecogeLengthPLlevaCargo": "Recoge {length} × {p} (lleva {cargo}).",
+      "NameCajaDeBotin": "{name}: caja de botín",
+      "SaleR2": "Sale {r}:",
+      "ConMunicion1": "con Munición 1.",
+      "RegaloName": "Regalo: {name}.",
+      "NameSalta": "¡{name} salta!",
+      "NameDaUnaVoltereta": "{name} da una voltereta",
+      "PConMarchaValue": "{p} con marcha {value}.",
+      "SaltoEspectacular": "Salto espectacular",
+      "Voltereta": "Voltereta",
+      "NameCruzaLaLineaDeMeta": "¡{name} cruza la línea de meta!",
+      "NameCruzaLaMetaVolanteN": "{name} cruza la meta volante {n}",
+      "VictoriaDe": "Victoria de",
+      "BanderaACuadros": ". Bandera a cuadros.",
+      "TiempoExtraPuedeQuitarseTodoEl": "¡Tiempo extra!: puede quitarse todo el peligro que quiera.",
+      "NameCruzaLaMetaFinal": "{name} cruza la meta final.",
+      "TiempoExtra": "¡Tiempo extra!",
+      "MecanicaDeIgualacionRBehind": "Mecánica de igualación: {r} + {behind}",
+      "Sirena": "¡Sirena!",
+      "BajarUnaMarcha": "Bajar una marcha",
+      "N2MarcadoresDePeligro": "+2 marcadores de peligro",
+      "ByAcosaA": "{by} acosa a",
+      "Elige": ". Elige:",
+      "LaPatrullaDeLaAutopistaP": "La Patrulla de la Autopista (p. 100)",
+      "BajaUnaMarcha": "Baja una marcha.",
+      "N2MarcadoresDePeligro2": "+2 marcadores de peligro.",
+      "CambioDePole": "Cambio de pole",
+      "CruzaUnaMetaConLaPole": "cruza una meta con la pole: se la entrega a quien elija.",
+      "CarreraMortalP127": "Carrera mortal (p. 127)",
+      "LaPoleEsDe": "La pole es de",
+      "Evasion2": "evasión",
+      "Colision": "colisión",
+      "PerdidaDeControl2": "pérdida de control",
+      "SalidaDeLaMesa": "salida de la mesa",
+      "EntregaDeLaPole": "entrega de la pole",
+      "PortadorDeLaBandera": "portador de la bandera",
+      "ANameLoConduceLaMaquina": "A {name} lo conduce la máquina.",
+      "OtroVehiculo": "Otro vehículo",
+      "PTodaviaNoHaTerminadoSu": "{p} todavía no ha terminado su activación.",
+      "Decision": "decisión",
+      "PDeName": "{p} de {name}",
+      "FaltaResolverEnElChatP": "Falta resolver en el chat: {p}.",
+      "OtraEscuderia": "otra escudería",
+      "LeTocaAP": "Le toca a {p}.",
+      "NameYaSeHaActivadoEn": "{name} ya se ha activado en esta fase.",
+      "NameVaEnValueYEsta": "{name} va en {value} y esta es la fase de {phase}.",
+      "FueraDeOrden": "Fuera de orden",
+      "WhySeguirDeTodosModos": "{why} ¿Seguir de todos modos?",
+      "NameNoSeEstaActivando": "{name} no se está activando.",
+      "NameTieneQueMoverseAntesDe": "{name} tiene que moverse antes de atacar.",
+      "NameTodaviaNoSeHaMovido": "{name} todavía no se ha movido.",
+      "NoQuedaNingunVehiculoEnJuego": "No queda ningún vehículo en juego.",
+      "ConduccionFuriosa": "Conducción furiosa",
+      "FiestaATope": "Fiesta a tope",
+      "VivirAlLimite": "Vivir al límite",
+      "DinamoRecargaUnArmaElectrica": "Dinamo: recarga un arma eléctrica",
+      "PSeEsfuma": "{p} se esfuma",
+      "ActivacionGratuitaEnCurso": "Activación gratuita en curso.",
+      "ActivacionGratuita": "Activación gratuita",
+      "EvadioUnaEmbestidaPorDetrasPuede": "Evadió una embestida por detrás: puede hacer una activación gratuita ahora mismo. No cuenta como la de esta fase.",
+      "EsfumarseP66": "Esfumarse (p. 66)",
+      "ConVehiculosPorActivarNoSe": "Con vehículos por activar no se puede pasar el turno (p. 20).",
+      "LaIglesiaDeLaLlama": "La Iglesia de la Llama",
+      "Tiempo": "¡Tiempo!",
+      "HanPasadoRoundsRondasWin": "Han pasado {rounds} rondas. {win}",
+      "FaseDePhase": "Fase de {phase}",
+      "RondaRoundPole": "Ronda {round}. Pole:",
+      "Empieza": ". Empieza",
+      "ComienzaLaRondaSinVehiculosActivos": "Comienza la ronda sin vehículos activos",
+      "SoloElDirectorDeJuegoPuede": "Solo el director de juego puede empezar la carrera.",
+      "ColocaEnLaEscenaVehiculosAsignados": "Coloca en la escena vehículos asignados a una escudería.",
+      "NameTomarImpulso": "{name}: Tomar impulso",
+      "SaleEnG": "Sale en {g}.",
+      "Gana": "Gana",
+      "HastaElFinalDeLaPartida": "hasta el final de la partida.",
+      "NameViejaHeridaDeGuerra": "{name}: vieja herida de guerra",
+      "SaleUn1NoPuedeParticipar": "Sale un 1: no puede participar en este escenario. Retira su ficha.",
+      "PArrancanLosMotores": "{p}: ¡arrancan los motores!",
+      "NameTurnoDeGuardiaEnEl": "{name}: turno de guardia en el cementerio",
+      "MarcaComoMotoristaFantasmaATodos": "Marca como Motorista fantasma a todos sus vehículos menos uno (botón en la ficha).",
+      "NameEnBuscaYCaptura": "{name}: en busca y captura",
+      "SenalaATuBandidoEnLa": "Señala a tu bandido en la hoja de escudería.",
+      "NoHayVehiculosValidos": "No hay vehículos válidos.",
+      "TrasGastarSabotajeNoPuedeUsar": "Tras gastar sabotaje no puede usar votos en esta partida (p. 160).",
+      "LosViajerosLlevan2PuntosLos": "Los viajeros llevan 2 puntos: los pandilleros ya no pueden reaparecer (p. 174).",
+      "SoloSePuedeReaparecerSinVehiculos": "Solo se puede reaparecer sin vehículos en juego (p. 90).",
+      "EnEsteEscenarioNoSePuede": "En este escenario no se puede reaparecer.",
+      "QueVehiculoReaparece": "¿Qué vehículo reaparece?",
+      "NoHayVehiculosSiniestrados": "No hay vehículos siniestrados.",
+      "NameVuelveALaCarrera": "{name} vuelve a la carrera.",
+      "Ovacion": "Ovación",
+      "QuemarGoma": "Quemar goma",
+      "NameSubeA5MarcadoresDe": "{name} sube a 5 marcadores de peligro.",
+      "IntervencionEjecutiva": "Intervención ejecutiva",
+      "Name1MunicionEnName2": "{name}: +1 munición en {name2}.",
+      "PoleParaName": "Pole para {name}",
+      "EvitarElProximoCambioDePole": "Evitar el próximo cambio de pole",
+      "LaPoleNoSeMoveraLa": "La pole no se moverá la próxima vez.",
+      "LaPolePasaAName": "La pole pasa a {name}.",
+      "NameNecesitaCostVotosYTiene": "{name} necesita {cost} votos y tiene {votes}.",
+      "MarcadorDeSabotaje": "Marcador de sabotaje",
+      "ManifestacionViolenta": "Manifestación violenta",
+      "NoQuedanMarcadoresDeSabotaje": "No quedan marcadores de sabotaje.",
+      "MarcadorDeSabotajeP160": "Marcador de sabotaje (p. 160)",
+      "AlijoDeLaResistencia": "Alijo de la resistencia",
+      "ElVehiculoActivoRecibeGranadasCon": "El vehículo activo recibe granadas con 5 de munición.",
+      "ExplosivosEscondidos": "Explosivos escondidos",
+      "N4d6ConOndaExpansivaAAlcance": "4d6 con Onda expansiva a alcance medio de un punto.",
+      "ArreglaTusFrenos": "Arregla tus frenos",
+      "ProvocaUnVuelcoSinTiradaJusto": "Provoca un vuelco sin tirada, justo antes de comprobarlo.",
+      "NoIntentenAjustarSuPantalla": "No intenten ajustar su pantalla",
+      "UnEfectoDeVotos": "Un efecto de votos.",
+      "EfectoDeVotos": "Efecto de votos",
+      "PideAlDirectorQueAnadaLas": "Pide al director que añada las granadas al vehículo activo.",
+      "EligeElPuntoDeLaExplosion": "Elige el punto de la explosión.",
+      "Explosivos": "Explosivos",
+      "AlijoDeLaResistencia2": "Alijo de la resistencia.",
+      "ExplosivosEscondidos2": "Explosivos escondidos.",
+      "ArreglaTusFrenosElVuelcoSe": "Arregla tus frenos: el vuelco se produce sin tirada.",
+      "NameTieneNPAunNo": "{name} tiene {n} {p}: aún no alcanza para nada.",
+      "NameNPDeLaAudiencia": "{name}: {n} {p} de la audiencia",
+      "Dificultad": "Dificultad",
+      "Patrocinador": "Patrocinador",
+      "AlAzar": "Al azar",
+      "CompraVehiculosYEquipoDelManual": "Compra vehículos y equipo del manual y los despliega en la pista. La dificultad cambia lo bien que conduce y dispara: tira los mismos dados y cumple las mismas reglas.",
+      "AnadirALaPista": "Añadir a la pista",
+      "GaslandsTvDireccionDeCarrera": "Gaslands TV: dirección de carrera",
+      "ReiniciarLaCarrera": "Reiniciar la carrera",
+      "SeRestauranPcMunicionMarchaY": "Se restauran PC, munición, marcha y peligro de todos los vehículos en escena. ¿Seguir?",
+      "TerminarLaCarrera": "Terminar la carrera",
+      "SeDetieneElControlDeRondas": "Se detiene el control de rondas. ¿Seguir?",
+      "TerminarLaFase": "Terminar la fase",
+      "PasarYaALaSiguienteFase": "¿Pasar ya a la siguiente fase de marcha?",
+      "EscuderiaNueva": "Escudería nueva",
+      "PrepararLaMesa": "Preparar la mesa",
+      "SeColocaranSobreLaEscenaLos": "Se colocarán sobre la escena los elementos que pide el escenario. ¿Seguir?",
+      "SinPremioEnJuego": "Sin premio en juego",
+      "ColisionOrientation": "Colisión {orientation}",
+      "OcupaSlotsusedCasillasYSoloTiene": "Ocupa {slotsUsed} casillas y solo tiene {slotsMax}.",
+      "CategorynameVehiculoRestringidoParaEsteP": "{categoryName}: vehículo restringido para este patrocinador (p. 68).",
+      "RutherfordNoPermiteVehiculosLigerosP": "Rutherford no permite vehículos ligeros (p. 100).",
+      "MiyazakiNoPermiteVehiculosConManiobra": "Miyazaki no permite vehículos con Maniobra 2 o menos (p. 98).",
+      "IdrisNoPermiteGirocopterosP95": "Idris no permite girocópteros (p. 95).",
+      "NameCadaVentajaSoloSeCompra": "{name}: cada ventaja solo se compra una vez por vehículo (p. 65).",
+      "NameSuPatrocinadorNoDaAcceso": "{name}: su patrocinador no da acceso a esa clase de ventajas.",
+      "NameSoloVehiculosLigerosOMedios": "{name}: solo vehículos ligeros o medios.",
+      "NameRequiereManiobraMinhandling": "{name}: requiere Maniobra {minHandling}.",
+      "NameSoloUnaVezPorVehiculo": "{name}: solo una vez por vehículo.",
+      "SoloUnArietePorEncaramientoP": "Solo un ariete por encaramiento (p. 83).",
+      "NameElVehiculoEsDemasiadoLigero": "{name}: el vehículo es demasiado ligero.",
+      "NameSoloVehiculosDePesoMedio": "{name}: solo vehículos de peso medio.",
+      "NameNoSePuedeMontarEn": "{name}: no se puede montar en {categoryName}.",
+      "NameExclusivaDeOtroPatrocinador": "{name}: exclusiva de otro patrocinador.",
+      "NameSoloParaEscuderiasDeMishkin": "{name}: solo para escuderías de Mishkin.",
+      "NameUnArmaDeDescargaNo": "{name}: un arma de descarga no puede ir al frente (p. 77).",
+      "TripulanteAdicionalComoMuchoBasecrewVece": "Tripulante adicional: como mucho {baseCrew} veces (p. 85).",
+      "SoloUnRemolquePorVehiculoP": "Solo un remolque por vehículo (p. 94).",
+      "UnaCargaNecesitaRemolqueOCamion": "Una carga necesita remolque o camión de guerra (p. 94).",
+      "SoloUnaCargaPorRemolqueP": "Solo una carga por remolque (p. 94).",
+      "GastaCostBidonesYElLimite": "Gasta {cost} bidones y el límite es {limit}.",
+      "Helicoptero": "helicóptero",
+      "RutherfordSoloPermiteUnNP": "Rutherford solo permite un {n} (p. 100).",
+      "RustyExigeUnVehiculoMedioO": "Rusty exige un vehículo medio o pesado con remolque, o un camión de guerra (p. 93).",
+      "EsLaUnicaEscuderiaConVehiculos": "Es la única escudería con vehículos en juego.",
+      "UnoDeSusVehiculosLlevaDos": "Uno de sus vehículos lleva dos banderas.",
+      "LlegaA3PuntosDeVictoria": "Llega a 3 puntos de victoria.",
+      "LlegaA15PuntosDeVictoria": "Llega a 15 puntos de victoria.",
+      "ReuneMasPuntosDeReciclaje": "Reúne más puntos de reciclaje.",
+      "FueLaPrimeraEnSumar2": "Fue la primera en sumar 2 puntos de victoria.",
+      "TieneMasContenedores": "Tiene más contenedores.",
+      "TieneMasPuntosDeVictoria": "Tiene más puntos de victoria.",
+      "HaCapturadoMasZombis": "Ha capturado más zombis.",
+      "NoQuedanCriaturasYTieneMas": "No quedan criaturas y tiene más trofeos.",
+      "HaLlevadoALasCriaturasHasta": "Ha llevado a las criaturas hasta su punto de reaparición.",
+      "TieneDosBanderasAAlcanceCorto": "Tiene dos banderas a alcance corto de su punto.",
+      "TieneMasBanderasAAlcanceMedio": "Tiene más banderas a alcance medio de su punto o a bordo.",
+      "LlegaA5PuntosDeVictoria": "Llega a 5 puntos de victoria.",
+      "ReuneTresTrofeos": "Reúne tres trofeos.",
+      "LlegaAPPuntosDeVictoria": "Llega a {p} puntos de victoria.",
+      "LoCambiaPor1PuntoDe": "Lo cambia por 1 punto de resistencia: no ganará puntos de campeonato por este escenario si jugáis con votos.",
+      "CambiarloPor1PuntoDeResistencia": "Cambiarlo por 1 punto de resistencia",
+      "WhyLleva": "{why} Lleva",
+      "VictoriaDeName": "¡Victoria de {name}!",
+      "Empate": "¡Empate!",
+      "NoGanaNadie": "¡No gana nadie!",
+      "NameTieneElDe": "{name} tiene el de",
+      "ResguardosP": "Resguardos: {p}.",
+      "RepartirElBotinTemporadaTelevisada": "Repartir el botín (temporada televisada)",
+      "ViajeEternoRecuperarSiniestrados2Pc": "Viaje eterno: recuperar siniestrados (-2 PC)",
+      "PremioEspecial2": "Premio especial",
+      "PremioEspecialP": "Premio especial: {p}",
+      "NamePuntoDeReaparicionTocandoEl": "{name}: punto de reaparición tocando el borde de entrada y a más de alcance medio de los demás.",
+      "NamePuntoDeReaparicionAAlcance": "{name}: punto de reaparición a alcance medio de un borde y a más de alcance doble de los demás.",
+      "ColocaName": "Coloca: {name}.",
+      "CreaAntesLasEscuderiasYSus": "Crea antes las escuderías y sus vehículos.",
+      "QueLateralEsElBordeDe": "¿Qué lateral es el borde de entrada?",
+      "HaciaQueBordeDebeEscaparEl": "¿Hacia qué borde debe escapar el camión? (el de los demás viajeros)",
+      "CualEsElBordeDeLos": "¿Cuál es el borde de los viajeros?",
+      "ElMonstruoEs": "¡El monstruo es…!",
+      "LosDemasSonLosRatones": "Los demás son los ratones.",
+      "SuEscuderiaSoloPuedeLlevarMonster": "Su escudería solo puede llevar Monster Trucks: revísala.",
+      "AAlcanceLargoDelCentro": ", a alcance largo del centro.",
+      "NZombisRepartidosPorLaMesa": "{n} zombis repartidos por la mesa.",
+      "NameColocaUnaCriatura": "{name} coloca una criatura.",
+      "NameEligeHaciaDondeMiraCamionsaurio": "{name} elige hacia dónde mira Camionsaurio.",
+      "NameBanderaPDeNA": "{name}: bandera {p} de {n}, a alcance doble del centro o menos.",
+      "NameNubeToxicaPDeN": "{name}: nube tóxica {p} de {n}.",
+      "TorretasDeLaArena": "Torretas de la arena",
+      "NameTorretaPDeNSin": "{name}: torreta {p} de {n}, sin tocar nada.",
+      "PandillerosBarricadaPDe2Fuera": "Pandilleros: barricada {p} de 2, fuera del alcance largo del camión.",
+      "ViajerosPantanoPDe3": "Viajeros: pantano {p} de 3.",
+      "PreparacionInterrumpidaLoYaColocadoSe": "Preparación interrumpida: lo ya colocado se queda. Puedes completar el resto a mano.",
+      "DespliegaPrimero": "Despliega primero",
+      "QueTendraLaPole": ", que tendrá la pole.",
+      "NameBanderaAAlcanceMedioDe": "{name}: bandera a alcance medio de tu punto y a más de alcance medio de los bordes.",
+      "BanderasMovedizas": "Banderas movedizas",
+      "BanderaColocada": "Bandera colocada.",
+      "ColocarBandera": "Colocar bandera",
+      "NoTieneBanderaEnJuego": "no tiene bandera en juego.",
+      "FaltaTuPuntoDeReaparicion": "Falta tu punto de reaparición.",
+      "FaltaElCamionDeGuerraDe": "Falta el camión de guerra de los viajeros.",
+      "HaciaQueBordeDebeEscaparEl2": "¿Hacia qué borde debe escapar el camión?",
+      "NameQuienLlevaLaBandera": "{name}: ¿quién lleva la bandera?",
+      "HazClicEnLaPiezaDe": "Haz clic en la pieza de escenografía que anotas en secreto.",
+      "PiezaAnotadaSoloTuVesCual": "Pieza anotada. Solo tú ves cuál es.",
+      "NuevoEmisor": "¡Nuevo emisor!",
+      "ElegidoPorNameQueAhoraAnota": ", elegido por {name}, que ahora anota en secreto otra pieza desde la dirección de carrera.",
+      "NuevoEmisor2": "Nuevo emisor",
+      "Revelado": "Revelado.",
+      "ElegirPieza": "Elegir pieza",
+      "TieneLaPoleYDebeRevelar": "tiene la pole y debe revelar una pieza de escenografía.",
+      "CobardiaNameEstaLejosDeCamionsaurio": "Cobardía: {name} está lejos de Camionsaurio",
+      "NameGanchosMagneticos": "{name}: ganchos magnéticos",
+      "N1PuntoDeReciclajeLlevaCargo": "+1 punto de reciclaje (lleva {cargo}).",
+      "Bandera": "bandera",
+      "Banderas": "banderas",
+      "ApuntameUnaNameEntregaNP": "¡Apúntame una!: {name} entrega {n} {p}.",
+      "ElCamionArranca": "¡El camión arranca!",
+      "NameLlegaAAlcanceCortoEl": "{name} llega a alcance corto: el camión de guerra vuelve a estar en juego.",
+      "ElCamionDeGuerraEscapa": "El camión de guerra escapa.",
+      "NameDondeVaLaNuevaBandera": "{name}: ¿dónde va la nueva bandera?",
+      "PSangreAcida": "{p}: sangre ácida",
+      "AlFinalDeEstePasoAtaca": "Al final de este paso ataca con 1d6 a todos los vehículos a alcance medio.",
+      "CazaMayorP144": "Caza mayor (p. 144)",
+      "SangreAcida": "Sangre ácida",
+      "NameAbateAUnaCriatura": "{name} abate a una criatura",
+      "NameSeCobraUnTrofeo": "{name} se cobra un trofeo.",
+      "BuuumNameSiniestradoADistancia": "¡BUUUM! {name} siniestrado a distancia",
+      "CamionsaurioSeComeAName": "Camionsaurio se come a {name}.",
+      "ElCamionDeGuerraQuedaSiniestrado": "El camión de guerra queda siniestrado.",
+      "IntercambioDeAlbaranes": "Intercambio de albaranes",
+      "IntercambianSusResguardos": "intercambian sus resguardos.",
+      "TestimonioDeValorNameEmbisteA": "Testimonio de valor: {name} embiste a Camionsaurio",
+      "NameAlcanzaAlEmisor": "{name} alcanza al emisor.",
+      "NameSeLlevaPorDelanteLa": "{name} se lleva por delante la bandera de {name2}.",
+      "NameRecogeUnaBandera": "{name} recoge una bandera",
+      "LlevaCargo": "Lleva {cargo}.",
+      "CriaturaFuriosa": "¡Criatura furiosa!",
+      "EligeSoloUna": " Elige solo una.",
+      "ActivarNP": "Activar {n} {p}",
+      "LeHaCausado2OMas": "le ha causado 2 o más de daño: la activa y decide lo que hace.{p}",
+      "FuriosoP144": "Furioso (p. 144)",
+      "ActivacionEnCurso": "Activación en curso.",
+      "EncararseHaciaName": "Encararse hacia {name}",
+      "NoPivotar": "No pivotar",
+      "NecesitasUnVehiculoActivoEnJuego": "Necesitas un vehículo activo en juego.",
+      "CamionsaurioNoEstaEnLaMesa": "Camionsaurio no está en la mesa.",
+      "TerminaAntesLaActivacionEnCurso": "Termina antes la activación en curso.",
+      "CamionsaurioDespierta": "¡Camionsaurio despierta!",
+      "NoTienesTanquesConCanonDe": "No tienes tanques con cañón de 125 mm en juego.",
+      "QueTanque": "¿Qué tanque?",
+      "NuevoEncaramiento": "Nuevo encaramiento",
+      "Atras": "atrás",
+      "LaIzquierda": "la izquierda",
+      "LaDerecha": "la derecha",
+      "NameCanonHaciaF": "{name}: cañón hacia {f}.",
+      "ColocaElVehiculoAAlcanceCorto": "Coloca el vehículo a alcance corto de tu punto de reaparición. Rueda para girar.",
+      "ColocaElVehiculoTocandoSuBorde": "Coloca el vehículo tocando su borde de la mesa ({p}).",
+      "Salida": "salida",
+      "ColocaElVehiculoSobreLaLinea": "Coloca el vehículo sobre la línea de la {p}.",
+      "ColocaElVehiculoDondeIndiqueEl": "Coloca el vehículo donde indique el escenario. Rueda para girar.",
+      "UnaPausaPublicitaria": "Una pausa publicitaria",
+      "TodosDeVuelta": "Todos de vuelta.",
+      "PuedeHacerReaparecerGratisASus": "puede hacer reaparecer gratis a sus vehículos fuera de juego, a alcance corto de su punto.",
+      "LaFaseEmpiezaConElCamion": "La fase empieza con el camión de guerra fuera de combate.",
+      "TormentaDeArena": "Tormenta de arena",
+      "N90ASuIzquierda": "90º a su izquierda",
+      "N90ASuDerecha": "90º a su derecha",
+      "DejarloComoEsta": "Dejarlo como está",
+      "LosPandillerosPuedenPivotar90El": "Los pandilleros pueden pivotar 90º el camión de guerra.",
+      "ElRescateP170": "El rescate (p. 170)",
+      "ElCamionPierdeElRumbo": "El camión pierde el rumbo.",
+      "ElCamionMantieneElRumbo": "El camión mantiene el rumbo.",
+      "FueraDeTiempo": "Fuera de tiempo",
+      "HanSalidoLosVehiculosMarcadosCon": "Han salido los vehículos marcados con «6»: los que quedaban en la mesa están descalificados.",
+      "NameSaleDeLaMesa": "{name} sale de la mesa",
+      "MarcadoConUn": "Marcado con un",
+      "EntraraEnLaFaseDeN": ". Entrará en la fase de {n} de la mesa siguiente, en {gear}.",
+      "ElLiderCedeLaPole": "El líder cede la pole",
+      "PasaA": "Pasa a",
+      "NameCruzaElBordeDeSalida": "{name} cruza el borde de salida.",
+      "LosViajerosLleganA3Puntos": "Los viajeros llegan a 3 puntos de victoria.",
+      "MesaNueva": "Mesa nueva",
+      "ContinuaLaCarrera": "¡Continúa la carrera!",
+      "MesaListaEntranLosVehiculos": "Mesa lista: entran los vehículos",
+      "NoQuedanVehiculosEnLaMesa": "No quedan vehículos en la mesa. Reorganizad la escenografía (nada a alcance largo del borde de entrada; los puntos de reaparición se quedan donde están) y seguid.",
+      "NoQuedaNingunVehiculoEnCarrera": "No queda ningún vehículo en carrera.",
+      "SueltaLaBanderaAAlcanceCorto": "Suelta la bandera a alcance corto.",
+      "AQuienLePasasLaBandera": "¿A quién le pasas la bandera?",
+      "PaseDeBandera": "Pase de bandera",
+      "MejoraEspecialP167": "Mejora especial (p. 167)",
+      "ColisionFrontalConUnPandillero": "Colisión frontal con un pandillero.",
+      "SegundaColisionEnLaMismaActivacion": "Segunda colisión en la misma activación.",
+      "NameEmbistePorDetrasSinLanzar": "{name} embiste por detrás sin lanzar dados: cortan las sogas.",
+      "DosAtaquesADistanciaSinCobertura": "Dos ataques a distancia sin cobertura en la misma fase.",
+      "Nadie": "Nadie",
+      "EmisorP": "Emisor: {p}",
+      "MonstruoName": "Monstruo: {name}",
+      "ViajerosName": "Viajeros: {name}",
+      "CambiarLaPiezaAnotada": "Cambiar la pieza anotada",
+      "AnotarPiezaSecreta": "Anotar pieza secreta",
+      "MirarMiResguardo": "Mirar mi resguardo",
+      "TienesElResguardoDeName": "Tienes el resguardo de {name}.",
+      "ManualPP": "Manual, p. {p}",
+      "Quitar": "¿Quitar",
+      "ColocaLaFichaEnLaEscena": "Coloca la ficha en la escena.",
+      "DejarSiniestradoEsteVehiculo": "¿Dejar siniestrado este vehículo?",
+      "RestauraPcYMunicion1Marcha": "Restaura PC y munición, 1ª marcha y sin peligro.",
+      "NoTieneSuficientesAbolladuras": "No tiene suficientes abolladuras.",
+      "SueltaElPatrocinadorSobreLaHoja": "Suelta el patrocinador sobre la hoja de la escudería.",
+      "PeligroBloqueado": "Peligro bloqueado",
+      "Lapida": "Lápida",
+      "BloqueoMagnetico": "Bloqueo magnético",
+      "TripulacionPerdida": "Tripulación perdida",
+      "MetasVolantes": "Metas volantes",
+      "CargaABordoBanderasContenedoresZombis": "Carga a bordo (banderas, contenedores, zombis…)",
+      "MarcadoresDeAlma": "Marcadores de alma",
+      "NoDisparaSola": "No dispara sola",
+      "AlPrimeroQueAcabeCercaEn": "Al primero que acabe cerca en cada fase",
+      "AEnemigosQueAcabenCerca": "A enemigos que acaben cerca",
+      "AlVehiculoActivoAntesDeLa": "Al vehículo activo, antes de la pérdida de control",
+      "Obstruccion": "Obstrucción",
+      "Volatil": "Volátil",
+      "SePuedeRecoger": "Se puede recoger",
+      "SacarDeLaEscuderia": "Sacar de la escudería",
+      "DeLaEscuderia": "de la escudería?",
+      "HacenFalta3PuntosDeResistencia": "Hacen falta 3 puntos de resistencia (p. 159).",
+      "N3PuntosDeResistenciaEnSecreto": "+3 puntos de resistencia, en secreto.",
+      "NameBonificacionDeDesventaja": "{name}: bonificación de desventaja",
+      "CompraAntesAlgunVehiculo": "Compra antes algún vehículo.",
+      "SueltaArmasMejorasYVentajasSobre": "Suelta armas, mejoras y ventajas sobre la hoja de un vehículo.",
+      "NingunVehiculoDeLaEscuderiaQuedo": "Ningún vehículo de la escudería quedó siniestrado.",
+      "RetiraElVehiculoDeLaEscuderia": "Retira el vehículo de la escudería (bórralo o sácalo desde la lista).",
+      "N1d6RTotalTotalText": "1d6 = {r}, total {total}. {text}",
+      "Pierde": "Pierde",
+      "VehiculosSiniestradosP162": "Vehículos siniestrados (p. 162)",
+      "BotinP161": "Botín (p. 161)",
+      "MetasVolantesCruzadas1": "Metas volantes cruzadas (+1)",
+      "LigerosSiniestrados1": "Ligeros siniestrados (+1)",
+      "MediosSiniestrados2": "Medios siniestrados (+2)",
+      "PesadosSiniestrados3": "Pesados siniestrados (+3)",
+      "CamionesDeGuerraSiniestrados5": "Camiones de guerra siniestrados (+5)",
+      "BidonesDelBotinDelEscenario": "Bidones del botín del escenario",
+      "TipoDePartida": "Tipo de partida",
+      "EventoTelevisado": "Evento televisado",
+      "EscaramuzaEnElYermo1d6Bidones": "Escaramuza en el yermo (1d6 bidones)",
+      "PuestoEnElPodio": "Puesto en el podio",
+      "SinPodio": "Sin podio",
+      "EscuderiaPintadaPorPrimeraVez5": "Escudería pintada por primera vez (+5)",
+      "ModeloConversionadoPorPrimeraVez5": "Modelo conversionado por primera vez (+5)",
+      "Repartir": "Repartir",
+      "NameBotin": "{name}: botín",
+      "CansBidonesYCpPuntosDe": "+{cans} bidones y +{cp} puntos de campeonato. Los votos no gastados se pierden.",
+      "TodosSusVehiculosEstanYaDesplegados": "Todos sus vehículos están ya desplegados.",
+      "DespliegaNameRuedaParaGirarClic": "Despliega {name}: rueda para girar, clic para colocar, clic derecho para saltar.",
+      "ImportarEscuderia": "Importar escudería",
+      "SeAnadiranLengthVehiculosDe": "Se añadirán {length} vehículos de",
+      "EseArchivoNoEsUnaEscuderia": "Ese archivo no es una escudería exportada desde este sistema.",
+      "DeSerie2": "de serie",
+      "PCostLimitBidones": "{p} · {cost}/{limit} bidones",
+      "Basicos": "Básicos",
+      "WeightPcHullManHandlingMarcha": "{weight} · PC {hull} · Man. {handling} · Marcha {gear} · Trip. {crew}",
+      "ArmasDeVehiculo": "Armas de vehículo",
+      "ArmasDeDescarga": "Armas de descarga",
+      "ArmasDeTripulacion": "Armas de tripulación",
+      "MunicionAmmo": "Munición {ammo}",
+      "CargasDeRemolque": "Cargas de remolque",
+      "AutopistasSalvajes": "Autopistas salvajes",
+      "NameSeUneAName2": "{name} se une a {name2}.",
+      "Cabina": "Cabina",
+      "Drawing": "Drawing",
+      "Token": "Token",
+      "HaceFaltaUnDirectorDeJuego": "Hace falta un director de juego conectado para aplicar este cambio.",
+      "Circuito": "Circuito",
+      "Vacia": "Vacía",
+      "Mapa": "Mapa",
+      "MapaPropio": "Mapa propio",
+      "Opcional": "Opcional",
+      "AnchoCm": "Ancho (cm)",
+      "AltoCm": "Alto (cm)",
+      "ConUnMapaPropioElAlto": "Con un mapa propio, el alto se ajusta solo a la imagen. Los circuitos del manual usan una mesa de 120 × 120 cm.",
+      "CrearLaPista": "Crear la pista",
+      "PistaDeGaslands": "Pista de Gaslands",
+      "CuantosCentimetrosDeMesaRepresentaEl": "¿Cuántos centímetros de mesa representa el ancho del mapa? Un coche mide 3 × 6 cm y una Recta Larga, 18. El manual juega «Autopistas salvajes» en 120 × 120 cm. Lo que ya esté colocado conserva su sitio en el mapa.",
+      "LineaDeSalidaYMeta": "Línea de salida y meta",
+      "LineaDeSalida": "Línea de salida",
+      "LineaDeMeta": "Línea de meta",
+      "MetaVolanteI": "Meta volante {i}",
+      "LineaPDelCircuito": "Línea {p} del circuito",
+      "PLaFlechaMarcaElSentido": "{p}: la flecha marca el sentido de la carrera.",
+      "NuevoSitioDeLaLineaLa": "Nuevo sitio de la línea: la flecha marca el sentido de la carrera.",
+      "SoloEsLaSalida": "Solo es la salida",
+      "TambienEsLaMeta": "También es la meta",
+      "TambienEsLaMetaLlegandoDe": "También es la meta, llegando de vuelta",
+      "NameNoPerteneceANingunaEscuderia": "{name} no pertenece a ninguna escudería.",
+      "LaCarreraEstaEnMarchaTerminala": "La carrera está en marcha: termínala antes de rehacer la parrilla.",
+      "ApuntaAntesAlgunVehiculo": "Apunta antes algún vehículo.",
+      "LaParrillaNoCabeDetrasDe": "La parrilla no cabe detrás de la salida: aleja la línea del borde o despeja la escenografía.",
+      "NJuntoAUnaCarreteraSe": "{n}: junto a una carretera se pega al arcén.",
+      "NClicParaColocarRuedaPara": "{n}: clic para colocar, rueda para girar.",
+      "NDeQuienEs": "{n}: ¿de quién es?",
+      "DeNadie": "De nadie",
+      "TambienPuedesSeleccionarDibujosYaHechos": "También puedes seleccionar dibujos ya hechos y pulsar aquí para convertirlos.",
+      "ClicParaColocarRuedaParaGirar2": "Clic para colocar, rueda para girar.",
+      "YaActivadoEnEstaFase": " · ya activado en esta fase",
+      "EnLlamas3": " · en llamas",
+      "NameValueValue2DeMaxPc": "{name}: {value}, {value2} de {max} PC, {value3} de {lim} de peligro{p}",
+      "TusVehiculos": "Tus vehículos",
+      "RecolocaLaEscenografiaYPulsaMesa": "Recoloca la escenografía y pulsa «Mesa lista» en el chat",
+      "ElDirectorEstaRecolocandoLaEscenografia": "El director está recolocando la escenografía",
+      "FaltaResolverPDeName": "Falta resolver: {p} de {name}",
+      "DecideLaMaquinaP": "Decide la máquina ({p})",
+      "ElDirector": "el director",
+      "DecidePEnElChat": "Decide {p} en el chat",
+      "SeguirSinResolver": "Seguir sin resolver",
+      "EstasActivandoName": "Estás activando {name}",
+      "NameSeEstaActivando": "{name} se está activando",
+      "PasaElTurno": "Pasa el turno…",
+      "TeToca": "¡Te toca!",
+      "LeTocaAName": "Le toca a {name}",
+      "EligeQueVehiculoActivas": "Elige qué vehículo activas",
+      "NoTienesVehiculosPorActivar": "No tienes vehículos por activar",
+      "PNoTieneVehiculosPorActivar": "{p} no tiene vehículos por activar",
+      "PuedeGastarVotosAntesDePasar": "Puede gastar votos antes de pasar",
+      "HaceFaltaUnDirectorConectadoPara": "Hace falta un director conectado para seguir",
+      "MaquinaP": " · máquina, {p}",
+      "TieneLaPole2": " · tiene la pole",
+      "NameLeftPorActivarPP2": "{name}: {left} por activar{p}{p2}",
+      "TeTocaFaseDePhase": "¡Te toca! Fase de {phase}."
+    },
+    "Datos": {
+      "SIDES": {
+        "frontal": "su frontal",
+        "lateral": "su lateral",
+        "trasero": "su trasera",
+        "norte": "Arriba",
+        "sur": "Abajo",
+        "oeste": "Izquierda",
+        "este": "Derecha"
+      },
+      "NAMES": {
+        "nada": "sin reacción"
+      },
+      "PROPS": {
+        "caseta": {
+          "0": "Choza de hojalata"
+        },
+        "bidones": {
+          "0": "Bidones de aceite"
+        },
+        "barrera": {
+          "0": "Barrera de protección"
+        },
+        "puesto": {
+          "0": "Puesto de fruta"
+        },
+        "cristalera": {
+          "0": "Trabajadores con una cristalera"
+        },
+        "volatil": {
+          "0": "Bidones volátiles"
+        },
+        "bombonas": {
+          "0": "Bombonas de gas"
+        },
+        "municion": {
+          "0": "Cajas de munición"
+        },
+        "meta": {
+          "0": "Poste de meta volante"
+        },
+        "torreta": {
+          "0": "Torreta de la arena"
+        },
+        "lanzacohetes": {
+          "0": "Torreta lanzacohetes"
+        },
+        "centinela": {
+          "0": "Torreta centinela"
+        },
+        "reciclaje": {
+          "0": "Marcador de reciclaje"
+        },
+        "reaparicion": {
+          "0": "Punto de reaparición"
+        }
+      },
+      "_": {
+        "CriaturaRadiactivaGigante": "Criatura radiactiva gigante",
+        "GaslandsRepostado": "Gaslands: Repostado",
+        "CocheDeAltoRendimiento": "Coche de alto rendimiento",
+        "Autobus": "Autobús",
+        "Camion": "Camión",
+        "MotoConSidecar": "Moto con sidecar",
+        "VainaDeAceleracion": "Vaina de aceleración",
+        "CamionDeLosHelados": "Camión de los helados",
+        "Girocoptero": "Girocóptero",
+        "CamionDeGuerra": "Camión de guerra",
+        "Helicoptero": "Helicóptero",
+        "MonsterTruck": "Monster truck",
+        "AmetralladoraPesada": "Ametralladora pesada",
+        "ArmaCorta": "Arma corta",
+        "TodoVehiculoLlevaUnNumeroIlimitado": "Todo vehículo lleva un número ilimitado de armas cortas (p. 31).",
+        "TrasDispararMovimientoForzadoDeRecta": "Tras disparar: movimiento forzado de Recta Media hacia atrás, pasa a 1ª y gana 3 marcadores de peligro. Solo montaje frontal.",
+        "Arpon": "Arpón",
+        "NoCausaDanoElPrimerImpacto": "No causa daño. El primer impacto encara al objetivo hacia el atacante o en dirección opuesta (el giro menor) y abre ventana de colisión. Los siguientes lo arrastran una Recta Corta hacia el atacante. Si el objetivo pesa más, quien gira y se mueve es el atacante.",
+        "BateriaDeAmplificadores": "Batería de amplificadores",
+        "SinObjetivoCausa1ImpactoEvadible": "Sin objetivo: causa 1 impacto evadible a todo vehículo a alcance medio en 360º. No daña; cada impacto sin cancelar pone o quita 1 marcador de peligro.",
+        "BloqueadorMagnetico": "Bloqueador magnético",
+        "ElObjetivoNoPuedeGastarMunicion": "El objetivo no puede gastar munición en su siguiente activación.",
+        "SinObjetivoColisionLateralConTodos": "Sin objetivo: colisión lateral con todos los vehículos a alcance corto en 360º. Ellos siempre evaden; el atacante suma 2 dados y no gana peligro. No se combina con otras mejoras.",
+        "BrazoArticuladoConPinza": "Brazo articulado con pinza",
+        "ConAlgunImpactoSinCancelarSobre": "Con algún impacto sin cancelar sobre un objetivo de su peso o menor, el atacante lo recoloca a alcance medio de donde estaba y lo encara como quiera. Abre ventana de colisión.",
+        "SiNoVaEnUnTanque": "Si no va en un tanque, el vehículo gana 2 marcadores de peligro al dispararlo.",
+        "CanonGravitatorio": "Cañón gravitatorio",
+        "NoDanaConAlgunImpactoSin": "No daña. Con algún impacto sin cancelar, el objetivo cuenta como una categoría de peso más o menos (a elección del atacante) hasta el final de su siguiente activación.",
+        "CatapultaMarcaUnPuntoAAlcance": "Catapulta: marca un punto a alcance doble y tira un dado de derrape. Cambio: la chatarra cae ahí; patinazo o trompo: la coloca el jugador de la izquierda a alcance corto del punto; peligro: la coloca en contacto con el atacante. Volquete: también vale como descarga trasera. Al chocar con chatarra puede recuperar 1 munición.",
+        "LaserMilitar": "Láser militar",
+        "TodosLosDemasVehiculosAAlcance": "Todos los demás vehículos a alcance medio en 360º tiran para ver si vuelcan, tratando su marcha como 2 puntos superior (máximo 6ª).",
+        "MultiplicadorCinetico": "Multiplicador cinético",
+        "NoDanaCadaImpactoSinCancelar": "No daña: cada impacto sin cancelar sube 1 marcha al objetivo, sin peligro y sin pasar de su máxima.",
+        "TrasDanarAUnObjetivoDebe": "Tras dañar a un objetivo debe atacar a otro a alcance corto de él en 360º (incluido el atacante). Cada vehículo solo una vez por paso. La cadena sigue hasta no causar daño o quedarse sin objetivos.",
+        "RayoDeLaMuerte": "Rayo de la muerte",
+        "Con5OMasImpactosSin": "Con 5 o más impactos sin cancelar, en vez de dañar retira al objetivo del juego (cuenta como siniestro).",
+        "CoctelesMolotov": "Cócteles Molotov",
+        "N3d6AAlcanceCorto2d6A": "3d6 a alcance corto, 2d6 a medio y 1d6 a largo.",
+        "GranadasDeGas": "Granadas de gas",
+        "NoDananCadaImpactoSinCancelar": "No dañan: cada impacto sin cancelar resta 1 de Tripulación (mínimo 0) hasta el final de la fase de marcha.",
+        "RedDeAcero": "Red de acero",
+        "NoDanaCadaImpactoSinCancelar2": "No daña: cada impacto sin cancelar da 1 marcador de peligro por Onda expansiva.",
+        "DispensadorDeAbrojos": "Dispensador de abrojos",
+        "SuperficieTraicioneraElPrimerVehiculoAfe": "Superficie traicionera. El primer vehículo afectado sufre un ataque de 2d6 y se retira la plantilla.",
+        "DispensadorDeAceite": "Dispensador de aceite",
+        "SuperficieTraicionera": "Superficie traicionera.",
+        "DispensadorDeHumo": "Dispensador de humo",
+        "CuentaComoObstruccionParaLaCobertura": "Cuenta como obstrucción para la cobertura. Quien esté en contacto queda distraído y quien la atraviese gana 1 marcador de peligro al final de su paso de movimiento.",
+        "DispensadorDeMinas": "Dispensador de minas",
+        "ElPrimerVehiculoAfectadoSufre4d6": "El primer vehículo afectado sufre 4d6 con Onda expansiva y se retira la plantilla.",
+        "DispensadorDeNapalm": "Dispensador de napalm",
+        "ElPrimerVehiculoAfectadoSufre4d62": "El primer vehículo afectado sufre 4d6 con Fuego y se retira la plantilla.",
+        "DispensadorDePegamento": "Dispensador de pegamento",
+        "SuperficieTraicioneraLosAfectadosBajan2": "Superficie traicionera. Los afectados bajan 2 marchas al final de su paso de movimiento y quedan inmunes a más pegamento hasta el final de su siguiente activación.",
+        "SondaExplosivaPorCr": "Sonda explosiva por CR",
+        "ColocaUnCocheDeRadiocontrolA": "Coloca un coche de radiocontrol a alcance corto (abre ventana de colisión): ligero, 3ª, Tripulación 1, Maniobra 0 y 1 PC. Sufre 1 de daño antes de resolver cualquier colisión o pérdida de control. Al quedar siniestrado explota con 4d6.",
+        "TorretaCentinela": "Torreta centinela",
+        "ColocaAAlcanceCortoUnObstaculo": "Coloca a alcance corto un obstáculo destructible ligero con 2 PC que ataca con 2d6 a los vehículos de otras escuderías que acaben su movimiento a alcance medio.",
+        "EnColisionesPorSuEncaramientoSuma": "En colisiones por su encaramiento suma 2 dados a la embestida y no gana marcadores de peligro. Uno por encaramiento.",
+        "ArieteExplosivo": "Ariete explosivo",
+        "LaPrimeraColisionDeLaPartida": "La primera colisión de la partida por su encaramiento obliga a embestir con 6 dados más; cada 1 o 2 natural quita 1 PC al propio vehículo. No apto para vehículos ligeros.",
+        "N2DeCarroceriaPuedeComprarseVarias": "+2 de Carrocería. Puede comprarse varias veces.",
+        "ImpulsorDeNitrometano": "Impulsor de nitrometano",
+        "UnaVezPorActivacionAntesDe": "Una vez por activación, antes de mover: Recta Larga forzada hacia delante y peligro hasta 5. Después mueve con normalidad (sin marcha atrás) y al final del paso vuelve a subir el peligro hasta 5.",
+        "JaulaDeSeguridad": "Jaula de seguridad",
+        "PuedeIgnorarLos2ImpactosDe": "Puede ignorar los 2 impactos de un vuelco.",
+        "MotorNuclearExperimental": "Motor nuclear experimental",
+        "N2ALaMarchaMaximaHasta": "+2 a la marcha máxima (hasta 6ª) y Recta Larga en cualquier marcha, nunca trivial ni peligrosa. Si vuelca queda siniestrado y explota como vehículo pesado. No apto para ligeros.",
+        "N1Maniobra1MarchaMaximaIgnora": "+1 Maniobra, -1 marcha máxima. Ignora terreno accidentado y traicionero. No apto para tanques, girocópteros ni helicópteros.",
+        "TeleportadorExperimental": "Teleportador experimental",
+        "AlEmpezarLaActivacionGana3": "Al empezar la activación: gana 3 marcadores de peligro y tira un dado de derrape. Si no sale peligro, se desplaza a alcance medio sin cambiar de encaramiento; si sale, el jugador de la izquierda lo coloca a alcance largo.",
+        "TripulanteAdicional": "Tripulante adicional",
+        "N1TripulacionComoMuchoTantasVeces": "+1 Tripulación. Como mucho, tantas veces como la Tripulación inicial.",
+        "TuboLanzamierdas": "Tubo lanzamierdas",
+        "ColocaLasPlantillasDeSusArmas": "Coloca las plantillas de sus armas de descarga en cualquier punto a alcance medio en 360º.",
+        "VehiculoCarcelario": "Vehículo carcelario",
+        "N4BidonesAlCosteDelVehiculo": "-4 bidones al coste del vehículo (mínimo 5) y -2 de Carrocería. Solo peso medio.",
+        "SirenaMejorada": "Sirena mejorada",
+        "LaReglaSirenaAfectaACualquier": "La regla Sirena afecta a cualquier vehículo enemigo, no solo al bandido.",
+        "BlindajeDeMicroPlacas": "Blindaje de micro placas",
+        "N2DeCarroceria": "+2 de Carrocería.",
+        "RemolqueLigero": "Remolque ligero",
+        "DaArticuladoMartineteYPonderoso": "Da Articulado, Martinete y Ponderoso.",
+        "RemolqueMediano": "Remolque mediano",
+        "DaArticuladoMartineteYPonderosoY": "Da Articulado, Martinete y Ponderoso, y 1 casilla más. Solo vehículos medios o pesados.",
+        "RemolquePesado": "Remolque pesado",
+        "DaArticuladoMartineteYPonderosoY2": "Da Articulado, Martinete y Ponderoso, y 3 casillas más. Solo vehículos pesados.",
+        "CargaBombaSifon": "Carga: bomba sifón",
+        "AlEmpezarSuPasoDeAtaque": "Al empezar su paso de ataque puede tomar 1 marcador de peligro de cada vehículo a alcance corto.",
+        "CargaLicorDeMelocoton": "Carga: licor de melocotón",
+        "SusCoctelesMolotovTienenMunicionInfinita": "Sus cócteles Molotov tienen munición infinita.",
+        "CargaLicorDeMaizDeToda": "Carga: licor de maíz de toda la vida",
+        "CuandoUnVehiculoAAlcanceMedio": "Cuando un vehículo a alcance medio del remolque gana peligro, gana 1 marcador más.",
+        "CargaMartilloDeMatadero": "Carga: martillo de matadero",
+        "EnSuPasoDePerdidaDe": "En su paso de pérdida de control su marcha actual es la que prefiera (hasta la máxima), también para las colisiones de ese paso.",
+        "CargaReactorAceleradorDeMaltaAgria": "Carga: reactor-acelerador de malta agria",
+        "SiAcabaSuMovimientoCon5": "Si acaba su movimiento con 5 o más marcadores de peligro, hace una Recta Larga forzada hacia delante.",
+        "UnaVezPorRondaTrataUna": "Una vez por ronda trata una pieza de escenografía como destructible. Se pierde en una colisión frontal con un pandillero.",
+        "Mecanico": "Mecánico",
+        "UnaVezPorFaseSiEvade": "Una vez por fase, si evade algún impacto recupera 1 PC. Se pierde al ganar peligro por Onda expansiva.",
+        "LuchadoresColgantes": "Luchadores colgantes",
+        "N4TripulacionSePierdeConDos": "+4 Tripulación. Se pierde con dos o más colisiones en una activación.",
+        "ReservaExternaDeCombustible": "Reserva externa de combustible",
+        "UnaVezPorFaseDescartaO": "Una vez por fase descarta o repite un dado de derrape. Se pierde si le embisten por detrás sin que lance dados de ataque.",
+        "UnaVezPorTurnoSacrifica1": "Una vez por turno sacrifica 1 PC para descartar todo su peligro. Se pierde si recibe dos ataques a distancia sin cobertura en una fase.",
+        "CanonDoble": "Cañón doble",
+        "N1ParaImpactarConHastaTres": "+1 para impactar con hasta tres armas Personales por paso de ataque.",
+        "LunaticoAterrador": "Lunático aterrador",
+        "LosVehiculosDeOtrosJugadoresQue": "Los vehículos de otros jugadores que acaben su movimiento a alcance corto ganan 1 marcador de peligro.",
+        "MartilloDeGuerra": "Martillo de guerra",
+        "AlEmbestir1DadoPorCada": "Al embestir, +1 dado por cada marcador de peligro propio.",
+        "PelotonDeAbordaje": "Pelotón de abordaje",
+        "IgnoraLaReglaDistraido": "Ignora la regla Distraído.",
+        "TractorAsesino": "Tractor asesino",
+        "PuedeHacerAtaquesDeMartineteComo": "Puede hacer ataques de martinete como un camión de guerra.",
+        "AlEmbestirPuedeDeclararQueEl": "Al embestir puede declarar que el daño cause marcadores de peligro en vez de quitar PC.",
+        "AntesDeAtacarPuedeSufrirHasta": "Antes de atacar puede sufrir hasta 3 de daño para sumar otros tantos dados a una sola arma.",
+        "AutopistaAlInfierno": "Autopista al infierno",
+        "TrasMoverEnRectaPuedeSufrir": "Tras mover en recta puede sufrir 2 de daño con Fuego. Si pierde algún PC, la plantilla usada queda como descarga de napalm hasta su siguiente activación.",
+        "AlEmpezarSuActivacionPuedeSufrir": "Al empezar su activación puede sufrir hasta 3 de daño irreducible (con Fuego) y reparar esa cantidad a un vehículo aliado.",
+        "AlReaparecerAtacaATodosA": "Al reaparecer ataca a todos a alcance medio con dados según su peso, con Fuego y Onda expansiva.",
+        "AlEvadirPuedeSumarLaMarcha": "Al evadir puede sumar la marcha de un aliado a alcance medio; ambos sufren todo el daño que no se cancele.",
+        "AlEmpezarSuActivacionPuedeGanar": "Al empezar su activación puede ganar hasta 3 marcadores de peligro para quitar otros tantos a otro aliado.",
+        "ArtistaDelFrenoDeMano": "Artista del freno de mano",
+        "AlResolverUnTrompoPuedeEncararse": "Al resolver un trompo puede encararse en cualquier dirección.",
+        "PuedeIgnorarLasObstruccionesQueQuiera": "Puede ignorar las obstrucciones que quiera durante su movimiento; si lo hace gana 3 marcadores de peligro. Solo ligeros o medios con Maniobra 3 o más.",
+        "AlPatinarPuedeUsarCualquierPlantilla": "Al patinar puede usar cualquier plantilla de movimiento, salvo Recta Larga, como plantilla de patinazo.",
+        "EncantadorDelCromo": "Encantador del cromo",
+        "PuedeForzarLaMaquinaTodasLas": "Puede forzar la máquina todas las veces que quiera, con 1 marcador de peligro cada vez.",
+        "AntesDeEvadirPuedeGanarMarcadores": "Antes de evadir puede ganar marcadores de peligro: +1 a todos los dados de evasión por cada uno. El 1 natural siempre falla.",
+        "N2AlTotalDeLosDados": "-2 al total de los dados de las embestidas contra este vehículo.",
+        "GanaPasarPorEncima": "Gana Pasar por encima.",
+        "AlVolcarPuedeColocarLaPlantilla": "Al volcar puede colocar la plantilla desde cualquier lateral o desde detrás.",
+        "UnaVezPorPasoTrasPerder": "Una vez por paso, tras perder PC, ataca con 1d6 a todos los vehículos a alcance medio al final del paso.",
+        "Maton": "Matón",
+        "SiChocaConUnEnemigoY": "Si choca con un enemigo y no evade, ese enemigo gana 1 marcador de peligro.",
+        "NoHayDolor": "No hay dolor",
+        "SiElAtaqueDeUnEnemigo": "Si el ataque de un enemigo le deja 2 impactos o menos sin cancelar, los cancela todos.",
+        "PesoMuerto": "Peso muerto",
+        "EnSuPasoDeAtaquePuede": "En su paso de ataque puede ganar 2 marcadores de peligro para contar como una categoría de peso superior hasta su siguiente activación.",
+        "CargaCompleta": "Carga completa",
+        "N1DadoConUnArmaQue": "+1 dado con un arma que tenga 3 o más marcadores de munición antes de gastar.",
+        "CargadorRapido": "Cargador rápido",
+        "UnaVezAlEmpezarSuPaso": "Una vez, al empezar su paso de ataque, reduce 1 su Tripulación en ese paso para sumar +1 a los dados de un arma.",
+        "UnaVezPorFaseSiLe": "Una vez por fase, si le disparan, puede ganar 2 marcadores de peligro y atacar de inmediato.",
+        "UnaVezPorRondaTrasAtacar": "Una vez por ronda, tras atacar con un arma, resuelve otro paso de ataque solo con ella.",
+        "Punteria": "Puntería",
+        "N1ALosDadosDeAtaque": "+1 a los dados de ataque contra objetivos entre alcance largo y doble.",
+        "TiroALaCabeza": "Tiro a la cabeza",
+        "SusCriticosCausan3ImpactosEn": "Sus críticos causan 3 impactos en vez de 2.",
+        "AlEmpezarSuPasoDeAtaque2": "Al empezar su paso de ataque, los vehículos a alcance corto en marcha inferior ganan 1 marcador de peligro.",
+        "ContactoVisualPerturbador": "Contacto visual perturbador",
+        "LosRivalesAAlcanceCortoNo": "Los rivales a alcance corto no pueden gastar cambios en quitarse peligro.",
+        "PisarLosTalones": "Pisar los talones",
+        "UnRivalQueAcabeUnTrompo": "Un rival que acabe un trompo o patinazo a alcance corto gana 1 marcador de peligro.",
+        "AlEmpezarSuPasoDeAtaque3": "Al empezar su paso de ataque tira un dado de derrape: si no es cambio, puede asignarlo a un vehículo a alcance corto para su siguiente movimiento.",
+        "SiOtroVehiculoPierdeElControl": "Si otro vehículo pierde el control a alcance corto, descarta todo su peligro.",
+        "EnSuActivacionEnUnaColision": "En su activación, en una colisión no frontal con un enemigo, reacciona con una TIP: elige una plantilla peligrosa para la marcha del rival y este hace ese movimiento forzado tras la colisión.",
+        "AlReducirMarchaNoGanaPeligro": "Al reducir marcha no gana peligro y además descarta 1 marcador.",
+        "ConduccionRelajada": "Conducción relajada",
+        "UnaVezPorRondaDescartaUn": "Una vez por ronda descarta un resultado de derrape antes de resolver la tirada.",
+        "HieloEnLasVenas": "Hielo en las venas",
+        "NoGanaMasDe2Marcadores": "No gana más de 2 marcadores de peligro por colisiones en la misma activación.",
+        "MomentoDeGloria": "Momento de gloria",
+        "UnaVezPorPartidaCambiaLos": "Una vez por partida cambia los dados de derrape que quiera al resultado que elija.",
+        "TrucosDeConduccion": "Trucos de conducción",
+        "EligePlantillaComoSiSuMarcha": "Elige plantilla como si su marcha fuera una más o una menos.",
+        "UnaVezPorActivacionPasa1": "Una vez por activación pasa 1 marcador de peligro a un aliado a alcance doble.",
+        "SiAcabaSuMovimientoCon4": "Si acaba su movimiento con 4 o más marcadores de peligro, puede pasar uno a otro vehículo a alcance medio.",
+        "UnaVezPorActivacionAlFinal": "Una vez por activación, al final de su paso de ataque, descarta 1 marcador de peligro si impactó a un enemigo.",
+        "Gana1VotoCuandoElVehiculo": "Gana 1 voto cuando el vehículo pierde el control.",
+        "Polvorin": "Polvorín",
+        "PuedeSumar1ALaTirada": "Puede sumar +1 a la tirada de explosión. Al explotar cuenta como una categoría de peso superior.",
+        "TiempoBala": "Tiempo bala",
+        "SiResuelveUnPatinazoUnaDe": "Si resuelve un patinazo, una de sus armas cuenta como montada en torreta hasta el final de la activación.",
+        "AlVolcarPuedeUsarRectaLarga": "Al volcar puede usar Recta Larga, Viraje o Suave en vez de Recta Media.",
+        "Eureka": "¡Eureka!",
+        "UnaVezPorPartidaAtacaCon": "Una vez por partida ataca con un arma aún no usada con el encaramiento que quiera.",
+        "Giroscopo": "Giróscopo",
+        "AlEmpezarLaPartidaGanaUna": "Al empezar la partida gana una ventaja Intrépido al azar hasta que termine.",
+        "MecanicoABordo": "Mecánico a bordo",
+        "UnaVezPorActivacionAlEmpezar": "Una vez por activación, al empezar su paso de ataque, reduce 1 su Tripulación para recuperar 1 PC.",
+        "NavegacionPorSatelite": "Navegación por satélite",
+        "PuedeReservarCambiosCualquierVehiculoDe": "Puede reservar cambios; cualquier vehículo de la escudería los usa más adelante.",
+        "Sensacional": "¡Sensacional!",
+        "AlEmpezarLaPartidaGanaUna2": "Al empezar la partida gana una ventaja Velocidad al azar hasta que termine.",
+        "AhoraNoVengasABuscarme": "Ahora no vengas a buscarme",
+        "AlEmpezarSuActivacionPuedeGanar2": "Al empezar su activación puede ganar 4 marcadores de peligro; después no gana ni pierde peligro hasta su siguiente activación.",
+        "ReduceEn1ElDanoQue": "Reduce en 1 el daño que recibe fuera de su activación (mínimo 1).",
+        "Gana1MarcadorDePeligroAl": "Gana 1 marcador de peligro al empezar cada activación.",
+        "DePerdidosAlRio": "De perdidos al río",
+        "SiLlegaA6OMas": "Si llega a 6 o más marcadores de peligro en su activación, dobla sus dados de embestida hasta que acabe.",
+        "N2DadosEnLasEmbestidasDe": "+2 dados en las embestidas de colisiones por pérdida de control.",
+        "MasGrandeQueTu": "Más grande que tú",
+        "EnSusColisionesDoblaLasBonificaciones": "En sus colisiones dobla las bonificaciones y penalizaciones por peso.",
+        "N2DadosTantoASusEmbestidas": "-2 dados tanto a sus embestidas como a las que recibe.",
+        "Impetu": "Ímpetu",
+        "PuedeApartarUnPatinazoOTrompo": "Puede apartar un patinazo o trompo (ya no se podrá cancelar) para repetir otro dado de derrape. Varias veces.",
+        "PorActivacionGanaComoMucho1": "Por activación gana como mucho 1 marcador por trompos, 1 por patinazos y 1 por resultados de peligro.",
+        "EnLosTromposPuedePivotarSobre": "En los trompos puede pivotar sobre el centro de su borde frontal.",
+        "VolanteSensible": "Volante sensible",
+        "IgnoraLosIconosDePeligroDe": "Ignora los iconos de peligro de las plantillas.",
+        "ConManiobra3OMasAl": "Con Maniobra 3 o más, al final de su movimiento puede ganar 3 marcadores de peligro: los demás lo ignoran al moverse hasta su siguiente activación.",
+        "CambioDescendente": "Cambio descendente",
+        "SiBajoMarchasEnSuPaso": "Si bajó marchas en su paso de movimiento, al final puede hacer una Recta Corta forzada hacia delante.",
+        "ComoAlmaQueLlevaElDiablo": "Como alma que lleva el diablo",
+        "RectaLargaEnCualquierMarchaNunca": "Recta Larga en cualquier marcha, nunca trivial ni peligrosa.",
+        "EnUnaColisionTraseraDuranteSu": "En una colisión trasera durante su activación puede declarar rebufo: el otro no reacciona, él cambia una marcha y gana 1 marcador, y nadie más gana peligro.",
+        "PuedeLanzarUnDadoDeDerrape": "Puede lanzar un dado de derrape adicional; si lo hace y no sube al menos una marcha, gana 1 marcador de peligro.",
+        "AlCruzarUnaMetaVolantePuede": "Al cruzar una meta volante puede quitarse todo el peligro que quiera al final de su movimiento.",
+        "TomarImpulso": "Tomar impulso",
+        "AlEmpezarLaPartidaTira1d6": "Al empezar la partida tira 1d6: arranca en esa marcha (repite si supera su máxima).",
+        "ImpulsoSuicida": "Impulso suicida",
+        "NoPuedeBajarDeMarchaCon": "No puede bajar de marcha con un cambio.",
+        "MalaTelegenia": "Mala telegenia",
+        "ReaparecerLeCuesta1VotoMas": "Reaparecer le cuesta 1 voto más.",
+        "SiempreDeclaraEvasionEnLasColisiones": "Siempre declara evasión en las colisiones.",
+        "NoPuedeUsarCambiosParaCancelar": "No puede usar cambios para cancelar trompos ni patinazos.",
+        "PierdeElControlCon5Marcadores": "Pierde el control con 5 marcadores de peligro.",
+        "ViejaHeridaDeGuerra": "Vieja herida de guerra",
+        "AlEmpezarCadaPartidaTira1d6": "Al empezar cada partida tira 1d6: con un 1 no participa.",
+        "NoPuedeForzarLaMaquinaUna": "No puede forzar la máquina. Una vez por partida un oponente tira y resuelve sus dados de derrape.",
+        "SigueDeUnaPiezaGraciasAl": "Sigue de una pieza gracias al óxido",
+        "TiraDosVecesEnLaTabla": "Tira dos veces en la tabla de vehículos siniestrados y aplica ambas.",
+        "RecibeGratisUnaVentajaDeLa": "Recibe gratis una ventaja de la clase Rudo.",
+        "LeyendaViva": "Leyenda viva",
+        "SuTotalEnLaTablaDe": "Su total en la tabla de siniestrados siempre es 1 y puede quitarse cualquier lesión.",
+        "PorTurnosDesdeLaPoleCada": "Por turnos desde la pole, cada jugador coloca un punto de reaparición a alcance medio de un borde y a más de alcance doble de los demás. Después se despliegan los vehículos, por turnos, a alcance corto de su punto. Quien reaparece lo hace a alcance corto del suyo."
+      },
+      "ROADS": {
+        "asfalto": {
+          "name": "Asfalto"
+        },
+        "autopista": {
+          "name": "Autopista"
+        },
+        "tierra": {
+          "name": "Tierra"
+        }
+      },
+      "SURFACES": {
+        "accidentada": {
+          "name": "Accidentada"
+        },
+        "traicionera": {
+          "name": "Traicionera"
+        },
+        "pavimento": {
+          "name": "Pavimento"
+        },
+        "rampa": {
+          "name": "Rampa"
+        },
+        "abrojos": {
+          "name": "Abrojos"
+        },
+        "aceite": {
+          "name": "Aceite"
+        },
+        "humo": {
+          "name": "Humo"
+        },
+        "minas": {
+          "name": "Minas"
+        },
+        "napalm": {
+          "name": "Napalm"
+        },
+        "pegamento": {
+          "name": "Pegamento"
+        },
+        "toxica": {
+          "name": "Nube tóxica"
+        },
+        "meta": {
+          "name": "Meta volante"
+        }
+      },
+      "NAME": {
+        "1": "Peligro",
+        "2": "Trompo",
+        "3": "Patinazo",
+        "4": "Cambio",
+        "5": "Cambio",
+        "6": "Cambio"
+      },
+      "LEVELS": {
+        "facil": {
+          "name": "Fácil"
+        },
+        "normal": {
+          "name": "Normal"
+        },
+        "dificil": {
+          "name": "Difícil"
+        }
+      },
+      "COMPASS": {
+        "0": "Norte",
+        "1": "Nordeste",
+        "2": "Este",
+        "3": "Sudeste",
+        "4": "Sur",
+        "5": "Sudoeste",
+        "6": "Oeste",
+        "7": "Noroeste"
+      },
+      "VOTES": {
+        "camionsaurio": {
+          "vive": {
+            "0": "Camionsaurio vive",
+            "2": "Activa a Camionsaurio en la marcha de la fase, antes de tu activación."
+          }
+        },
+        "comandante": {
+          "fuego": {
+            "0": "A mi señal, ¡fuego!",
+            "2": "Disparo extra con un cañón de 125 mm."
+          },
+          "encarar": {
+            "0": "Participación de los telespectadores",
+            "2": "Cambia el encaramiento de un cañón de 125 mm."
+          }
+        }
+      },
+      "MAPS": {
+        "_": "El yermo",
+        "autopista": "Autopista abandonada",
+        "arena": "Arena de hormigón"
+      },
+      "RANGES": {
+        "corto": "Corto",
+        "medio": "Medio",
+        "largo": "Largo",
+        "doble": "Doble",
+        "descarga": "Descarga",
+        "pequena": "Ráfaga pequeña",
+        "grande": "Ráfaga larga"
+      },
+      "FACINGS": {
+        "frontal": "Frontal",
+        "trasero": "Trasero",
+        "lateral": "Lateral",
+        "izquierda": "Izquierda",
+        "derecha": "Derecha",
+        "torreta": "Torreta (360º)",
+        "tripulacion": "Tripulación (360º)"
+      },
+      "WEIGHTS": {
+        "1": "Ligero",
+        "2": "Medio",
+        "3": "Pesado"
+      },
+      "TRAITS": {
+        "fuego": {
+          "0": "Fuego",
+          "1": "Si causa al menos 1 punto de daño, el objetivo queda En llamas: pierde 1 PC al empezar cada activación y sus embestidas ganan Fuego. Se apaga al quedarse sin marcadores de peligro. (p. 81)"
+        },
+        "indirecto": {
+          "0": "Indirecto",
+          "1": "Ignora terreno y cobertura al disparar. (p. 81)"
+        },
+        "municion": {
+          "0": "Munición",
+          "1": "Gasta un marcador de munición antes de cada uso; sin marcadores no se puede usar. (p. 81)"
+        },
+        "onda": {
+          "0": "Onda expansiva",
+          "1": "Cada impacto sin cancelar da 1 marcador de peligro al objetivo. (p. 81)"
+        },
+        "personal": {
+          "0": "Personal",
+          "1": "La dispara la tripulación: arco de 360º, sin declarar encaramiento. (p. 81)"
+        },
+        "salpicadura": {
+          "0": "Salpicadura",
+          "1": "Ataca por separado a todos los vehículos que solape la plantilla, aliados incluidos. (p. 82)"
+        },
+        "salva": {
+          "0": "Salva",
+          "1": "En un mismo paso se pueden hacer tantos ataques como munición quede; en conjunto gastan 1 punto de Tripulación. (p. 82)"
+        },
+        "electrico": {
+          "0": "Eléctrico",
+          "1": "Solo para escuderías con Locos del voltaje (Mishkin). (p. 97)"
+        },
+        "descarga": {
+          "0": "Arma de descarga",
+          "1": "Nunca frontal. Solo una por paso de ataque. Deja su plantilla sobre la mesa; se resuelve contra quien la toque en la siguiente ventana de colisión. (p. 77)"
+        }
+      },
+      "VEHICLE_TRAITS": {
+        "jaula-de-seguridad": {
+          "0": "Jaula de seguridad",
+          "1": "Puede ignorar los 2 impactos de un vuelco."
+        },
+        "esfumarse": {
+          "1": "Si le embisten por detrás y elige evadir, hace una activación gratuita cuando el vehículo activo termine la suya. No cuenta como su activación de la fase."
+        },
+        "pisar-a-fondo": {
+          "0": "Pisar a fondo",
+          "1": "Usa Recta Larga en cualquier marcha y nunca es trivial ni peligrosa para él."
+        },
+        "pivotar": {
+          "1": "Al empezar su activación en 1ª puede encararse hacia donde quiera, sin causar colisiones ni quedar en contacto con obstrucciones."
+        },
+        "motor-de-turbina": {
+          "0": "Motor de turbina",
+          "1": "Lleva un impulsor de nitrometano con munición infinita: debe usarlo en cada activación y explota siempre al quedar siniestrado."
+        },
+        "depresivos": {
+          "1": "Si embiste durante su activación, el objetivo no gana peligro por la colisión, descarta 2 marcadores y pierde 1 de Tripulación hasta el final de la fase."
+        },
+        "estimulantes": {
+          "1": "Si todos evaden en una colisión, ambos suben una marcha y ganan 1 marcador de peligro (también si ya van al máximo)."
+        },
+        "musiquilla-irritante": {
+          "0": "Musiquilla irritante",
+          "1": "Quien lo embiste no gana marcadores de peligro por la colisión."
+        },
+        "as-del-aire": {
+          "0": "As del aire",
+          "1": "Al empezar su activación puede pivotar una vez hasta 90º a cambio de 2 marcadores de peligro."
+        },
+        "bombas-fuera": {
+          "0": "Bombas fuera",
+          "1": "Sus armas de descarga ocupan 0 casillas y puede usar tantas como quiera en el mismo paso de ataque."
+        },
+        "volar": {
+          "1": "Ignora obstáculos (salvo los altos), armas de descarga y terreno al moverse. Los demás lo ignoran, aunque pueden dispararle. No sufre colisiones."
+        },
+        "pasar-por-encima": {
+          "0": "Pasar por encima",
+          "1": "Al chocar con una obstrucción de peso inferior puede ignorarla hasta el final del paso de movimiento. No sirve contra otro vehículo con esta regla."
+        },
+        "todoterreno": {
+          "1": "Ignora las penalizaciones de terreno accidentado y traicionero."
+        },
+        "torreta": {
+          "1": "Una de sus armas cuenta como montada en torreta sin pagar la mejora."
+        },
+        "restringido": {
+          "1": "Con patrocinadores, solo pueden comprarlo quienes tengan permiso."
+        },
+        "articulado": {
+          "1": "Cabina y remolque. Gana 1 marcador de peligro si elige una plantilla que no sea recta. En lugar de volcar sufre el efecto tijera."
+        },
+        "ponderoso": {
+          "1": "Puede anclar la cisterna, no coloca la plantilla de patinazo (aunque gana el peligro) y no se pivota al perder el control."
+        },
+        "martinete": {
+          "1": "Contra un vehículo más ligero puede declarar un martinete: es una embestida que después recoloca a la víctima a alcance corto."
+        }
+      },
+      "PERK_CLASSES": {
+        "intrepido": {
+          "0": "Intrépido"
+        },
+        "persecucion": {
+          "0": "Persecución"
+        },
+        "tecnologia": {
+          "0": "Tecnología"
+        }
+      },
+      "SPONSORS": {
+        "0": {
+          "name": "La alcaidesa",
+          "rules": {
+            "0": {
+              "1": "Fuegos artificiales",
+              "2": "Cuando explota uno de tus vehículos ganas 1 voto (medio) o 2 (pesado), además del voto por el siniestro. Luego se descarta su munición."
+            },
+            "1": {
+              "1": "Vehículos carcelarios",
+              "2": "Puede comprar la mejora Vehículo carcelario."
+            }
+          }
+        },
+        "1": {
+          "name": "Beverly, la diablesa de la autopista",
+          "rules": {
+            "0": {
+              "1": "Turno de guardia en el cementerio",
+              "2": "Tras el despliegue, todos sus vehículos menos uno ganan Motorista fantasma."
+            },
+            "1": {
+              "1": "Motorista fantasma",
+              "2": "Ignora y es ignorado por los demás vehículos; ni colisiones ni ataques a distancia, dados o recibidos. No cuenta para las condiciones de victoria."
+            },
+            "2": {
+              "1": "Ancla de almas",
+              "2": "Si solo quedan motoristas fantasma en juego, se retiran todos."
+            },
+            "3": {
+              "1": "Cosecha de almas",
+              "2": "Su plantilla gana 1 marcador de alma al tocar a un enemigo. Al tocar a un aliado no fantasma los cambia por 1 voto cada uno o por 2 PC reparados cada uno."
+            },
+            "4": {
+              "1": "En la encrucijada",
+              "2": "Reaparecer cuesta 1 voto; el vehículo vuelve como Motorista fantasma."
+            },
+            "5": {
+              "2": "Sus vehículos siempre pueden reaparecer, aunque otra regla lo impida."
+            }
+          }
+        },
+        "2": {
+          "name": "Los contrabandistas de Rusty",
+          "rules": {
+            "0": {
+              "1": "Chusma camionera",
+              "2": "Puede comprar remolques. Debe llevar un vehículo medio o pesado con remolque, o un camión de guerra."
+            },
+            "1": {
+              "1": "Coraje líquido",
+              "2": "Sus vehículos aguantan 8 marcadores de peligro antes de perder el control."
+            },
+            "2": {
+              "1": "Fiesta a tope",
+              "2": "Al final del paso de ataque, si el vehículo tiene más peligro que la suma de los enemigos a alcance medio, 1 voto por cada enemigo con peligro en ese alcance."
+            },
+            "3": {
+              "1": "Sobrepasar el límite",
+              "2": "No puede elegir plantillas rectas. Viraje siempre es legal y trivial."
+            },
+            "4": {
+              "2": "Un remolque de carga gratis por cada camión de guerra o vehículo con remolque."
+            },
+            "5": {
+              "1": "Voy tan recto como puedo",
+              "2": "Articulado no le da peligro al elegir una plantilla no recta."
+            }
+          }
+        },
+        "3": {
+          "name": "Idris",
+          "rules": {
+            "0": {
+              "1": "Adicto al N₂O",
+              "2": "Los impulsores de nitrometano le cuestan la mitad."
+            },
+            "1": {
+              "1": "Besa mi asfalto",
+              "2": "No puede comprar girocópteros."
+            },
+            "2": {
+              "1": "Demonio de la velocidad",
+              "2": "El nitro sube el peligro hasta 3 en vez de hasta 5."
+            },
+            "3": {
+              "1": "La Iglesia de la Velocidad",
+              "2": "Elegir Recta Larga en 1ª, 2ª o 3ª (también con nitro) da 1 voto."
+            }
+          }
+        },
+        "4": {
+          "name": "Maxxine",
+          "rules": {
+            "0": {
+              "2": "1 voto cuando un vehículo resuelve un trompo o patinazo y acaba a alcance medio de un aliado sin colisionar."
+            },
+            "1": {
+              "1": "Giro Máxximo",
+              "2": "Con 2 patinazos resueltos puede usar Recta Media como plantilla de patinazo; con 3 o más, Recta Larga."
+            },
+            "2": {
+              "1": "Hipnótico",
+              "2": "Resuelve cada trompo por separado: puede girar más de 90º."
+            }
+          }
+        },
+        "5": {
+          "name": "Mishkin",
+          "rules": {
+            "0": {
+              "2": "Tras activarse en fase de 4ª, 5ª o 6ª, el vehículo recupera 1 munición en un arma o mejora eléctrica."
+            },
+            "1": {
+              "1": "Locos del voltaje",
+              "2": "Puede comprar armas y mejoras eléctricas."
+            },
+            "2": {
+              "1": "Todos los juguetes",
+              "2": "1 voto la primera vez que ataca con cada arma específica del patrocinador en la partida."
+            }
+          }
+        },
+        "6": {
+          "name": "Miyazaki",
+          "rules": {
+            "0": {
+              "2": "No puede comprar vehículos con Maniobra 2 o menos."
+            },
+            "1": {
+              "2": "Al acabar su activación habiendo resuelto un trompo, un patinazo y un cambio de marcha sin perder el control, gana un marcador de fanfarronada. Si todos sus vehículos en juego tienen uno, se cambian por 1 voto cada uno. Se pierden al perder el control y al acabar la fase."
+            },
+            "2": {
+              "2": "La primera vez que fuerza la máquina en cada activación no gana peligro."
+            }
+          }
+        },
+        "7": {
+          "name": "La Orden Infernal",
+          "rules": {
+            "0": {
+              "1": "Camina conmigo por el fuego",
+              "2": "Reduce hasta 3 puntos (mínimo 1) el daño con Fuego."
+            },
+            "1": {
+              "1": "Hombre en llamas",
+              "2": "Sus vehículos en llamas suman +1 a los dados de evasión."
+            },
+            "2": {
+              "1": "La Iglesia de la Llama",
+              "2": "Al final de la fase, 1 voto por vehículo propio en llamas si hay más enemigos en llamas que aliados (o si lo están todos los enemigos)."
+            }
+          }
+        },
+        "8": {
+          "name": "La Patrulla de la Autopista",
+          "rules": {
+            "0": {
+              "1": "En busca y captura",
+              "2": "Tras el despliegue señala un vehículo enemigo como bandido. Si queda fuera, señala otro."
+            },
+            "1": {
+              "1": "Justicia acerada",
+              "2": "2 votos cuando el bandido pierde el control y 4 cuando queda siniestrado."
+            },
+            "2": {
+              "1": "Pisar los talones",
+              "2": "Al final del movimiento, si el bandido está a la vista, en tu arco frontal y más lejos que alcance doble, resuelves un segundo paso de movimiento."
+            },
+            "3": {
+              "2": "Si acabas tu paso de ataque en el arco trasero del bandido, este elige: bajar una marcha o ganar 2 marcadores de peligro."
+            }
+          }
+        },
+        "9": {
+          "name": "Rutherford",
+          "rules": {
+            "0": {
+              "1": "Bien abastecido",
+              "2": "Lo que lleve Munición 3 se compra con Munición 4."
+            },
+            "1": {
+              "1": "Del poderío me fío",
+              "2": "No puede comprar vehículos ligeros."
+            },
+            "2": {
+              "1": "Equipamiento militar",
+              "2": "Puede comprar un tanque y un helicóptero."
+            },
+            "3": {
+              "1": "Masacre televisada",
+              "2": "1 voto si un vehículo consigue 6 o más impactos en un paso de ataque, antes de evadir."
+            }
+          }
+        },
+        "10": {
+          "name": "Scarlett",
+          "rules": {
+            "0": {
+              "1": "¡Al abordaje!",
+              "2": "Al final del paso de ataque puede perder Tripulación (mínimo 0): cada punto destruye 1 PC de un vehículo en contacto."
+            },
+            "1": {
+              "1": "Camarotes de sobra",
+              "2": "El tripulante adicional le cuesta la mitad."
+            },
+            "2": {
+              "1": "¡Izad las velas!",
+              "2": "Tras tirar derrape puede perder 1 de Tripulación de forma permanente para sumar un cambio."
+            },
+            "3": {
+              "1": "¡Únete a nosotros o te pasamos por la quilla!",
+              "2": "Si un vehículo en contacto con uno tuyo queda siniestrado: +1 Tripulación temporal o 2 votos."
+            }
+          }
+        },
+        "11": {
+          "name": "Slime",
+          "rules": {
+            "0": {
+              "2": "Tras embestir en una colisión lateral-lateral durante su movimiento puede resolver un segundo paso de movimiento."
+            },
+            "1": {
+              "1": "Pinchos a puñados",
+              "2": "El ariete le ocupa 0 casillas."
+            },
+            "2": {
+              "1": "Vivir al límite",
+              "2": "1 voto si llega al paso de pérdida de control de su activación con más peligro que PC."
+            }
+          }
+        },
+        "12": {
+          "name": "Verney",
+          "rules": {
+            "0": {
+              "1": "Blindaje de micro placas",
+              "2": "Puede comprar esa mejora."
+            },
+            "1": {
+              "1": "¡Esto sí que es espectáculo!",
+              "2": "1 voto cuando se retira del juego una plantilla de descarga suya."
+            },
+            "2": {
+              "1": "Lápida",
+              "2": "+1 a las evasiones contra ataques por detrás. En su paso de ataque puede ganar 2 marcadores de peligro para que todas sus colisiones cuenten como frontales hasta su siguiente activación."
+            },
+            "3": {
+              "1": "Maletero lleno de trastos",
+              "2": "Puede usar todas las armas de descarga que quiera en una activación."
+            }
+          }
+        }
+      },
+      "WRECK_TABLE": {
+        "0": {
+          "2": "¡Vuelve a la pista!",
+          "3": "Pierde 1 abolladura."
+        },
+        "1": {
+          "2": "Escapó indemne",
+          "3": "No pasa nada."
+        },
+        "2": {
+          "2": "Arco de rueda doblada",
+          "3": "Gana 1 abolladura."
+        },
+        "3": {
+          "2": "Reventón",
+          "3": "Pierde un arma o mejora al azar. Gana 1 abolladura."
+        },
+        "4": {
+          "2": "Piñón destrozado",
+          "3": "Pierde una ventaja al azar. Gana 1 abolladura."
+        },
+        "5": {
+          "2": "Tapizado arruinado",
+          "3": "-1 Tripulación permanente (mínimo 1). Gana 2 abolladuras."
+        },
+        "6": {
+          "2": "Chasis endeble",
+          "3": "Gana 1 marcador de peligro adicional en cada colisión. Gana 2 abolladuras."
+        },
+        "7": {
+          "2": "Favorito de los telespectadores",
+          "3": "Si queda siniestrado, su controlador descarta 3 votos. Gana 5 puntos de campeonato y 3 abolladuras."
+        },
+        "8": {
+          "2": "Vehículo destruido, piloto muerto",
+          "3": "Se retira de la escudería con todo su equipo."
+        }
+      },
+      "PRIZES": {
+        "0": {
+          "1": "Controlar el vehículo activo."
+        },
+        "1": {
+          "1": "Vehículo activo en 3ª o superior."
+        },
+        "2": {
+          "1": "La plantilla o posición final del vehículo activo llega a alcance corto del centro de la mesa."
+        },
+        "3": {
+          "1": "Controlar el vehículo activo y tener la pole."
+        },
+        "4": {
+          "1": "El vehículo activo descarta su último marcador de peligro sin perder el control."
+        },
+        "5": {
+          "1": "El vehículo activo selecciona una maniobra peligrosa."
+        },
+        "6": {
+          "1": "El vehículo activo declara una embestida lateral."
+        },
+        "7": {
+          "1": "Un vehículo a alcance doble del activo pierde 1 o más PC."
+        },
+        "8": {
+          "1": "Un vehículo a alcance doble del activo acumula 8 o más marcadores de peligro."
+        },
+        "9": {
+          "1": "Un vehículo a alcance doble del activo vuelca."
+        },
+        "10": {
+          "1": "Un vehículo a alcance doble del activo queda siniestrado."
+        },
+        "11": {
+          "1": "Un vehículo a alcance doble del activo explota."
+        },
+        "12": {
+          "1": "El vehículo activo está en su marcha máxima. (15 o más)"
+        }
+      },
+      "GIFTS": {
+        "0": "Impulsor de nitrometano",
+        "1": "Dispensador de aceite",
+        "2": "Dispensador de napalm",
+        "3": "Bazuca en torreta",
+        "4": "Lanzallamas en torreta",
+        "5": "Cohetes en torreta"
+      },
+      "VOTE_ACTIONS": {
+        "carpe": {
+          "0": "Carpe diem",
+          "2": "Entrega la pole a quien quieras o evita su próximo cambio."
+        },
+        "intervencion": {
+          "0": "Intervención ejecutiva",
+          "2": "Un vehículo que no controles sube hasta 5 marcadores de peligro."
+        },
+        "ovacion": {
+          "0": "Ovación",
+          "2": "Un vehículo tuyo elimina 1d6 marcadores de peligro."
+        },
+        "goma": {
+          "0": "Quemar goma",
+          "2": "Un vehículo tuyo sube o baja una marcha y gana 1 marcador de peligro."
+        },
+        "reaparicion": {
+          "0": "Reaparición",
+          "2": "Sin vehículos en juego: uno siniestrado vuelve con la mitad de sus PC."
+        },
+        "recarga": {
+          "2": "Un arma o mejora tuya gana 1 marcador de munición."
+        }
+      },
+      "CIRCUITS": {
+        "ocho": {
+          "name": "Figura de ocho (p. 125)"
+        },
+        "lagrima": {
+          "name": "Forma de lágrima (p. 125)"
+        }
+      },
+      "SCENARIOS": {
+        "0": {
+          "name": "Carrera callejera",
+          "setup": {
+            "0": "Cada jugador lleva un coche y un buggy, ambos con ametralladora frontal.",
+            "1": "Línea de salida y línea de meta separadas por al menos 3 Rectas Largas, con escenografía entre ambas.",
+            "2": "Pole al azar. Por turnos, cada jugador coloca un vehículo tocando la línea de salida sin tocar a otros."
+          },
+          "win": "Gana quien cruce primero la meta, o el último jugador con vehículos activos."
+        },
+        "1": {
+          "name": "Carrera mortal",
+          "setup": {
+            "0": "Al menos 3 metas volantes numeradas y orientadas, con una Recta Larga o más entre ellas. Una es la salida y otra (o la misma) la meta.",
+            "1": "Sus postes son obstáculos de peso medio; el hueco mide una Recta Larga.",
+            "2": "Parrilla tan ancha como jugadores: se llena cada fila antes de empezar la siguiente."
+          },
+          "special": {
+            "0": "Las metas se cruzan en orden y en la dirección correcta. Todos empiezan con la salida ya cruzada.",
+            "1": "Sin ataques a distancia hasta cruzar la primera meta volante. Embestir y usar mejoras sí se puede.",
+            "2": "Cuando el jugador con la pole cruza una meta volante (salvo la salida), la entrega a quien elija.",
+            "3": "Cuando un vehículo es el primero en cruzar una meta, los demás jugadores tiran 1d6 más las metas que lleven de retraso: con 6+ ganan 1 voto.",
+            "4": "Se reaparece sobre la línea de la última meta cruzada, salvo que quede la chatarra en la mesa."
+          },
+          "win": "Gana el primero en cruzar la meta final tras todas las anteriores (los helicópteros y girocópteros no cuentan), o el último jugador con vehículos al final de una fase."
+        },
+        "2": {
+          "name": "Arena mortal",
+          "setup": {
+            "1": "Se tiran 2d6 y se colocan otras tantas torretas por turnos, sin tocar vehículos ni escenografía."
+          },
+          "special": {
+            "0": "No se puede reaparecer.",
+            "1": "Las torretas son obstáculos destructibles medios con 4 PC. En cada fase atacan con 2d6 al primer vehículo que acabe su movimiento a alcance medio."
+          },
+          "win": "Gana el último jugador con vehículos en juego al final de una fase."
+        },
+        "3": {
+          "name": "Capturar la bandera",
+          "setup": {
+            "1": "Cada jugador empieza con una bandera en uno de sus vehículos."
+          },
+          "special": {
+            "0": "Un vehículo recoge una bandera suelta si la toca con su plantilla o su posición final.",
+            "1": "Al quedar siniestrado, la bandera cae junto a la chatarra. Al final de una activación también se puede soltar a alcance corto.",
+            "2": "Las banderas son obstáculos destructibles ligeros."
+          },
+          "win": "Gana en cuanto un vehículo lleve dos banderas."
+        },
+        "4": {
+          "name": "Banderas movedizas",
+          "setup": {
+            "1": "Cada jugador coloca una bandera a alcance medio de su punto y a más de alcance medio de los bordes."
+          },
+          "special": {
+            "0": "Colisionar con la bandera de otro jugador da 1 punto de victoria y la retira.",
+            "1": "Al empezar cada fase, quien no tenga bandera en juego coloca otra."
+          },
+          "win": "Gana el primero en llegar a 3 puntos de victoria."
+        },
+        "5": {
+          "name": "El directo del sábado noche",
+          "special": {
+            "0": "Cada voto obtenido da también 1 punto de victoria, si hay un vehículo rival a alcance doble o menos.",
+            "1": "Siempre hay un premio especial en juego: 1d6 + marcha actual del vehículo + ronda. Quien lo cumple gana 1 voto y genera el siguiente.",
+            "2": "Como mucho 1 voto por el mismo premio y activación."
+          },
+          "win": "Gana el primero en llegar a 15 puntos de victoria."
+        },
+        "6": {
+          "name": "Salvamento automatizado",
+          "group": "Escaramuza en el yermo",
+          "special": {
+            "0": "Una vez por paso, un vehículo dañado suelta un marcador de reciclaje en su lateral. Quien lo pise gana 1 punto de reciclaje.",
+            "1": "Mover hasta alcance corto de un rival da 1 punto de reciclaje.",
+            "2": "Un vehículo destruido pierde los puntos que llevaba. Los descalificados no cuentan como destruidos ni reaparecen."
+          },
+          "win": "Al acabar 3 rondas o quedar un solo vehículo, gana quien tenga más puntos de reciclaje. En temporada valen 1 bidón cada uno."
+        },
+        "7": {
+          "name": "Entrega exprés",
+          "group": "Escaramuza en el yermo",
+          "setup": {
+            "0": "Un lado de la mesa es el borde de entrada y el opuesto el de salida.",
+            "1": "Puntos de reaparición tocando el borde de entrada y a más de alcance medio entre sí; vehículos a alcance corto.",
+            "2": "Cada jugador mete su nombre en un papel y se reparten al azar."
+          },
+          "special": {
+            "0": "Si chocan vehículos de dos jugadores, intercambian los papeles.",
+            "1": "Salir por el borde de salida da 1 punto de victoria (máximo 1 por mesa).",
+            "2": "Los que salen se numeran por fases desde el líder; al recolocar la mesa entran en ese orden con la misma marcha. Tras marcar los «6», el resto queda descalificado.",
+            "3": "Si el jugador con la pole se convierte en líder, la pasa a su izquierda."
+          },
+          "win": "Gana el primero en sumar 2 puntos. Botín: 1d6 por vehículo que salga de la última mesa y por punto; 4d6 más por acabar con 2 puntos y tu propio papel."
+        },
+        "8": {
+          "name": "Carroñeros",
+          "group": "Escaramuza en el yermo",
+          "setup": {
+            "0": "1d6+6 contenedores en círculo a alcance largo del centro."
+          },
+          "special": {
+            "0": "Tocar un contenedor permite recogerlo y tirar en la tabla de regalos.",
+            "1": "Los regalos no ocupan casillas, no recargan munición y se descartan tras un uso.",
+            "2": "Un vehículo siniestrado suelta sus contenedores; uno descalificado los conserva."
+          },
+          "win": "Termina a las 3 rondas o cuando alguien tenga más de la mitad. Gana quien tenga más. Botín: 1d6+1 bidones por contenedor (máximo 20)."
+        },
+        "9": {
+          "name": "Revolución en directo",
+          "group": "Escaramuza en el yermo",
+          "setup": {
+            "0": "Cada jugador anota en secreto una pieza de escenografía."
+          },
+          "special": {
+            "0": "El jugador con la pole revela su pieza: es el emisor. Chocar con ella durante el movimiento da 1 punto de victoria y revela un nuevo emisor.",
+            "1": "En temporada, un punto de victoria puede cambiarse por 1 punto de resistencia; quien lo haga no recibe puntos de campeonato por el escenario."
+          },
+          "win": "Termina con 3 puntos de victoria o a las 3 rondas; gana quien tenga más."
+        },
+        "10": {
+          "name": "Cacería de zombis",
+          "group": "Escaramuza en el yermo",
+          "setup": {
+            "0": "Más de 10 zombis por jugador, repartidos por la mesa."
+          },
+          "special": {
+            "0": "Los zombis no son obstáculos ni se pueden atacar. Tocar uno con la plantilla o la posición final permite capturarlo.",
+            "1": "Un vehículo siniestrado suelta 5 a alcance corto."
+          },
+          "win": "Termina con menos de 10 zombis, con 20 capturados por un jugador, con un solo jugador en juego o a las 3 rondas. Gana quien más capture. Botín: 1 bidón por zombi (máximo 20)."
+        },
+        "11": {
+          "name": "Caza mayor",
+          "setup": {
+            "0": "Cada jugador coloca una criatura a alcance doble del centro; quien tiene la pole añade otra en el centro."
+          },
+          "special": {
+            "0": "Criaturas: vehículos pesados, Tripulación 1, 20 PC, lanzallamas en torreta con munición infinita y ariete en todos sus lados. Sin dados de derrape ni peligro. Evaden como en 3ª y siempre embisten.",
+            "1": "Furioso: si un vehículo les causa 2 o más de daño, ese jugador las activa después; su marcha es la de la fase.",
+            "2": "Rugido: al activarse pueden pivotar gratis hacia su último atacante. Sangre ácida: una vez por paso, al perder PC atacan con 1d6 a alcance medio."
+          },
+          "win": "Siniestrar una criatura da un trofeo y 2 votos. Gana quien lleve dos criaturas (o todas) a alcance medio de su punto, o quien tenga más trofeos si no queda ninguna."
+        },
+        "12": {
+          "name": "Incursión desértica",
+          "setup": {
+            "0": "Escuderías solo con helicópteros y girocópteros (70 bidones o más).",
+            "1": "Seis torretas lanzacohetes a alcance doble del centro.",
+            "2": "Al menos 6 banderas y 6 nubes tóxicas, colocadas por turnos."
+          },
+          "special": {
+            "0": "Nubes tóxicas: no se ignoran volando, cortan la línea de visión, distraen y dan 2 marcadores de peligro.",
+            "1": "Torretas lanzacohetes: 7 PC, peso medio, evaden como en 6ª, solo se atacan a alcance medio o menos y explotan. Destruir una da 2 votos.",
+            "2": "Al empezar cada paso de pérdida de control atacan con 6d6 al vehículo activo a alcance largo."
+          },
+          "win": "Gana el primero con dos banderas a alcance corto de su punto, o quien tenga más a alcance medio tras 3 rondas."
+        },
+        "13": {
+          "name": "Choque de Monster Trucks",
+          "setup": {
+            "0": "Un jugador al azar es el monstruo (solo Monster Trucks) y tiene siempre la pole; los demás son los ratones.",
+            "1": "El monstruo sale del centro. Ocho banderas a alcance largo del centro, en los puntos cardinales."
+          },
+          "special": {
+            "0": "Si el monstruo daña con una embestida, el ratón queda siniestrado y el monstruo gana 1 punto.",
+            "1": "Llevar banderas a alcance corto de tu punto da 2 puntos por cada una.",
+            "2": "Al empezar cada ronda, los vehículos fuera de juego reaparecen gratis."
+          },
+          "win": "Gana quien tenga 5 puntos al final de una fase, o más puntos tras 3 rondas."
+        },
+        "14": {
+          "name": "Comandante de tanque",
+          "setup": {
+            "0": "Cada jugador lleva dos tanques de Rutherford con cañón de 125 mm frontal."
+          },
+          "special": {
+            "0": "Munición del cañón infinita. 1 voto: disparo extra con él. 1 voto: cambiar su encaramiento.",
+            "1": "A menos de alcance medio se repiten una vez los dados fallados.",
+            "2": "Siniestrar a un rival a distancia da 2 votos. Al empezar cada ronda se reaparece gratis."
+          },
+          "win": "Gana el primero con 3 trofeos (uno por tanque rival siniestrado)."
+        },
+        "15": {
+          "name": "Camionsaurio",
+          "setup": {
+            "0": "Camionsaurio en el centro; la pole elige su encaramiento."
+          },
+          "special": {
+            "0": "Camionsaurio: pesado, Maniobra 2, Tripulación 4, inmune y con munición infinita. Lanzallamas, cañón de 125 mm y arpón en torretas, bola de demolición, ariete en todos los lados, Tractor asesino y Pelotón de abordaje. Pivota en cualquier marcha y pasa por encima.",
+            "1": "3 votos: activarlo antes de tu activación, con marcha igual a la fase.",
+            "2": "Empezar la activación a más de alcance doble de él cuesta 1 voto. Embestirlo en tu activación da 1 voto."
+          },
+          "win": "Cada vehículo que destruya durante tu activación te da 1 punto. Gana el primero con 5 (3 si sois dos), o más puntos tras 3 rondas."
+        },
+        "16": {
+          "name": "Autopistas salvajes 1: Escapar de la ciudad",
+          "setup": {
+            "0": "Viajeros: camión de guerra con 20 bidones propios y 60 para el resto. Pandilleros: 120 bidones repartidos, sin camiones de guerra.",
+            "1": "Los viajeros añaden una mejora especial al camión y despliegan en un borde; los pandilleros, en el opuesto y con dos barricadas fuera del alcance largo del camión."
+          },
+          "special": {
+            "0": "Se reaparece tocando el propio borde.",
+            "1": "El camión no queda siniestrado mientras conserve alguna mejora especial, y es inmune al rayo de la muerte."
+          },
+          "win": "Ganan los viajeros si el camión toca el borde rival. Después: 2B si ganan los viajeros, 2A si ganan los pandilleros."
+        },
+        "17": {
+          "name": "Autopistas salvajes 2A: El rescate",
+          "setup": {
+            "0": "Los pandilleros eligen la mejora especial del camión.",
+            "1": "El camión empieza en un borde; los demás viajeros, en el opuesto, que es el suyo. Los pandilleros, en cualquier borde sin viajeros."
+          },
+          "special": {
+            "0": "Tormenta de arena: al final del primer turno los pandilleros pueden pivotar 90º el camión."
+          },
+          "win": "Ganan los viajeros si el camión toca su borde."
+        },
+        "18": {
+          "name": "Autopistas salvajes 2B: La emboscada",
+          "setup": {
+            "0": "El camión empieza siniestrado en el centro. Los viajeros eligen una mejora y colocan tres pantanos (terreno traicionero).",
+            "1": "Los viajeros despliegan en su borde; los pandilleros, en los bordes perpendiculares."
+          },
+          "special": {
+            "0": "El camión reaparece donde está cuando un vehículo viajero llega a alcance corto."
+          },
+          "win": "Ganan los viajeros si el camión toca un borde de los pandilleros."
+        },
+        "19": {
+          "name": "Autopistas salvajes 3: El largo camino a casa",
+          "setup": {
+            "0": "Los viajeros añaden tres mejoras especiales y despliegan en el borde de entrada; los pandilleros, también, a más de alcance doble del camión."
+          },
+          "special": {
+            "0": "Los pandilleros reaparecen aunque tengan vehículos: cuesta 1 voto con 0 puntos de los viajeros, 2 votos con 1, y no pueden con 2.",
+            "1": "El camión no puede anclar la cisterna.",
+            "2": "Al salir por el borde opuesto, los viajeros ganan 1 punto y se recoloca la mesa como en Entrega exprés."
+          },
+          "win": "Ganan los viajeros si llegan a 3 puntos."
+        }
+      },
+      "TEMPLATES": {
+        "corta": {
+          "name": "Recta Corta"
+        },
+        "media": {
+          "name": "Recta Media"
+        },
+        "larga": {
+          "name": "Recta Larga"
+        },
+        "suave": {
+          "name": "Suave"
+        },
+        "giro": {
+          "name": "Giro"
+        },
+        "dificil": {
+          "name": "Difícil"
+        },
+        "cerrada": {
+          "name": "Curva Cerrada"
+        },
+        "viraje": {
+          "name": "Viraje"
+        },
+        "volantazo": {
+          "name": "Volantazo"
+        },
+        "pequena": {
+          "name": "Explosión pequeña"
+        },
+        "grande": {
+          "name": "Explosión grande"
+        }
+      }
+    }
   }
 }

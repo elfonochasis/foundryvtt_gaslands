@@ -37,3 +37,10 @@ test("los cambios en fila leen lo que dejó el anterior", async () => {
   const d = { uuid: "Actor.x", l: [] }, guarda = v => new Promise(r => setTimeout(() => { d.l = v; r(); }, 5));
   await Promise.all([1, 2, 3].map(n => enFila(d, () => guarda([...d.l, n])))); assert.deepEqual(d.l, [1, 2, 3]);
 });
+test("un campo con validación propia que rechaza el valor se queda como estaba, y lo demás se guarda", () => {
+  class Dados extends StringField { validate(v) { return /^\d+D(\+\d)?$/.test(v) ? undefined : new Error("no es un código de dados"); } }
+  const e = new SchemaField({ fuerza: new Dados(), nota: new StringField() }), input = { type: "text", name: "system.fuerza", value: "2D x" };
+  const h = { document: { _source: { system: { fuerza: "2D", nota: "" } }, system: { schema: e } }, form: { querySelectorAll: () => [input] } };
+  assert.deepEqual(delFormulario(h, { system: { fuerza: "2D x", nota: "se guarda" } }), { system: { fuerza: "2D", nota: "se guarda" } });
+  assert.equal(input.value, "2D"); assert.deepEqual(delFormulario(h, { system: { fuerza: "3D+1" } }), { system: { fuerza: "3D+1" } });
+});

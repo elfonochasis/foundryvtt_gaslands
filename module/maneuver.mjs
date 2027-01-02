@@ -111,7 +111,7 @@ export class ManeuverApp extends Panel(HandlebarsApplicationMixin(ApplicationV2)
   }
   /** Pulsar la silueta tenue sobre el lienzo cambia el lado de la curva. */
   onCanvas = (e) => {
-    if (!this.other || e.button || e.target !== (canvas.app.view ?? canvas.app.canvas)) return;
+    if (!this.other || e.button || e.target !== (canvas.app.view)) return;
     const p = canvas.canvasCoordinatesFromClient({ x: e.clientX, y: e.clientY }),
       k = V.pxmm();
     if (!G.inside([p.x / k, p.y / k], this.other)) return;

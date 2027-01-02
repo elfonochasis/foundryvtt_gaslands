@@ -302,7 +302,8 @@ async function restore(z) {
       has = new Map(is.map((d) => [d._id, d])),
       gone = is.filter((d) => !had.has(d._id) && scene[type === "Token" ? "tokens" : "drawings"].has(d._id)).map((d) => d._id),
       back = was.filter((d) => !has.has(d._id)),
-      changed = was.filter((d) => has.has(d._id) && !foundry.utils.objectsEqual(d, has.get(d._id)));
+      same = foundry.utils.equals ?? foundry.utils.objectsEqual, // v13: objectsEqual
+      changed = was.filter((d) => has.has(d._id) && !same(d, has.get(d._id)));
     if (gone.length) await scene.deleteEmbeddedDocuments(type, gone, opt);
     if (back.length) await scene.createEmbeddedDocuments(type, back, opt);
     if (changed.length)

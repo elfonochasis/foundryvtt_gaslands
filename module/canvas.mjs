@@ -529,7 +529,7 @@ export function drawText(tokenDoc, text, color = "#f2b705") {
 let release = null;
 export function grab(h, hint, keys) {
   release?.();
-  const view = canvas.app.view ?? canvas.app.canvas;
+  const view = canvas.app.view;
   let done = false;
   const at = (e) => {
     const p = canvas.canvasCoordinatesFromClient({ x: e.clientX, y: e.clientY }),
@@ -835,7 +835,7 @@ export function hideRanges() {
 }
 
 /* ───── Ficha en el lienzo: silueta girada e indicadores ───── */
-export class GasToken extends (foundry.canvas?.placeables?.Token ?? Token) {
+export class GasToken extends foundry.canvas.placeables.Token {
   getShape() {
     const t = this.actor?.type;
     if ((t !== "vehicle" && t !== "prop") || !setting("rotatedShape")) return super.getShape();

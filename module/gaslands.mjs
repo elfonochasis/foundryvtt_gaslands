@@ -177,12 +177,7 @@ Hooks.once("init", () => {
   const { DocumentSheetConfig } = foundry.applications.apps,
     reg = (T, cls, types, label) =>
       DocumentSheetConfig.registerSheet(T, ID, cls, { ...(types ? { types } : {}), makeDefault: true, label });
-  try {
-    DocumentSheetConfig.unregisterSheet(Actor, "core", foundry.appv1.sheets.ActorSheet);
-    DocumentSheetConfig.unregisterSheet(Item, "core", foundry.appv1.sheets.ItemSheet);
-  } catch {
-    /* sin hojas clásicas */
-  }
+  if (game.release.generation < 14) { const { ActorSheet, ItemSheet } = foundry.appv1.sheets; DocumentSheetConfig.unregisterSheet(Actor, "core", ActorSheet); DocumentSheetConfig.unregisterSheet(Item, "core", ItemSheet); } // v13: solo ella registra hojas propias del núcleo
   reg(Actor, VehicleSheet, ["vehicle"], trI18n("gaslands.UI.FichaDeVehiculo"));
   reg(Actor, TeamSheet, ["team"], trI18n("gaslands.UI.Escuderia"));
   reg(Actor, PropSheet, ["prop"], trI18n("gaslands.UI.Escenografia"));

@@ -4,8 +4,8 @@ import { upMessage } from "./socket.mjs";
 import { auto } from "./machine.mjs";
 import { t as tr } from "./i18n.mjs";
 const TYPES = {};
-/** Juegos de color de Dice So Nice para cada tirada. */
-const DSN = { derrape: "gas-derrape", ataque: "gas-ataque", evasion: "gas-evasion" };
+/** Juegos de color de Dice So Nice para los d6. El dado de derrape ya lleva el suyo. */
+const DSN = { ataque: "gas-ataque", evasion: "gas-evasion" };
 export const registerCard = (type, def) => {
   TYPES[type] = def;
 };

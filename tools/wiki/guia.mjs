@@ -90,10 +90,10 @@ ${fig("mover-3", 1100, 564, "Resultado de los dados con un patinazo que lleva al
 ${fig("mover-4", 1100, 564, "Aviso de choque al ir en línea recta", "<b>Aviso.</b> Si la ruta choca, lo ves antes de mover.")}
 </div>
 <p>Tira tantos dados de derrape como quieras, hasta tu Maniobra. Cada cara hace una cosa:</p>
-<ul class="caras"><li><img src="../assets/dados/cambio.png" alt="" width="56" height="56"><span><b>Cambio</b> sube o baja marcha a cambio de 1 de peligro, quita 1 de peligro o cancela otro dado.</span></li>
-<li><img src="../assets/dados/peligro.png" alt="" width="56" height="56"><span><b>Peligro</b> suma 1 marcador.</span></li>
-<li><img src="../assets/dados/patinazo.png" alt="" width="56" height="56"><span><b>Patinazo</b> suma 1 marcador y alarga el movimiento hacia un lado.</span></li>
-<li><img src="../assets/dados/trompo.png" alt="" width="56" height="56"><span><b>Trompo</b> suma 1 marcador y te gira hasta 90º al acabar.</span></li></ul>
+<ul class="caras"><li><img src="../assets/dados/cambio.webp" alt="" width="56" height="56"><span><b>Cambio</b> sube o baja marcha a cambio de 1 de peligro, quita 1 de peligro o cancela otro dado.</span></li>
+<li><img src="../assets/dados/peligro.webp" alt="" width="56" height="56"><span><b>Peligro</b> suma 1 marcador.</span></li>
+<li><img src="../assets/dados/patinazo.webp" alt="" width="56" height="56"><span><b>Patinazo</b> suma 1 marcador y alarga el movimiento hacia un lado.</span></li>
+<li><img src="../assets/dados/trompo.webp" alt="" width="56" height="56"><span><b>Trompo</b> suma 1 marcador y te gira hasta 90º al acabar.</span></li></ul>
 <p>Con el panel abierto puedes usar ${k("←")} ${k("→")} para el lado, las cifras para los dados e ${k("Intro")} para seguir. ${k("Mayús + Z")} deshace el movimiento.</p>
 <h2 id="chocar">2. Chocar</h2>
 <p>Al tocar a otro vehículo o un obstáculo, el chat abre la colisión: orientación, reacción de cada parte (evadir o embestir) y dados según marchas, peso y mejoras (pp. 52-57). Cuando se cierra, el movimiento sigue por donde iba.</p>

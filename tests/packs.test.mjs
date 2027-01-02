@@ -58,7 +58,7 @@ test("retratos y caras de los dados", () => {
     [],
   );
   assert.deepEqual(
-    ["peligro", "trompo", "patinazo", "cambio"].filter((x) => !has(`assets/dados/${x}.png`) || !has(`icons/dado-${x}.svg`)),
+    ["peligro", "trompo", "patinazo", "cambio"].filter((x) => !has(`assets/dados/${x}.webp`) || !has(`assets/dados/${x}-chat.webp`) || !has(`assets/dados/${x}-relieve.webp`) || !has(`icons/dado-${x}.svg`)),
     [],
   );
 });

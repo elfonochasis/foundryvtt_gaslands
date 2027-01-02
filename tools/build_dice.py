@@ -1,6 +1,8 @@
-"""Genera las caras del dado de derrape (iconos SVG y texturas PNG para Dice So Nice). Dibujo propio con los símbolos de la p. 12.
-Necesita: pip install fonttools brotli cairosvg"""
-import math, os, cairosvg
+"""Genera las caras del dado de derrape (iconos SVG). Dibujo propio con los símbolos de la p. 12.
+Necesita: pip install fonttools brotli
+Después, las imágenes del chat y de Dice So Nice, con copias de los SVG sin el prefijo «dado-»:
+python3 tools/caras_dado.py <carpeta>/*.svg --caras 6 --tinta "#ffffff" --fondo "#17191b" --relieve --salida assets/dados"""
+import math, os
 from fontTools.ttLib import TTFont
 from fontTools.pens.svgPathPen import SVGPathPen
 from fontTools.pens.transformPen import TransformPen
@@ -34,4 +36,3 @@ FACES = {
 for n, g in FACES.items():
     svg = lambda col, pad=0: f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="{-pad} {-pad} {512 + 2 * pad} {512 + 2 * pad}"><g fill="{col}">{g}</g></svg>'
     open(f"{R}/icons/dado-{n}.svg", "w").write(svg("#efe3c8"))
-    cairosvg.svg2png(bytestring=svg("#ffffff", 70).encode(), write_to=f"{R}/assets/dados/{n}.png", output_width=256)       # relieve claro sobre dado negro

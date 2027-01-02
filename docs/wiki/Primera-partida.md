@@ -21,4 +21,4 @@
 | `Mayús + Z` | Deshacer el movimiento |
 | `Mayús + G` | Dirección de carrera |
 
-El botón «Tirar dados de derrape» de los controles de fichas (o `/r 3dk` en el chat) usa las caras del manual: peligro, trompo, patinazo y cambio. Con Dice So Nice los dados de derrape son negros, los de ataque rojos y los de evasión crema. El resultado aparece cuando los dados se paran; si prefieres verlo al momento, activa «mostrar los mensajes de inmediato» en Dice So Nice.
+El botón «Tirar dados de derrape» de los controles de fichas (o `/r 3dk` en el chat) usa las caras del manual: peligro, trompo, patinazo y cambio. Con Dice So Nice los dados de derrape son negros, los de ataque rojos y los de evasión crema. Los símbolos los ve toda la mesa, tenga cada cual los dados que tenga. El resultado aparece cuando los dados se paran; si prefieres verlo al momento, activa «mostrar los mensajes de inmediato» en Dice So Nice.

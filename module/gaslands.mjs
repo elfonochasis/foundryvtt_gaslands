@@ -16,7 +16,8 @@ import "./collision.mjs";
 import "./ai.mjs";
 import { TurnBar } from "./turnbar.mjs";
 import { registrarSoporte } from "./soporte.mjs";
-import { t as trI18n, registraDatos, D as Dtxt } from "./i18n.mjs";
+import { registrarDados } from "./dados.mjs";
+import { t as trI18n, D as Dtxt } from "./i18n.mjs";
 
 registrarSoporte({
   id: "gaslands",
@@ -26,17 +27,21 @@ registrarSoporte({
 });
 
 /** Dado de derrape: 1 peligro, 2 trompo, 3 patinazo, 4-6 cambio (p. 12). Fórmula de ejemplo: /r 3dk */
-const FACE = ["", "dado-peligro", "dado-trompo", "dado-patinazo", "dado-cambio", "dado-cambio", "dado-cambio"],
-  NAME = ["", "Peligro", "Trompo", "Patinazo", "Cambio", "Cambio", "Cambio"];
-class SkidDie extends foundry.dice.terms.Die {
-  constructor(d = {}) {
-    super({ ...d, faces: 6 });
-  }
-  static DENOMINATION = "k";
-  getResultLabel(r) {
-    return `<img src="${icon(FACE[r.result])}" alt="${NAME[r.result]}" title="${NAME[r.result]}">`;
-  }
-}
+registrarDados({
+  id: ID,
+  titulo: "Gaslands",
+  dados: [
+    {
+      letra: "k",
+      clase: "SkidDie", // no cambiar: las tiradas guardadas en el chat lo buscan por este nombre
+      nombre: "gaslands.UI.DadosDeDerrape",
+      ruta: `systems/${ID}/assets/dados`,
+      caras: ["peligro", "trompo", "patinazo", "cambio", "cambio", "cambio"],
+      color: { fondo: "#17191b", tinta: "#ffffff", fuente: "Saira Condensed" },
+      relieve: true,
+    },
+  ],
+});
 /** Algo ha cambiado: repinta la barra de turno y, en el cliente del director, hace avanzar la carrera. */
 const pulse = foundry.utils.debounce(() => {
   TurnBar.refresh();
@@ -169,7 +174,6 @@ Hooks.once("init", () => {
   CONFIG.Actor.dataModels = { vehicle: D.VehicleData, prop: D.PropData, team: D.TeamData };
   CONFIG.Item.dataModels = { weapon: D.WeaponData, upgrade: D.UpgradeData, perk: D.PerkData, injury: D.InjuryData, sponsor: D.SponsorData };
   CONFIG.Actor.trackableAttributes = { vehicle: { bar: ["hull", "hazards", "gear"], value: [] }, prop: { bar: ["hull"], value: [] } };
-  CONFIG.Dice.terms.k = SkidDie;
   const font = (file, weight) => ({ urls: [`systems/${ID}/fonts/${file}-latin-${weight}-normal.woff2`], weight });
   CONFIG.fontDefinitions["Saira Condensed"] = { editor: true, fonts: [500, 600, 800].map((w) => font("saira-condensed", w)) };
   for (const w of ["Display", "Stencil"]) // nombres de la tipografía: no se traducen
@@ -247,10 +251,8 @@ Hooks.once("ready", () => {
   if (game.user.isGM && !game.actors.some((a) => a.type === "team"))
     ui.notifications.info(trI18n("gaslands.UI.GaslandsCreaUnActorDeTipo"));
 });
+/** Colores de los d6 de ataque y evasión en Dice So Nice. El dado de derrape lo viste dados.mjs. */
 Hooks.once("diceSoNiceReady", (d) => {
-  d.addSystem({ id: ID, name: trI18n("gaslands.Datos._.GaslandsRepostado") }, "preferred");
-  const f = (n) => `systems/${ID}/assets/dados/${n.slice(5)}.png`,
-    img = FACE.slice(1).map(f);
   const set = (name, description, background, foreground) =>
     d.addColorset(
       {
@@ -267,11 +269,8 @@ Hooks.once("diceSoNiceReady", (d) => {
       },
       "default",
     );
-  set("gas-derrape", "Dados de derrape", "#17191b", "#ffffff");
-  set("gas-ataque", "Dados de ataque", "#c62f16", "#ffffff");
-  set("gas-evasion", "Dados de evasión", "#efe3c8", "#1a130d");
-  // con color propio: los símbolos son blancos y no se verían sobre los dados claros de un jugador
-  d.addDicePreset({ type: "dk", labels: img, bumpMaps: img, colorset: "gas-derrape", system: ID }, "d6");
+  set("gas-ataque", trI18n("gaslands.UI.DadosDeAtaque"), "#c62f16", "#ffffff");
+  set("gas-evasion", trI18n("gaslands.UI.DadosDeEvasion"), "#efe3c8", "#1a130d");
 });
 Hooks.on("getSceneControlButtons", (c) => {
   const tools = {
@@ -425,5 +424,3 @@ Hooks.on("updateActor", (a, c) => {
       if (t.texture.src !== src) t.update({ "texture.src": src });
     }
 });
-
-registraDatos({ NAME });

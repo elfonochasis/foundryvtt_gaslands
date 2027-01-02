@@ -1133,7 +1133,8 @@
       "MaquinaP": " · máquina, {p}",
       "TieneLaPole2": " · tiene la pole",
       "NameLeftPorActivarPP2": "{name}: {left} por activar{p}{p2}",
-      "TeTocaFaseDePhase": "¡Te toca! Fase de {phase}."
+      "TeTocaFaseDePhase": "¡Te toca! Fase de {phase}.",
+      "DadosDeEvasion": "Dados de evasión"
     },
     "Datos": {
       "SIDES": {
@@ -1470,14 +1471,6 @@
         "meta": {
           "name": "Meta volante"
         }
-      },
-      "NAME": {
-        "1": "Peligro",
-        "2": "Trompo",
-        "3": "Patinazo",
-        "4": "Cambio",
-        "5": "Cambio",
-        "6": "Cambio"
       },
       "LEVELS": {
         "facil": {
@@ -2309,6 +2302,12 @@
           "name": "Explosión grande"
         }
       }
+    },
+    "Dado": {
+      "peligro": "Peligro",
+      "trompo": "Trompo",
+      "patinazo": "Patinazo",
+      "cambio": "Cambio"
     }
   }
 }
